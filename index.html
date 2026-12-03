@@ -3714,13 +3714,14 @@
         btn.textContent = 'Kaydediliyor...';
         setBoxFeedback('accEmailFeedback', '');
         try {
-          const { ok, message } = await callBackendApi({
-            action: 'update_email',
+          const { ok, message, data } = await callBackendApi({
+            action: 'send_verification',
             username: state.currentUser,
             email,
           });
+          const serverMsg = String(data?.message || message || '').trim();
           if (!ok) {
-            setBoxFeedback('accEmailFeedback', message || 'E-posta güncellenemedi.', 'error');
+            setBoxFeedback('accEmailFeedback', serverMsg || 'E-posta güncellenemedi veya doğrulama kodu gönderilemedi.', 'error');
             return;
           }
           state.userProfile.email = email;
@@ -3728,8 +3729,9 @@
           persistAuthState();
           renderAuthHeader();
           renderAccountView();
-          setBoxFeedback('accEmailFeedback', message || 'E-posta adresiniz kaydedildi. Şimdi 6 haneli doğrulama kodu gönderebilirsiniz.', 'success');
-          showToast('E-posta adresi güncellendi.');
+          setBoxFeedback('accEmailFeedback', serverMsg || `E-posta kaydedildi ve doğrulama kodu ${email} adresine gönderildi.`, 'success');
+          showToast(serverMsg || 'E-posta güncellendi ve doğrulama kodu gönderildi.');
+          document.getElementById('verifyCodeInput').focus();
         } catch (err) {
           setBoxFeedback('accEmailFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
         } finally {
@@ -3751,20 +3753,21 @@
         btn.textContent = 'Gönderiliyor...';
         setBoxFeedback('accEmailFeedback', '');
         try {
-          const { ok, message } = await callBackendApi({
-            action: 'send_verification_code',
+          const { ok, message, data } = await callBackendApi({
+            action: 'send_verification',
             username: state.currentUser,
             email,
           });
+          const serverMsg = String(data?.message || message || '').trim();
           if (!ok) {
-            setBoxFeedback('accEmailFeedback', message || 'Doğrulama kodu gönderilemedi.', 'error');
+            setBoxFeedback('accEmailFeedback', serverMsg || 'Doğrulama kodu gönderilemedi.', 'error');
             return;
           }
           state.userProfile.email = email;
           persistAuthState();
           renderAccountView();
-          setBoxFeedback('accEmailFeedback', message || `6 haneli doğrulama kodu ${email} adresine gönderildi. Gelen kutunuzu kontrol edin.`, 'success');
-          showToast('6 haneli doğrulama kodu gönderildi.');
+          setBoxFeedback('accEmailFeedback', serverMsg || `6 haneli doğrulama kodu ${email} adresine gönderildi. Gelen kutunuzu kontrol edin.`, 'success');
+          showToast(serverMsg || '6 haneli doğrulama kodu gönderildi.');
           document.getElementById('verifyCodeInput').focus();
         } catch (err) {
           setBoxFeedback('accEmailFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
@@ -3790,14 +3793,14 @@
         btn.textContent = 'Doğrulanıyor...';
         setBoxFeedback('accEmailFeedback', '');
         try {
-          const { ok, message } = await callBackendApi({
-            action: 'verify_email',
+          const { ok, message, data } = await callBackendApi({
+            action: 'verify_code',
             username: state.currentUser,
-            email,
             code,
           });
+          const serverMsg = String(data?.message || message || '').trim();
           if (!ok) {
-            setBoxFeedback('accEmailFeedback', message || 'Doğrulama kodu geçersiz veya süresi dolmuş.', 'error');
+            setBoxFeedback('accEmailFeedback', serverMsg || 'Doğrulama kodu geçersiz veya süresi dolmuş.', 'error');
             return;
           }
           state.userProfile.emailVerified = true;
@@ -3806,8 +3809,8 @@
           codeInput.value = '';
           renderAuthHeader();
           renderAccountView();
-          setBoxFeedback('accEmailFeedback', message || 'E-posta adresiniz başarıyla onaylandı!', 'success');
-          showToast('E-posta adresi doğrulandı!');
+          setBoxFeedback('accEmailFeedback', serverMsg || 'E-posta adresiniz başarıyla onaylandı!', 'success');
+          showToast(serverMsg || 'E-posta adresi doğrulandı!');
         } catch (err) {
           setBoxFeedback('accEmailFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
         } finally {
@@ -3882,21 +3885,21 @@
         btn.textContent = 'Gönderiliyor...';
         setBoxFeedback('supportFeedback', '');
         try {
-          const { ok, message } = await callBackendApi({
-            action: 'send_support',
+          const { ok, message, data } = await callBackendApi({
+            action: 'support_ticket',
             username: state.currentUser || 'misafir',
-            email,
             subject,
             message: messageText,
           });
+          const serverMsg = String(data?.message || message || '').trim();
           if (!ok) {
-            setBoxFeedback('supportFeedback', message || 'Destek mesajı gönderilemedi.', 'error');
+            setBoxFeedback('supportFeedback', serverMsg || 'Destek mesajı gönderilemedi.', 'error');
             return;
           }
           subjectEl.value = '';
           msgEl.value = '';
-          setBoxFeedback('supportFeedback', message || 'Destek mesajınız yöneticiye başarıyla iletildi.', 'success');
-          showToast('Destek mesajı gönderildi.');
+          setBoxFeedback('supportFeedback', serverMsg || 'Destek mesajınız yöneticiye başarıyla iletildi.', 'success');
+          showToast(serverMsg || 'Destek mesajı gönderildi.');
         } catch (err) {
           setBoxFeedback('supportFeedback', `Sunucu bağlantı hatası: ${err?.message || err}`, 'error');
         } finally {
