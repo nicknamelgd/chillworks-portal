@@ -3388,6 +3388,7 @@
           data?.ok === true ||
           /^(ok|success|basarili|başarılı)$/i.test(String(data?.status || '')) ||
           Array.isArray(data?.users) ||
+          Array.isArray(data?.tickets) ||
           Array.isArray(data?.messages) ||
           Array.isArray(data?.supportMessages) ||
           (res.ok && !explicitFail && /basari|başarı|hosgeldin|hoşgeldin|kayit|kayıt|giris|giriş|gonderildi|gönderildi|onaylandi|onaylandı|guncellendi|güncellendi|yayinlandi|yayınlandı/i.test(String(data?.message || rawText)));
@@ -3982,35 +3983,57 @@
         const countEl = document.getElementById('adminSupportCount');
         if (!container) return;
 
-        const msgs = Array.isArray(state.adminSupportMessages) ? state.adminSupportMessages : [];
-        if (countEl) countEl.textContent = msgs.length;
+        const tickets = Array.isArray(state.adminSupportMessages) ? state.adminSupportMessages : [];
+        if (countEl) countEl.textContent = tickets.length;
 
-        if (!msgs.length) {
+        if (!tickets.length) {
           container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Henüz gelen destek mesajı bulunmuyor.</p>';
           return;
         }
 
-        container.innerHTML = msgs.map(m => {
-          const sender = String(m.username || m.user || m.gonderen || 'misafir').replace(/^@+/, '');
-          const email = String(m.email || m.eposta || '').trim();
-          const subject = String(m.subject || m.konu || 'Destek Talebi').trim();
-          const body = String(m.message || m.mesaj || m.icerik || '').trim();
-          const date = String(m.date || m.tarih || m.createdAt || m.timestamp || '').trim();
+        container.innerHTML = `
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-obsidian-950/80">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/70">
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Gönderen</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Konu</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mesaj</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">Tarih / Durum</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${tickets.map(m => {
+                  const sender = String(m.username || m.user || m.gonderen || 'misafir').replace(/^@+/, '');
+                  const email = String(m.email || m.eposta || '').trim();
+                  const subject = String(m.subject || m.konu || 'Destek Talebi').trim();
+                  const body = String(m.message || m.mesaj || m.icerik || '').trim();
+                  const date = String(m.date || m.tarih || m.createdAt || m.timestamp || '').trim();
+                  const st = String(m.status || m.durum || '').trim();
 
-          return `
-            <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-4 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">@${escapeHtml(sender)}</span>
-                  ${email ? `<span class="font-mono text-[11px] text-slate-400">${escapeHtml(email)}</span>` : ''}
-                </div>
-                ${date ? `<span class="font-mono text-[11px] text-slate-500">${escapeHtml(date)}</span>` : ''}
-              </div>
-              <div class="text-sm font-bold text-white">${escapeHtml(subject)}</div>
-              <div class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(body)}</div>
-            </div>
-          `;
-        }).join('');
+                  return `
+                    <tr class="hover:bg-slate-900/50 transition-colors">
+                      <td class="px-4 py-3 align-top whitespace-nowrap">
+                        <span class="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">@${escapeHtml(sender)}</span>
+                        ${email ? `<div class="font-mono text-[10px] text-slate-400 mt-1">${escapeHtml(email)}</div>` : ''}
+                      </td>
+                      <td class="px-4 py-3 align-top font-semibold text-white">
+                        ${escapeHtml(subject)}
+                      </td>
+                      <td class="px-4 py-3 align-top text-slate-300 whitespace-pre-line leading-relaxed max-w-md break-words">
+                        ${escapeHtml(body || '—')}
+                      </td>
+                      <td class="px-4 py-3 align-top whitespace-nowrap">
+                        ${date ? `<div class="font-mono text-[11px] text-slate-400">${escapeHtml(date)}</div>` : ''}
+                        ${st ? `<span class="mt-1 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">${escapeHtml(st)}</span>` : ''}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
       }
 
       async function loadAdminDashboard() {
@@ -4022,28 +4045,24 @@
         if (supEl) supEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Destek mesajları yükleniyor...</p>';
 
         try {
-          const [usersRes, supportRes] = await Promise.all([
-            callBackendApi({ action: 'admin_list_users', username: state.currentUser, adminUsername: state.currentUser }),
-            callBackendApi({ action: 'admin_list_support', username: state.currentUser, adminUsername: state.currentUser }),
-          ]);
+          const res = await callBackendApi({
+            action: 'admin_get_data',
+            username: state.currentUser,
+          });
 
-          const uData = usersRes.data || {};
-          const sData = supportRes.data || {};
-
-          state.adminUsers = uData.users || uData.members || (Array.isArray(uData.data) ? uData.data : []);
-          state.adminSupportMessages =
-            sData.messages ||
-            sData.supportMessages ||
-            sData.support ||
-            uData.messages ||
-            uData.supportMessages ||
-            (Array.isArray(sData.data) ? sData.data : []);
+          const data = res.data || {};
+          state.adminUsers = Array.isArray(data.users) ? data.users : [];
+          state.adminSupportMessages = Array.isArray(data.tickets)
+            ? data.tickets
+            : Array.isArray(data.messages)
+            ? data.messages
+            : [];
 
           renderAdminUsersTable();
           renderAdminSupportList();
 
-          if (!usersRes.ok && !supportRes.ok) {
-            setBoxFeedback('adminFeedback', usersRes.message || supportRes.message || 'Yönetici verileri alınamadı. Apps Script admin action tanımlamalarını kontrol edin.', 'error');
+          if (!res.ok) {
+            setBoxFeedback('adminFeedback', res.message || 'Yönetici verileri alınamadı. Apps Script yanıtını kontrol edin.', 'error');
           }
         } catch (err) {
           setBoxFeedback('adminFeedback', `Yönetici paneli bağlantı hatası: ${err?.message || err}`, 'error');
@@ -4052,34 +4071,33 @@
         }
       }
 
-      async function handleAdminUserAction(actionType, targetUser) {
+      async function handleAdminUserAction(subAction, targetUser) {
         if (!isAdminUser() || !targetUser) return;
-        if (actionType === 'delete') {
+        if (subAction === 'delete') {
           if (!confirm(`@${targetUser} kullanıcısını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
         }
-        const actionMap = {
-          approve: { action: 'admin_approve_user', status: 'active', label: 'onaylandı' },
-          suspend: { action: 'admin_suspend_user', status: 'suspended', label: 'askıya alındı' },
-          delete: { action: 'admin_delete_user', status: 'deleted', label: 'silindi' },
+        const labelMap = {
+          approve: 'onaylandı',
+          suspend: 'askıya alındı',
+          delete: 'silindi',
         };
-        const cfg = actionMap[actionType];
-        if (!cfg) return;
+        const label = labelMap[subAction];
+        if (!label) return;
 
         setBoxFeedback('adminFeedback', `@${targetUser} için işlem uygulanıyor...`, 'info');
         try {
           const { ok, message } = await callBackendApi({
-            action: cfg.action,
-            adminUsername: state.currentUser,
-            username: targetUser,
-            targetUsername: targetUser,
-            status: cfg.status,
+            action: 'admin_user_action',
+            username: state.currentUser,
+            targetUser,
+            subAction,
           });
           if (!ok) {
             setBoxFeedback('adminFeedback', message || `@${targetUser} için işlem tamamlanamadı.`, 'error');
             return;
           }
-          setBoxFeedback('adminFeedback', message || `@${targetUser} kullanıcısı ${cfg.label}.`, 'success');
-          showToast(`@${targetUser} ${cfg.label}.`);
+          setBoxFeedback('adminFeedback', message || `@${targetUser} kullanıcısı ${label}.`, 'success');
+          showToast(`@${targetUser} ${label}.`);
           loadAdminDashboard();
         } catch (err) {
           setBoxFeedback('adminFeedback', `İşlem hatası: ${err?.message || err}`, 'error');
@@ -4101,7 +4119,6 @@
           const { ok, message, data } = await callBackendApi({
             action: 'admin_trigger_briefing',
             username: state.currentUser,
-            adminUsername: state.currentUser,
           });
           if (!ok) {
             setBoxFeedback('adminBriefingResult', message || 'Brifing üretim isteği başarısız oldu.', 'error');
