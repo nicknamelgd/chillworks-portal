@@ -289,6 +289,21 @@
 
       <button
         type="button"
+        data-view="drawing"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="m14 14 2 2 4-4"/>
+          </svg>
+          <span class="truncate">Teknik Resim</span>
+        </span>
+        <span class="rounded bg-emerald-500/15 border border-emerald-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-300">GD&amp;T</span>
+      </button>
+
+      <button
+        type="button"
         data-view="account"
         data-active="false"
         class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
@@ -1326,6 +1341,244 @@
       <div id="finderCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- ==================== VIEW 1E: TEKNİK RESİM ANALİZİ (GİZLİLİK / ANLIK BELLEK) ==================== -->
+    <section id="view-drawing" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Teknik Resim Ölçü &amp; GD&amp;T Çıkarıcı</h2>
+            <span class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">🔒 ANLIK BELLEK</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Teknik resim görselinden tüm çapları (Ø), boyları (L), radyüs/pahları, diş/kılavuz ölçülerini, GD&amp;T toleranslarını ve önerilen kesici/tutucu kodlarını anında çıkarın
+          </p>
+        </div>
+        <span id="drawingModelPill" class="self-start sm:self-center rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-slate-300">
+          HAZIR • GEMİNİ VİSİON
+        </span>
+      </div>
+
+      <!-- Privacy Notice -->
+      <div class="flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 px-4 py-3 text-xs text-emerald-200/90 leading-relaxed">
+        <svg class="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>
+          <strong>Gizlilik Güvencesi:</strong> Yüklenen teknik resimler kesinlikle <span class="font-mono text-emerald-300">localStorage</span> veya Google Sheets'e kaydedilmez; yalnızca tarayıcının anlık RAM belleğinde base64 olarak işlenir ve sayfa yenilendiğinde tamamen silinir.
+        </span>
+      </div>
+
+      <!-- Upload & Preview Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Drag & Drop + Controls -->
+        <div class="lg:col-span-5 glass-panel rounded-2xl border border-slate-800/90 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div
+              id="drawingDropZone"
+              tabindex="0"
+              role="button"
+              aria-label="Teknik resim yüklemek için tıklayın veya sürükleyip bırakın"
+              class="group relative flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-700 hover:border-cyan-500/60 bg-obsidian-950/80 hover:bg-cyan-950/10 p-6 text-center cursor-pointer transition"
+            >
+              <input
+                id="drawingFileInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+                class="hidden"
+              />
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-bold text-white">Teknik Resmi Sürükleyip Bırakın</p>
+                <p class="text-xs text-slate-400">veya dosya seçmek için tıklayın (<span class="font-mono text-cyan-300">PNG, JPG, WEBP</span>)</p>
+              </div>
+              <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] text-slate-300">
+                Dosya Seç / Panodan Yapıştır (Ctrl+V)
+              </span>
+            </div>
+
+            <!-- Selected File Metadata -->
+            <div id="drawingFileMeta" class="hidden rounded-xl border border-cyan-500/30 bg-cyan-950/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div id="drawingFileNameText" class="font-mono font-bold text-cyan-200 truncate">—</div>
+                <div id="drawingFileSizeText" class="font-mono text-[10px] text-slate-400 mt-0.5">—</div>
+              </div>
+              <button
+                id="btnClearDrawing"
+                type="button"
+                class="shrink-0 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 text-[11px] font-semibold text-rose-200 transition"
+              >
+                Temizle
+              </button>
+            </div>
+
+            <!-- Optional Material / Process Hint -->
+            <div class="space-y-1.5">
+              <label for="drawingMaterialHint" class="block text-xs font-medium text-slate-300">Malzeme / Operasyon Notu (Opsiyonel)</label>
+              <input
+                id="drawingMaterialHint"
+                type="text"
+                autocomplete="off"
+                placeholder="Örn: Alüminyum 7075, 4140 Çelik, 316L Paslanmaz, 5 Eksen..."
+                class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+          </div>
+
+          <button
+            id="btnAnalyzeDrawing"
+            type="button"
+            disabled
+            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs sm:text-sm py-3 px-4 shadow-glow-emerald transition active:scale-[0.99]"
+          >
+            <svg id="drawingSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+              <path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"></path>
+            </svg>
+            <span id="drawingBtnText">Tüm Ölçüleri Detaylı Çıkar</span>
+          </button>
+        </div>
+
+        <!-- Right: Live Drawing Preview -->
+        <div class="lg:col-span-7 glass-panel rounded-2xl border border-slate-800/90 p-4 flex flex-col justify-between gap-3 min-h-[290px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Teknik Resim Önizleme</span>
+            <span id="drawingDimBadge" class="font-mono text-[10px] text-slate-500">Görsel bekleniyor</span>
+          </div>
+          <div id="drawingPreviewEmpty" class="flex-1 flex flex-col items-center justify-center rounded-xl border border-slate-800/80 bg-obsidian-950/75 p-6 text-center text-xs text-slate-500">
+            <svg class="w-10 h-10 text-slate-700 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+            <span>Yüklediğiniz teknik resmin tam önizlemesi burada görüntülenecek.</span>
+          </div>
+          <div id="drawingPreviewWrap" class="hidden flex-1 flex items-center justify-center rounded-xl border border-slate-800 bg-obsidian-950 p-2 overflow-hidden">
+            <img id="drawingPreviewImg" src="" alt="Yüklenen teknik resim önizlemesi" class="max-h-[380px] w-auto object-contain rounded-lg" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis Status Box -->
+      <div id="drawingStatusBox" class="hidden rounded-xl border px-4 py-3 text-xs leading-relaxed"></div>
+
+      <!-- Analysis Output (4 Structured Technical Tables) -->
+      <div id="drawingResultsContainer" class="hidden space-y-6 animate-fade-in">
+        <!-- Part Summary Banner -->
+        <div class="glass-panel rounded-2xl border border-cyan-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300">Parça &amp; Antet Özeti</div>
+            <h3 id="drawingPartTitle" class="text-sm sm:text-base font-bold text-white">—</h3>
+            <p id="drawingPartSummary" class="text-xs text-slate-300 leading-relaxed">—</p>
+          </div>
+          <button
+            id="btnCopyDrawingSummary"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition active:scale-95"
+          >
+            ⧉ Tüm Raporu Kopyala
+          </button>
+        </div>
+
+        <!-- TABLO 1: Ana Ölçüler, Çaplar (Ø), Boylar (L), Köşe Radyüsleri (R) ve Pahlar -->
+        <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-obsidian-950/75 px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-cyan-500/15 border border-cyan-500/35 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-300">TABLO 1</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Ana Ölçüler, Çaplar (Ø), Boylar (L), Köşe Radyüsleri (R) ve Pahlar</h3>
+            </div>
+            <span id="drawingT1Count" class="font-mono text-[11px] text-slate-400">0 kayıt</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80">
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Ölçü Tipi</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Nominal Değer</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">Tolerans</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Konum / Açıklama</th>
+                </tr>
+              </thead>
+              <tbody id="drawingTable1Body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLO 2: Delik, Diş (M) ve Kılavuz/Matkap Ölçüleri -->
+        <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-obsidian-950/75 px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-sky-500/15 border border-sky-500/35 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-300">TABLO 2</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Delik, Diş (M) ve Kılavuz / Matkap Ölçüleri</h3>
+            </div>
+            <span id="drawingT2Count" class="font-mono text-[11px] text-slate-400">0 kayıt</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80">
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-300">Delik / Diş (M)</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Adet &amp; Derinlik</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Ön Delik / Matkap Çapı</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kılavuz / Havşa Notu</th>
+                </tr>
+              </thead>
+              <tbody id="drawingTable2Body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLO 3: Geometrik Toleranslar (GD&T), Sıkı Geçmeler ve Yüzey Pürüzlülüğü (Ra) -->
+        <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-obsidian-950/75 px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">TABLO 3</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Geometrik Toleranslar (GD&amp;T), Sıkı Geçmeler (H7/g6 vb.) ve Yüzey Pürüzlülüğü (Ra)</h3>
+            </div>
+            <span id="drawingT3Count" class="font-mono text-[11px] text-slate-400">0 kayıt</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80">
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">Kategori</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Sembol / Geçme Sınıfı</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Değer &amp; Datum</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kritik Kontrol / Not</th>
+                </tr>
+              </thead>
+              <tbody id="drawingTable3Body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLO 4: Önerilen Kesici Takım, Matkap ve Tutucu Listesi (Saf Katalog Kodlarıyla) -->
+        <div class="glass-panel rounded-2xl border border-emerald-500/35 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-obsidian-950/75 px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">TABLO 4</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Önerilen Kesici Takım, Matkap ve Tutucu Listesi (Saf Katalog Kodları)</h3>
+            </div>
+            <span id="drawingT4Count" class="font-mono text-[11px] text-emerald-300">0 öneri</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80">
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Operasyon</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Marka &amp; Takım / Tutucu</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Saf Katalog Kodu</th>
+                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Uygulama &amp; Parametre Notu</th>
+                </tr>
+              </thead>
+              <tbody id="drawingTable4Body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 2: HESAP AYRINTILARI & E-POSTA ONAYI ==================== -->
     <section id="view-account" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1950,6 +2203,10 @@
               <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-cyan-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
                 <input type="checkbox" name="rolePerm" value="catalog" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500" />
                 <span>Katalog Kodları</span>
+              </label>
+              <label class="col-span-2 flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-emerald-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="drawing" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500" />
+                <span>Teknik Resim (Ölçü &amp; GD&amp;T Çıkarıcı)</span>
               </label>
             </div>
           </div>
@@ -4449,13 +4706,14 @@
         workshop: 'Atölye',
         finder: 'Katalog Bulucu',
         catalog: 'Katalog Kodları',
+        drawing: 'Teknik Resim',
       };
 
       const BUILTIN_ROLE_DEFAULTS = [
-        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog'], builtin: true, protected: true, isManager: true },
-        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog'], builtin: true, protected: false, isManager: true },
-        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog'], builtin: true, protected: false, isManager: false },
-        { name: 'Operatör', perms: ['workshop', 'catalog'], builtin: true, protected: false, isManager: false },
+        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: true, isManager: true },
+        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: true },
+        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
       ];
 
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
@@ -4472,6 +4730,8 @@
         catalog: 'catalog',
         'katalog kodlari': 'catalog',
         'katalog numaralari': 'catalog',
+        drawing: 'drawing',
+        'teknik resim': 'drawing',
       };
 
       function normalizePermKeys(rawPerms) {
@@ -4531,9 +4791,14 @@
         const merged = BUILTIN_ROLE_DEFAULTS.map(base => {
           if (base.protected) return { ...base, perms: [...base.perms] };
           const override = normalizedList.find(s => normalizeTr(s.name) === normalizeTr(base.name));
-          return override && override.perms.length
-            ? { ...base, perms: [...override.perms] }
-            : { ...base, perms: [...base.perms] };
+          if (override && override.perms.length) {
+            // Ensure built-in roles (Yetkili, Takımhane, Operatör) keep access to Teknik Resim
+            const permsWithDrawing = override.perms.includes('drawing')
+              ? [...override.perms]
+              : [...override.perms, 'drawing'];
+            return { ...base, perms: permsWithDrawing };
+          }
+          return { ...base, perms: [...base.perms] };
         });
         normalizedList.forEach(s => {
           if (!s.name || normalizeTr(s.name) === 'super admin') return;
@@ -4627,7 +4892,7 @@
 
       function getRolePermissions(roleName) {
         if (roleName === 'Super Admin') {
-          return ['archive', 'workshop', 'finder', 'catalog'];
+          return ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
         }
         const def = findRoleDef(roleName);
         if (def && Array.isArray(def.perms) && def.perms.length) {
@@ -4637,11 +4902,11 @@
           const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
           if (valid.length) return valid;
         }
-        return ['workshop', 'catalog'];
+        return ['workshop', 'catalog', 'drawing'];
       }
 
       function getCurrentUserAllowedViews() {
-        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog'];
+        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
         return getRolePermissions(getUserRole());
       }
 
@@ -4745,7 +5010,7 @@
       }
 
       function setActiveView(viewName) {
-        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'account', 'help', 'download', 'admin'];
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'account', 'help', 'download', 'admin'];
         let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
 
         if (target === 'admin' && !canManageRoles()) {
@@ -4753,7 +5018,7 @@
           showToast('Yetki & Rol Yönetimi yalnızca Super Admin ve Yetkili rolleri içindir.', 'error');
         }
 
-        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog'];
+        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
         if (state.currentUser && gatedTabs.includes(target)) {
           const allowedTabs = getCurrentUserAllowedViews();
           if (!allowedTabs.includes(target)) {
@@ -4840,7 +5105,7 @@
         }
 
         // Dynamically show/hide each controllable portal tab based on the user's role permissions
-        ['archive', 'workshop', 'finder', 'catalog'].forEach(tabKey => {
+        ['archive', 'workshop', 'finder', 'catalog', 'drawing'].forEach(tabKey => {
           const navBtn = document.querySelector(`.nav-item[data-view="${tabKey}"]`);
           if (navBtn) {
             const visible = !state.currentUser || allowedTabs.includes(tabKey);
@@ -4876,7 +5141,7 @@
         }
 
         // Redirect away if current view is no longer permitted
-        const gated = ['archive', 'workshop', 'finder', 'catalog'];
+        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
         if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
           setActiveView(getDefaultLandingView());
         } else if (state.activeView === 'admin' && !manager) {
@@ -7862,6 +8127,449 @@
           if (inp) inp.value = '';
           updateGeminiKeyIndicator();
           showToast('Gemini API anahtarı temizlendi.');
+        });
+      }
+
+      // =========================================================================
+      // TEKNİK RESİM ANALİZİ (TRANSIENT IN-MEMORY ONLY — ZERO STORAGE / SHEETS)
+      // =========================================================================
+      const DRAWING_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+      let drawingImageBase64 = '';
+      let drawingImageMime = '';
+      let drawingFileName = '';
+      let lastDrawingAnalysis = null;
+
+      function clearDrawingMemory() {
+        drawingImageBase64 = '';
+        drawingImageMime = '';
+        drawingFileName = '';
+        lastDrawingAnalysis = null;
+
+        const fileInput = document.getElementById('drawingFileInput');
+        const metaBox = document.getElementById('drawingFileMeta');
+        const prevWrap = document.getElementById('drawingPreviewWrap');
+        const prevEmpty = document.getElementById('drawingPreviewEmpty');
+        const prevImg = document.getElementById('drawingPreviewImg');
+        const dimBadge = document.getElementById('drawingDimBadge');
+        const analyzeBtn = document.getElementById('btnAnalyzeDrawing');
+        const resultsBox = document.getElementById('drawingResultsContainer');
+        const pill = document.getElementById('drawingModelPill');
+
+        if (fileInput) fileInput.value = '';
+        if (metaBox) metaBox.classList.add('hidden');
+        if (prevWrap) prevWrap.classList.add('hidden');
+        if (prevEmpty) prevEmpty.classList.remove('hidden');
+        if (prevImg) prevImg.src = '';
+        if (dimBadge) dimBadge.textContent = 'Görsel bekleniyor';
+        if (analyzeBtn) analyzeBtn.disabled = true;
+        if (resultsBox) resultsBox.classList.add('hidden');
+        if (pill) pill.textContent = 'HAZIR • GEMİNİ VİSİON';
+        setBoxFeedback('drawingStatusBox', '');
+      }
+
+      function handleDrawingFileSelect(file) {
+        if (!file) return;
+        const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+        const extOk = /\.(png|jpe?g|webp)$/i.test(file.name || '');
+        if (!validTypes.includes(file.type) && !extOk) {
+          setBoxFeedback('drawingStatusBox', 'Lütfen yalnızca PNG, JPG veya WEBP formatında teknik resim görseli seçin.', 'error');
+          return;
+        }
+        if (file.size > 18 * 1024 * 1024) {
+          setBoxFeedback('drawingStatusBox', 'Görsel boyutu 18 MB sınırını aşıyor. Daha küçük bir PNG/JPG/WEBP dosyası seçin.', 'error');
+          return;
+        }
+
+        const mime = validTypes.includes(file.type)
+          ? file.type
+          : /\.png$/i.test(file.name)
+          ? 'image/png'
+          : /\.webp$/i.test(file.name)
+          ? 'image/webp'
+          : 'image/jpeg';
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = String(ev.target?.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          if (commaIdx < 0) {
+            setBoxFeedback('drawingStatusBox', 'Görsel base64 formatına dönüştürülemedi.', 'error');
+            return;
+          }
+          // Strictly kept in transient RAM variables ONLY (never saved to localStorage or Google Sheets)
+          drawingImageBase64 = dataUrl.slice(commaIdx + 1);
+          drawingImageMime = mime;
+          drawingFileName = file.name || 'teknik-resim';
+
+          const metaBox = document.getElementById('drawingFileMeta');
+          const nameEl = document.getElementById('drawingFileNameText');
+          const sizeEl = document.getElementById('drawingFileSizeText');
+          const prevWrap = document.getElementById('drawingPreviewWrap');
+          const prevEmpty = document.getElementById('drawingPreviewEmpty');
+          const prevImg = document.getElementById('drawingPreviewImg');
+          const dimBadge = document.getElementById('drawingDimBadge');
+          const analyzeBtn = document.getElementById('btnAnalyzeDrawing');
+
+          if (nameEl) nameEl.textContent = drawingFileName;
+          if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB • ${mime} • Yalnızca anlık bellek`;
+          if (metaBox) metaBox.classList.remove('hidden');
+          if (prevImg) {
+            prevImg.onload = () => {
+              if (dimBadge) dimBadge.textContent = `${prevImg.naturalWidth} × ${prevImg.naturalHeight} px`;
+            };
+            prevImg.src = dataUrl;
+          }
+          if (prevEmpty) prevEmpty.classList.add('hidden');
+          if (prevWrap) prevWrap.classList.remove('hidden');
+          if (analyzeBtn) analyzeBtn.disabled = false;
+          setBoxFeedback('drawingStatusBox', 'Teknik resim önizlemeye yüklendi (yalnızca anlık bellekte). Analiz için "Tüm Ölçüleri Detaylı Çıkar" butonuna tıklayın.', 'info');
+        };
+        reader.onerror = () => {
+          setBoxFeedback('drawingStatusBox', 'Dosya okunurken hata oluştu.', 'error');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function requestGeminiVisionModel(apiKey, modelName, prompt, base64Data, mimeType) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  {
+                    inlineData: {
+                      mimeType,
+                      data: base64Data,
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+
+        let raw = null;
+        try {
+          raw = await res.json();
+        } catch {
+          raw = null;
+        }
+        return { res, raw };
+      }
+
+      function renderDrawingAnalysisTables(result, usedModel, usedFallback) {
+        lastDrawingAnalysis = result;
+        const container = document.getElementById('drawingResultsContainer');
+        const partTitle = document.getElementById('drawingPartTitle');
+        const partSummary = document.getElementById('drawingPartSummary');
+        const pill = document.getElementById('drawingModelPill');
+
+        if (pill) {
+          pill.textContent = usedFallback ? `GEMINI VISION (${usedModel} • YEDEK)` : `GEMINI VISION (${usedModel})`;
+          pill.className = 'self-start sm:self-center rounded-full border border-emerald-500/45 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase text-emerald-200';
+        }
+        if (partTitle) {
+          partTitle.textContent = result.parcaAdi || result.partName || drawingFileName || 'Teknik Resim Analizi';
+        }
+        if (partSummary) {
+          const mat = result.malzeme || result.material ? `Malzeme: ${result.malzeme || result.material} • ` : '';
+          partSummary.textContent = `${mat}${result.ozet || result.summary || 'Tüm ölçüler, toleranslar ve takım önerileri aşağıda listelenmiştir.'}`;
+        }
+
+        const t1 = Array.isArray(result.anaOlculer) ? result.anaOlculer : [];
+        const t2 = Array.isArray(result.delikDisler) ? result.delikDisler : [];
+        const t3 = Array.isArray(result.toleranslar) ? result.toleranslar : [];
+        const t4 = Array.isArray(result.takimOnerileri) ? result.takimOnerileri : [];
+
+        const emptyRow = msg => `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-slate-500">${escapeHtml(msg)}</td></tr>`;
+
+        // Tablo 1
+        const t1El = document.getElementById('drawingTable1Body');
+        const t1Count = document.getElementById('drawingT1Count');
+        if (t1Count) t1Count.textContent = `${t1.length} ölçü`;
+        if (t1El) {
+          t1El.innerHTML = t1.length
+            ? t1.map((r, i) => `
+                <tr class="${i % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
+                  <td class="px-4 py-3 font-semibold text-white whitespace-nowrap">${escapeHtml(r.tip || r.type || 'Ölçü')}</td>
+                  <td class="px-4 py-3 font-mono font-bold text-cyan-200 whitespace-nowrap">${escapeHtml(r.deger || r.value || '—')}</td>
+                  <td class="px-4 py-3 font-mono text-amber-200 whitespace-nowrap">${escapeHtml(r.tolerans || r.tolerance || 'Genel (ISO 2768-mK)')}</td>
+                  <td class="px-4 py-3 text-slate-300">${escapeHtml(r.konum || r.not || r.note || '—')}</td>
+                </tr>
+              `).join('')
+            : emptyRow('Görselde okunabilir ana ölçü tespit edilemedi.');
+        }
+
+        // Tablo 2
+        const t2El = document.getElementById('drawingTable2Body');
+        const t2Count = document.getElementById('drawingT2Count');
+        if (t2Count) t2Count.textContent = `${t2.length} unsur`;
+        if (t2El) {
+          t2El.innerHTML = t2.length
+            ? t2.map((r, i) => `
+                <tr class="${i % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
+                  <td class="px-4 py-3 font-mono font-bold text-sky-200 whitespace-nowrap">${escapeHtml(r.unsur || r.feature || '—')}</td>
+                  <td class="px-4 py-3 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.adetDerinlik || r.depth || '—')}</td>
+                  <td class="px-4 py-3 font-mono font-semibold text-emerald-300 whitespace-nowrap">${escapeHtml(r.matkapCapi || r.drillSize || '—')}</td>
+                  <td class="px-4 py-3 text-slate-300">${escapeHtml(r.not || r.note || '—')}</td>
+                </tr>
+              `).join('')
+            : emptyRow('Görselde delik veya diş (M) ölçüsü tespit edilemedi.');
+        }
+
+        // Tablo 3
+        const t3El = document.getElementById('drawingTable3Body');
+        const t3Count = document.getElementById('drawingT3Count');
+        if (t3Count) t3Count.textContent = `${t3.length} tolerans`;
+        if (t3El) {
+          t3El.innerHTML = t3.length
+            ? t3.map((r, i) => `
+                <tr class="${i % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">${escapeHtml(r.kategori || r.category || 'GD&T')}</span>
+                  </td>
+                  <td class="px-4 py-3 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(r.sembol || r.symbol || '—')}</td>
+                  <td class="px-4 py-3 font-mono font-semibold text-cyan-200 whitespace-nowrap">${escapeHtml(r.degerDatum || r.value || '—')}</td>
+                  <td class="px-4 py-3 text-slate-300">${escapeHtml(r.not || r.note || '—')}</td>
+                </tr>
+              `).join('')
+            : emptyRow('Görselde özel GD&T, sıkı geçme veya Ra belirtimi tespit edilemedi.');
+        }
+
+        // Tablo 4 (with pure ERP / catalog copy badges)
+        const t4El = document.getElementById('drawingTable4Body');
+        const t4Count = document.getElementById('drawingT4Count');
+        if (t4Count) t4Count.textContent = `${t4.length} öneri`;
+        if (t4El) {
+          t4El.innerHTML = t4.length
+            ? t4.map((r, i) => {
+                const pureCode = stripBrandPrefix(r.katalogKodu || r.catalogCode || r.kod || '');
+                return `
+                  <tr class="${i % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
+                    <td class="px-4 py-3 font-semibold text-emerald-200 whitespace-nowrap">${escapeHtml(r.operasyon || r.operation || 'İşleme')}</td>
+                    <td class="px-4 py-3">
+                      <div class="font-bold text-white">${escapeHtml(r.markaTakim || r.tool || '—')}</div>
+                      ${r.tutucu ? `<div class="text-[11px] text-slate-400 mt-0.5">Tutucu: ${escapeHtml(r.tutucu)}</div>` : ''}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      ${pureCode
+                        ? `
+                          <div class="inline-flex items-center gap-1.5">
+                            <span class="font-mono text-xs font-extrabold text-cyan-200 select-all">${escapeHtml(pureCode)}</span>
+                            <button
+                              type="button"
+                              data-copy-code="${escapeHtml(pureCode)}"
+                              class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 transition active:scale-95"
+                            >
+                              ⧉ Copy
+                            </button>
+                          </div>
+                        `
+                        : '<span class="text-slate-500">—</span>'
+                      }
+                    </td>
+                    <td class="px-4 py-3 text-slate-300 leading-relaxed">${escapeHtml(r.not || r.parametre || r.note || '—')}</td>
+                  </tr>
+                `;
+              }).join('')
+            : emptyRow('Takım/tutucu önerisi üretilemedi.');
+        }
+
+        if (container) container.classList.remove('hidden');
+      }
+
+      async function handleAnalyzeDrawing() {
+        if (!drawingImageBase64 || !drawingImageMime) {
+          setBoxFeedback('drawingStatusBox', 'Lütfen önce bir teknik resim (PNG, JPG veya WEBP) yükleyin.', 'error');
+          return;
+        }
+
+        let apiKey = '';
+        try {
+          apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        } catch {
+          apiKey = '';
+        }
+
+        if (!apiKey) {
+          setBoxFeedback(
+            'drawingStatusBox',
+            isSuperAdmin()
+              ? 'Teknik resim analizi için Katalog Bulucu sekmesindeki "Gemini API Ayarı" bölümünden Google AI Studio API anahtarınızı kaydedin.'
+              : 'Teknik resim analizi için sistem yöneticisi (@nicknamelgd) tarafından Gemini API anahtarı tanımlanması gerekiyor.',
+            'error'
+          );
+          return;
+        }
+
+        const btn = document.getElementById('btnAnalyzeDrawing');
+        const spinner = document.getElementById('drawingSpinner');
+        const btnText = document.getElementById('drawingBtnText');
+        const matHint = (document.getElementById('drawingMaterialHint')?.value || '').trim();
+
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnText.textContent = 'Teknik Resim Analiz Ediliyor...';
+        setBoxFeedback('drawingStatusBox', 'Görsel anlık bellekte Gemini Vision (gemini-3.5-flash-lite) ile okunuyor. Tüm ölçüler, delikler, GD&T toleransları ve takım önerileri çıkarılıyor...', 'info');
+
+        const visionPrompt =
+          `Sen 20 yıllık deneyimli bir CNC talaşlı imalat ve teknik resim okuma (GD&T / ISO 2768) mühendisisin.\n` +
+          `Sana gönderilen teknik resim görselindeki TÜM ölçüleri, toleransları ve üretim gereksinimlerini eksiksiz, dikkatlice oku.\n` +
+          (matHint ? `Kullanıcının ek malzeme/operasyon notu: "${matHint}"\n` : '') +
+          `\nKURALLAR:\n` +
+          `- Tüm metinler Türkçe olsun.\n` +
+          `- Görselde net görünen değerleri eksiksiz yaz; görünmeyen bir değeri uydurma, "Belirtilmemiş" veya "ISO 2768-mK" olarak belirt.\n` +
+          `- Tablo 4 (takimOnerileri) için HAIMER, SCHUNK, Walter, Nachreiner, ISCAR, Sandvik Coromant, Guhring, ATORN, Seco, Kennametal gibi dünya markalarından bu parçayı işlemek için uygun gerçek kesici takım, matkap, kılavuz ve tutucu öner. "katalogKodu" alanında MARKA İSMİ OLMADAN yalnızca üreticinin saf katalog/sipariş kodunu yaz (örn: "A63.144.06.3", "0471153", "E.7750.1.1200", "M5008-032-A32-05-01").\n` +
+          `- Yalnızca geçerli tek bir JSON nesnesi döndür, markdown veya açıklama ekleme.\n` +
+          `JSON Şeması:\n` +
+          `{"parcaAdi":"Antetteki parça adı/no veya tanım","malzeme":"Malzeme bilgisi","ozet":"Kısa genel üretim özeti","anaOlculer":[{"tip":"Çap (Ø)|Boy (L)|Radyüs (R)|Pah (C)|Genişlik|Derinlik","deger":"Örn: Ø42.0","tolerans":"Örn: ±0.05 veya +0.025/0","konum":"Konum veya açıklama"}],"delikDisler":[{"unsur":"Örn: M8x1.25 veya Ø10.5 Delik","adetDerinlik":"Örn: 4x • Derinlik 18 mm","matkapCapi":"Örn: Ø6.8 mm ön delik","not":"Kılavuz / havşa / boydan notu"}],"toleranslar":[{"kategori":"GD&T|Sıkı Geçme|Yüzey Pürüzlülüğü","sembol":"Örn: ⌖ Konum / H7 / Ra 0.8","degerDatum":"Örn: Ø0.02 | A | B","not":"Kritik ölçüm/işleme notu"}],"takimOnerileri":[{"operasyon":"Örn: Kaba Frezeleme / Finiş Cep / Ø6.8 Delik / M8 Kılavuz / Tutucu","markaTakim":"Marka ve takım/seri adı","tutucu":"Önerilen tutucu (örn: HSK-A63 Shrink-Fit)","katalogKodu":"SAF_SIPARIS_KODU","not":"Önerilen kesme yaklaşımı / balans / salgı notu"}]}`;
+
+        try {
+          let lastRes = null;
+          let lastRaw = null;
+          let usedModel = DRAWING_GEMINI_MODELS[0];
+          let usedFallback = false;
+
+          for (let i = 0; i < DRAWING_GEMINI_MODELS.length; i++) {
+            const candidate = DRAWING_GEMINI_MODELS[i];
+            usedModel = candidate;
+            usedFallback = i > 0;
+            const { res, raw } = await requestGeminiVisionModel(
+              apiKey,
+              candidate,
+              visionPrompt,
+              drawingImageBase64,
+              drawingImageMime
+            );
+            lastRes = res;
+            lastRaw = raw;
+
+            if (res.ok) {
+              const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const parsed = tryParseJsonString(text);
+              if (!parsed || typeof parsed !== 'object') {
+                throw new Error('Gemini Vision geçerli JSON analiz çıktısı döndürmedi.');
+              }
+              renderDrawingAnalysisTables(parsed, usedModel, usedFallback);
+              setBoxFeedback(
+                'drawingStatusBox',
+                usedFallback
+                  ? `Birincil model yanıt vermediği için yedek "${usedModel}" ile analiz tamamlandı (görsel hiçbir yere kaydedilmedi).`
+                  : `Teknik resim analizi "${usedModel}" ile başarıyla tamamlandı (görsel yalnızca anlık bellekte işlendi).`,
+                'success'
+              );
+              showToast('Teknik resim ölçü ve takım analizi tamamlandı.');
+              return;
+            }
+
+            if ((res.status === 404 || res.status === 503) && i < DRAWING_GEMINI_MODELS.length - 1) {
+              continue;
+            }
+            break;
+          }
+
+          throw new Error(lastRaw?.error?.message || `Gemini Vision HTTP ${lastRes?.status || 'ERR'} (${usedModel})`);
+        } catch (err) {
+          setBoxFeedback('drawingStatusBox', `Teknik resim analiz hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = !drawingImageBase64;
+          spinner.classList.add('hidden');
+          btnText.textContent = 'Tüm Ölçüleri Detaylı Çıkar';
+        }
+      }
+
+      // Bind Teknik Resim Events
+      const drawingDropZone = document.getElementById('drawingDropZone');
+      const drawingFileInput = document.getElementById('drawingFileInput');
+      if (drawingDropZone && drawingFileInput) {
+        drawingDropZone.addEventListener('click', () => drawingFileInput.click());
+        drawingDropZone.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            drawingFileInput.click();
+          }
+        });
+        drawingFileInput.addEventListener('change', e => {
+          const f = e.target.files?.[0];
+          if (f) handleDrawingFileSelect(f);
+        });
+        ['dragenter', 'dragover'].forEach(evtName => {
+          drawingDropZone.addEventListener(evtName, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            drawingDropZone.classList.add('border-cyan-400', 'bg-cyan-950/25');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+          drawingDropZone.addEventListener(evtName, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            drawingDropZone.classList.remove('border-cyan-400', 'bg-cyan-950/25');
+          });
+        });
+        drawingDropZone.addEventListener('drop', e => {
+          const f = e.dataTransfer?.files?.[0];
+          if (f) handleDrawingFileSelect(f);
+        });
+      }
+
+      // Support Ctrl+V image paste when Teknik Resim view is active
+      document.addEventListener('paste', e => {
+        if (state.activeView !== 'drawing') return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) {
+              handleDrawingFileSelect(f);
+              break;
+            }
+          }
+        }
+      });
+
+      const btnClearDrawing = document.getElementById('btnClearDrawing');
+      if (btnClearDrawing) btnClearDrawing.addEventListener('click', clearDrawingMemory);
+
+      const btnAnalyzeDrawing = document.getElementById('btnAnalyzeDrawing');
+      if (btnAnalyzeDrawing) btnAnalyzeDrawing.addEventListener('click', handleAnalyzeDrawing);
+
+      const btnCopyDrawingSummary = document.getElementById('btnCopyDrawingSummary');
+      if (btnCopyDrawingSummary) {
+        btnCopyDrawingSummary.addEventListener('click', async () => {
+          if (!lastDrawingAnalysis) return;
+          const r = lastDrawingAnalysis;
+          const lines = [
+            `CHILLWORKS TEKNİK RESİM ANALİZ RAPORU`,
+            `Parça: ${r.parcaAdi || drawingFileName || '—'} | Malzeme: ${r.malzeme || '—'}`,
+            `Özet: ${r.ozet || ''}`,
+            '',
+            '--- TABLO 1: ANA ÖLÇÜLER ---',
+            ...(r.anaOlculer || []).map(x => `• ${x.tip || ''}: ${x.deger || ''} (${x.tolerans || 'ISO 2768-mK'}) — ${x.konum || x.not || ''}`),
+            '',
+            '--- TABLO 2: DELİK / DİŞ & MATKAP ---',
+            ...(r.delikDisler || []).map(x => `• ${x.unsur || ''} | ${x.adetDerinlik || ''} | Ön Delik: ${x.matkapCapi || ''} — ${x.not || ''}`),
+            '',
+            '--- TABLO 3: GD&T / GEÇMELER / Ra ---',
+            ...(r.toleranslar || []).map(x => `• [${x.kategori || ''}] ${x.sembol || ''}: ${x.degerDatum || ''} — ${x.not || ''}`),
+            '',
+            '--- TABLO 4: ÖNERİLEN TAKIM & TUTUCULAR ---',
+            ...(r.takimOnerileri || []).map(x => `• ${x.operasyon || ''}: ${x.markaTakim || ''} | Kod: ${stripBrandPrefix(x.katalogKodu || '')} — ${x.not || ''}`),
+          ].join('\n');
+          try {
+            await navigator.clipboard.writeText(lines);
+            showToast('Teknik resim analiz raporu panoya kopyalandı.');
+          } catch {
+            showToast('Kopyalama için tarayıcı izni gerekiyor.', 'error');
+          }
         });
       }
 
