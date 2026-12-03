@@ -4461,32 +4461,95 @@
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
       let editingRoleName = null;
 
+      const PERM_LABEL_TO_KEY = {
+        archive: 'archive',
+        brifingler: 'archive',
+        'teknik arsiv': 'archive',
+        workshop: 'workshop',
+        atolye: 'workshop',
+        finder: 'finder',
+        'katalog bulucu': 'finder',
+        catalog: 'catalog',
+        'katalog kodlari': 'catalog',
+        'katalog numaralari': 'catalog',
+      };
+
+      function normalizePermKeys(rawPerms) {
+        const list = Array.isArray(rawPerms)
+          ? rawPerms
+          : typeof rawPerms === 'string'
+          ? rawPerms.split(/[,;|]+/).map(s => s.trim()).filter(Boolean)
+          : [];
+        const out = [];
+        list.forEach(item => {
+          const k = PERM_LABEL_TO_KEY[normalizeTr(item)];
+          if (k && PERM_LABELS[k] && !out.includes(k)) out.push(k);
+        });
+        return out;
+      }
+
+      function normalizeRolesInput(saved) {
+        if (!saved) return [];
+        let data = saved;
+        if (typeof data === 'string') {
+          data = tryParseJsonString(data);
+        }
+        if (Array.isArray(data)) {
+          return data
+            .filter(item => item && typeof item === 'object')
+            .map(item => ({
+              name: String(item.name || item.roleName || item.rol || item.role || '').trim(),
+              perms: normalizePermKeys(item.perms || item.permissions || item.tabs || item.sekmeler || []),
+              builtin: Boolean(item.builtin),
+              isManager: Boolean(item.isManager),
+            }))
+            .filter(r => r.name);
+        }
+        if (data && typeof data === 'object') {
+          return Object.entries(data)
+            .map(([name, val]) => {
+              const rawP = Array.isArray(val) || typeof val === 'string'
+                ? val
+                : val && typeof val === 'object'
+                ? (val.perms || val.permissions || val.tabs || val.sekmeler || [])
+                : [];
+              return {
+                name: String(name || '').trim(),
+                perms: normalizePermKeys(rawP),
+                builtin: false,
+                isManager: Boolean(val && typeof val === 'object' && val.isManager),
+              };
+            })
+            .filter(r => r.name);
+        }
+        return [];
+      }
+
       function mergeRolesList(saved) {
-        if (!Array.isArray(saved) || !saved.length) return;
+        const normalizedList = normalizeRolesInput(saved);
+        if (!normalizedList.length) return false;
         const merged = BUILTIN_ROLE_DEFAULTS.map(base => {
           if (base.protected) return { ...base, perms: [...base.perms] };
-          const override = saved.find(s => s && s.name && normalizeTr(s.name) === normalizeTr(base.name));
-          return override && Array.isArray(override.perms) && override.perms.length
-            ? { ...base, perms: override.perms.filter(p => PERM_LABELS[p]) }
+          const override = normalizedList.find(s => normalizeTr(s.name) === normalizeTr(base.name));
+          return override && override.perms.length
+            ? { ...base, perms: [...override.perms] }
             : { ...base, perms: [...base.perms] };
         });
-        saved.forEach(s => {
-          if (!s || !s.name) return;
-          const cleanName = String(s.name).trim();
-          if (!cleanName || normalizeTr(cleanName) === 'super admin') return;
-          const exists = merged.some(m => normalizeTr(m.name) === normalizeTr(cleanName));
+        normalizedList.forEach(s => {
+          if (!s.name || normalizeTr(s.name) === 'super admin') return;
+          const exists = merged.some(m => normalizeTr(m.name) === normalizeTr(s.name));
           if (!exists) {
-            const validPerms = Array.isArray(s.perms) ? s.perms.filter(p => PERM_LABELS[p]) : ['workshop'];
             merged.push({
-              name: cleanName,
-              perms: validPerms.length ? validPerms : ['workshop'],
+              name: s.name,
+              perms: s.perms.length ? [...s.perms] : ['workshop'],
               builtin: false,
               protected: false,
-              isManager: false,
+              isManager: Boolean(s.isManager),
             });
           }
         });
         dynamicRoles = merged;
+        return true;
       }
 
       function loadRolesFromStorage() {
@@ -5525,14 +5588,27 @@
       }
 
       async function syncRolesToBackend() {
+        const payloadRoles = dynamicRoles
+          .filter(r => !r.protected)
+          .map(r => ({
+            name: r.name,
+            perms: [...(r.perms || [])],
+            permissions: [...(r.perms || [])],
+            tabs: (r.perms || []).map(p => PERM_LABELS[p] || p),
+            builtin: Boolean(r.builtin),
+            isManager: Boolean(r.isManager),
+          }));
+
         try {
-          await callBackendApi({
-            action: 'admin_save_roles',
+          const res = await callBackendApi({
+            action: 'saveCustomRoles',
             username: state.currentUser,
-            roles: dynamicRoles,
+            roles: payloadRoles,
           });
+          return res;
         } catch {
           // Non-fatal: roles are already persisted in localStorage
+          return { ok: false };
         }
       }
 
@@ -5587,14 +5663,21 @@
         resetRoleBuilderForm();
         setBoxFeedback(
           'roleBuilderFeedback',
-          `"${roleName}" rolü kaydedildi (${checkedPerms.map(p => PERM_LABELS[p]).join(', ')}) ve kullanıcı rol listesine eklendi.`,
-          'success'
+          `"${roleName}" rolü kaydedildi (${checkedPerms.map(p => PERM_LABELS[p]).join(', ')}) ve sunucuya eşitleniyor...`,
+          'info'
         );
         showToast(`Rol kaydedildi: ${roleName}`);
-        syncRolesToBackend();
+        const syncRes = await syncRolesToBackend();
+        setBoxFeedback(
+          'roleBuilderFeedback',
+          syncRes?.ok
+            ? `"${roleName}" rolü (${checkedPerms.map(p => PERM_LABELS[p]).join(', ')}) kalıcı olarak buluta (Apps Script) kaydedildi ve kullanıcı rol listesine eklendi.`
+            : `"${roleName}" rolü (${checkedPerms.map(p => PERM_LABELS[p]).join(', ')}) kaydedildi ve kullanıcı rol listesine eklendi.`,
+          'success'
+        );
       }
 
-      function handleDeleteCustomRole(roleName) {
+      async function handleDeleteCustomRole(roleName) {
         const def = findRoleDef(roleName);
         if (!def || def.builtin || def.protected) return;
         if (!confirm(`"${def.name}" özel rolünü silmek istediğinize emin misiniz?`)) return;
@@ -5602,9 +5685,10 @@
         persistRolesToStorage();
         renderDefinedRolesList();
         renderAdminUsersTable();
-        setBoxFeedback('roleBuilderFeedback', `"${def.name}" rolü silindi.`, 'success');
+        setBoxFeedback('roleBuilderFeedback', `"${def.name}" rolü silindi ve sunucuya eşitleniyor...`, 'info');
         showToast(`"${def.name}" rolü silindi.`);
-        syncRolesToBackend();
+        await syncRolesToBackend();
+        setBoxFeedback('roleBuilderFeedback', `"${def.name}" rolü kalıcı olarak silindi.`, 'success');
       }
 
       function renderAdminSupportList() {
@@ -6420,6 +6504,39 @@
         return extracted;
       }
 
+      function applyAppsScriptGetPayload(parsed) {
+        if (!parsed || typeof parsed !== 'object') return;
+
+        // 1) Load customRoles from Apps Script GET response
+        const incomingRoles = parsed.customRoles ?? parsed.custom_roles ?? parsed.roles;
+        if (incomingRoles && mergeRolesList(incomingRoles)) {
+          persistRolesToStorage();
+          renderDefinedRolesList();
+          renderAdminUsersTable();
+          renderAuthHeader();
+          renderAccountView();
+        }
+
+        // 2) Merge Katalog_Bellek (katalogBellek) from Apps Script GET response
+        const incomingCatalog =
+          parsed.katalogBellek ??
+          parsed.Katalog_Bellek ??
+          parsed.katalog_bellek ??
+          parsed.catalogCache;
+        if (incomingCatalog) {
+          const added = mergeKatalogBellek(incomingCatalog);
+          if (added) {
+            renderCatalogCodesPanel();
+            const qVal = (document.getElementById('finderQueryInput')?.value || '').trim();
+            if (!qVal && (finderSourceLabel === 'REFERANS KATALOG' || finderSourceLabel === 'ORTAK KATALOG BELLEĞİ')) {
+              finderItems = getMergedFinderCatalog();
+              finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
+              renderFinderResults();
+            }
+          }
+        }
+      }
+
       async function fetchSilentFromAppsScript() {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
@@ -6435,10 +6552,19 @@
           const text = await res.text();
           const parsed = tryParseJsonString(text);
           if (!parsed) return [];
+          applyAppsScriptGetPayload(parsed);
           return parseSilentArchivePayload(parsed);
         } catch {
           clearTimeout(timer);
           return [];
+        }
+      }
+
+      async function loadSharedAppsScriptState() {
+        try {
+          await fetchSilentFromAppsScript();
+        } catch {
+          // Non-fatal: localStorage values remain active
         }
       }
 
@@ -6721,6 +6847,23 @@
         state.records.forEach(rec => {
           extractCatalogCodesFromRecord(rec).forEach(pushUnique);
         });
+        if (typeof getSharedCatalogProducts === 'function') {
+          getSharedCatalogProducts().forEach(prod => {
+            const pureCode = stripBrandPrefix(prod.catalogCode || prod.code || '');
+            if (!pureCode || pureCode.length < 4) return;
+            const cNorm = normalizeTr(prod.category || '');
+            const cat = /vida|torx|aksesuar/.test(cNorm)
+              ? 'Vida & Aksesuar'
+              : /tutucu|sifir|baglama/.test(cNorm)
+              ? 'Tutucu'
+              : 'Kesici';
+            pushUnique({
+              code: pureCode,
+              category: cat,
+              desc: [prod.brand, prod.series, prod.performanceClass].filter(Boolean).join(' • ') || 'Ortak Katalog Belleği',
+            });
+          });
+        }
         return merged;
       }
 
@@ -7055,6 +7198,219 @@
         },
       ];
 
+      const CATALOG_CACHE_STORAGE_KEY = 'chillworks_katalog_bellek_v1';
+      let sharedCatalogCache = [];
+
+      function normalizeCatalogProduct(item, fallbackCategory = '') {
+        if (!item || typeof item !== 'object') return null;
+        const rawCode = item.catalogCode || item.code || item.siparisKodu || item.katalogKodu || item.partNumber || '';
+        const pureCode = stripBrandPrefix(rawCode);
+        const brand = String(item.brand || item.marka || '').trim();
+        const series = String(item.series || item.seri || item.model || '').trim();
+        if (!brand && !series && !pureCode) return null;
+        const rawSpecs = item.specs || item.ozellikler || {};
+        const specs = rawSpecs && typeof rawSpecs === 'object'
+          ? {
+              cap: String(rawSpecs.cap || rawSpecs.diameter || '').trim(),
+              l2: String(rawSpecs.l2 || rawSpecs.boy || rawSpecs.length || '').trim(),
+              balans: String(rawSpecs.balans || rawSpecs.balance || '').trim(),
+              salgi: String(rawSpecs.salgi || rawSpecs.runout || '').trim(),
+              kaplama: String(rawSpecs.kaplama || rawSpecs.coating || '').trim(),
+              sogutma: String(rawSpecs.sogutma || rawSpecs.coolant || '').trim(),
+            }
+          : String(rawSpecs || '');
+        return {
+          brand: brand || '—',
+          series: series || '',
+          category: String(item.category || item.kategori || fallbackCategory || '').trim(),
+          catalogCode: pureCode,
+          specs,
+          performanceClass: String(item.performanceClass || item.sinif || item.performans || 'Genel Performans').trim(),
+          usageNote: String(item.usageNote || item.yorum || item.aciklama || '').trim(),
+        };
+      }
+
+      function loadCatalogCacheFromStorage() {
+        try {
+          const raw = localStorage.getItem(CATALOG_CACHE_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            sharedCatalogCache = parsed
+              .filter(e => e && Array.isArray(e.sonuclar) && e.sonuclar.length)
+              .map(e => ({
+                sorgu: String(e.sorgu || '').trim(),
+                kategori: String(e.kategori || 'Tümü').trim(),
+                sonuclar: e.sonuclar.map(p => normalizeCatalogProduct(p, e.kategori)).filter(Boolean),
+                tarih: String(e.tarih || ''),
+              }))
+              .filter(e => e.sonuclar.length);
+          }
+        } catch {
+          sharedCatalogCache = [];
+        }
+      }
+
+      function persistCatalogCacheToStorage() {
+        try {
+          localStorage.setItem(CATALOG_CACHE_STORAGE_KEY, JSON.stringify(sharedCatalogCache.slice(0, 80)));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function upsertCatalogCacheLocal(sorgu, kategori, sonuclar, tarih = '') {
+        const cleanQuery = String(sorgu || '').trim();
+        const normalized = (Array.isArray(sonuclar) ? sonuclar : [])
+          .map(p => normalizeCatalogProduct(p, kategori))
+          .filter(Boolean);
+        if (!normalized.length) return false;
+
+        const key = normalizeTr(cleanQuery);
+        const entry = {
+          sorgu: cleanQuery || (normalized[0]?.series || 'Katalog Kaydı'),
+          kategori: String(kategori || normalized[0]?.category || 'Tümü').trim(),
+          sonuclar: normalized,
+          tarih: tarih || new Date().toISOString(),
+        };
+
+        const existingIdx = key
+          ? sharedCatalogCache.findIndex(e => normalizeTr(e.sorgu) === key)
+          : -1;
+        if (existingIdx >= 0) {
+          sharedCatalogCache[existingIdx] = entry;
+        } else {
+          sharedCatalogCache.unshift(entry);
+        }
+        persistCatalogCacheToStorage();
+        return true;
+      }
+
+      function mergeKatalogBellek(rawBellek) {
+        if (!rawBellek) return false;
+        let data = rawBellek;
+        if (typeof data === 'string') {
+          data = tryParseJsonString(data);
+        }
+        if (!data) return false;
+
+        let changed = false;
+        if (Array.isArray(data)) {
+          const flatProducts = [];
+          data.forEach(row => {
+            if (!row || typeof row !== 'object') return;
+            const rawResults = row.sonuclar ?? row.results ?? row.products ?? row.items;
+            let parsedResults = rawResults;
+            if (typeof parsedResults === 'string') parsedResults = tryParseJsonString(parsedResults);
+            if (Array.isArray(parsedResults) && parsedResults.length) {
+              const q = String(row.sorgu || row.query || row.arama || '').trim();
+              const cat = String(row.kategori || row.category || 'Tümü').trim();
+              const dt = String(row.tarih || row.date || row.timestamp || '');
+              if (upsertCatalogCacheLocal(q, cat, parsedResults, dt)) changed = true;
+            } else {
+              const prod = normalizeCatalogProduct(row);
+              if (prod) flatProducts.push(prod);
+            }
+          });
+          if (flatProducts.length) {
+            if (upsertCatalogCacheLocal('Ortak Katalog Belleği', 'Tümü', flatProducts)) changed = true;
+          }
+        } else if (typeof data === 'object') {
+          Object.entries(data).forEach(([sorguKey, val]) => {
+            let parsedVal = val;
+            if (typeof parsedVal === 'string') parsedVal = tryParseJsonString(parsedVal);
+            const arr = Array.isArray(parsedVal)
+              ? parsedVal
+              : Array.isArray(parsedVal?.sonuclar)
+              ? parsedVal.sonuclar
+              : Array.isArray(parsedVal?.results)
+              ? parsedVal.results
+              : [];
+            if (arr.length) {
+              const cat = (parsedVal && !Array.isArray(parsedVal) && (parsedVal.kategori || parsedVal.category)) || 'Tümü';
+              if (upsertCatalogCacheLocal(sorguKey, cat, arr)) changed = true;
+            }
+          });
+        }
+        return changed;
+      }
+
+      function getSharedCatalogProducts() {
+        const list = [];
+        const seen = new Set();
+        sharedCatalogCache.forEach(entry => {
+          (entry.sonuclar || []).forEach(prod => {
+            const k = (prod.catalogCode || `${prod.brand}|${prod.series}`).toLowerCase();
+            if (!k || seen.has(k)) return;
+            seen.add(k);
+            list.push(prod);
+          });
+        });
+        return list;
+      }
+
+      function getMergedFinderCatalog() {
+        const merged = [];
+        const seen = new Set();
+        const pushUnique = prod => {
+          if (!prod) return;
+          const k = (prod.catalogCode || `${prod.brand}|${prod.series}`).toLowerCase();
+          if (!k || seen.has(k)) return;
+          seen.add(k);
+          merged.push(prod);
+        };
+        getSharedCatalogProducts().forEach(pushUnique);
+        CURATED_FINDER_CATALOG.forEach(pushUnique);
+        return merged;
+      }
+
+      function findInSharedCatalogCache(query, category) {
+        const qNorm = normalizeTr(query || '');
+        if (!qNorm) return null;
+        // 1) Exact normalized query match in Katalog_Bellek
+        const exact = sharedCatalogCache.find(e => {
+          if (normalizeTr(e.sorgu) !== qNorm) return false;
+          if (category && category !== 'Tümü' && e.kategori && e.kategori !== 'Tümü' && normalizeTr(e.kategori) !== normalizeTr(category)) {
+            return false;
+          }
+          return Array.isArray(e.sonuclar) && e.sonuclar.length > 0;
+        });
+        if (exact) return exact;
+
+        // 2) Strong token match against cached query titles (all query tokens present)
+        const tokens = qNorm.split(/\s+/).filter(t => t.length >= 2);
+        if (tokens.length >= 2) {
+          const strong = sharedCatalogCache.find(e => {
+            const hay = normalizeTr(e.sorgu);
+            return tokens.every(t => hay.includes(t)) && Array.isArray(e.sonuclar) && e.sonuclar.length > 0;
+          });
+          if (strong) return strong;
+        }
+        return null;
+      }
+
+      async function saveCatalogCacheEntry(sorgu, kategori, sonuclar) {
+        const normalized = (Array.isArray(sonuclar) ? sonuclar : [])
+          .map(p => normalizeCatalogProduct(p, kategori))
+          .filter(Boolean);
+        if (!normalized.length) return;
+
+        upsertCatalogCacheLocal(sorgu, kategori, normalized);
+        renderCatalogCodesPanel();
+
+        try {
+          await callBackendApi({
+            action: 'saveCatalogCache',
+            username: state.currentUser || 'misafir',
+            sorgu: String(sorgu || '').trim(),
+            kategori: String(kategori || 'Tümü').trim(),
+            sonuclar: normalized,
+          });
+        } catch {
+          // Non-fatal: results are already saved in localStorage
+        }
+      }
+
       let finderActiveCategory = 'Tümü';
       let finderItems = [...CURATED_FINDER_CATALOG];
       let finderSourceLabel = 'REFERANS KATALOG';
@@ -7102,6 +7458,8 @@
           pill.textContent = finderSourceLabel;
           pill.className = finderSourceLabel.includes('GEMINI')
             ? 'rounded-full border border-violet-500/45 bg-violet-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase text-violet-200'
+            : finderSourceLabel.includes('BELLE')
+            ? 'rounded-full border border-emerald-500/45 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase text-emerald-200'
             : 'rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-slate-300';
         }
 
@@ -7323,15 +7681,35 @@
         const metaText = document.getElementById('finderMetaText');
 
         if (!query && finderActiveCategory === 'Tümü') {
-          finderItems = [...CURATED_FINDER_CATALOG];
-          finderSourceLabel = 'REFERANS KATALOG';
+          finderItems = getMergedFinderCatalog();
+          finderSourceLabel = sharedCatalogCache.length ? 'ORTAK KATALOG BELLEĞİ' : 'REFERANS KATALOG';
           setBoxFeedback('finderStatusBox', '');
-          if (metaText) metaText.textContent = 'Tüm referans dünya markası ürünleri listeleniyor.';
+          if (metaText) {
+            metaText.textContent = sharedCatalogCache.length
+              ? `Ortak Katalog Belleği + referans dünya markaları (${finderItems.length} ürün) listeleniyor.`
+              : 'Tüm referans dünya markası ürünleri listeleniyor.';
+          }
           renderFinderResults();
           return;
         }
 
         const effectiveQuery = query || `${finderActiveCategory} için önde gelen dünya markaları karşılaştırması`;
+
+        // 0) Instant check in Shared Catalog Memory (Katalog_Bellek — synced across all devices)
+        const cachedHit = findInSharedCatalogCache(effectiveQuery, finderActiveCategory);
+        if (cachedHit) {
+          finderItems = cachedHit.sonuclar;
+          finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
+          setBoxFeedback(
+            'finderStatusBox',
+            `"${effectiveQuery}" sorgusu Ortak Katalog Belleği'nden (Katalog_Bellek) anında yüklendi (${cachedHit.sonuclar.length} ürün).`,
+            'success'
+          );
+          if (metaText) metaText.textContent = `Bellek eşleşmesi: "${cachedHit.sorgu}" • ${cachedHit.sonuclar.length} ürün`;
+          renderFinderResults();
+          return;
+        }
+
         let apiKey = '';
         let model = GEMINI_DEFAULT_MODEL;
         try {
@@ -7347,7 +7725,7 @@
         setBoxFeedback('finderStatusBox', `"${effectiveQuery}" için dünya markalarının katalog verileri sorgulanıyor...`, 'info');
 
         try {
-          // 1) Direct Gemini API if user configured local API key
+          // 1) Direct Gemini API if configured
           if (apiKey) {
             const { items: results, usedModel, usedFallback } = await queryGeminiDirect(apiKey, model, effectiveQuery, finderActiveCategory);
             finderItems = results;
@@ -7355,12 +7733,14 @@
             setBoxFeedback(
               'finderStatusBox',
               usedFallback
-                ? `Birincil model yanıt vermediği için yedek "${usedModel}" ile "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü listelendi.`
-                : `Gemini API (${usedModel}) üzerinden "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü listelendi.`,
+                ? `Birincil model yanıt vermediği için yedek "${usedModel}" ile "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü bulundu ve Ortak Katalog Belleği'ne kaydedildi.`
+                : `Gemini API (${usedModel}) üzerinden "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü bulundu ve Ortak Katalog Belleği'ne kaydedildi.`,
               'success'
             );
             if (metaText) metaText.textContent = `Sorgu: "${effectiveQuery}" • ${results.length} karşılaştırmalı sonuç`;
             renderFinderResults();
+            // Persist to localStorage + Google Apps Script Katalog_Bellek for all devices
+            saveCatalogCacheEntry(effectiveQuery, finderActiveCategory, results);
             return;
           }
 
@@ -7374,38 +7754,40 @@
               model,
               fallbackModels: GEMINI_FALLBACK_MODELS,
             });
-            const bList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items;
+            const bList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items || backendRes.data?.sonuclar;
             if (backendRes.ok && Array.isArray(bList) && bList.length > 0) {
               finderItems = bList;
               finderSourceLabel = 'GEMINI AI (BACKEND)';
-              setBoxFeedback('finderStatusBox', backendRes.message || `Gemini AI sunucusundan ${bList.length} ürün getirildi.`, 'success');
+              setBoxFeedback('finderStatusBox', backendRes.message || `Gemini AI sunucusundan ${bList.length} ürün getirildi ve Ortak Katalog Belleği'ne kaydedildi.`, 'success');
               if (metaText) metaText.textContent = `Sorgu: "${effectiveQuery}" • ${bList.length} sonuç`;
               renderFinderResults();
+              saveCatalogCacheEntry(effectiveQuery, finderActiveCategory, bList);
               return;
             }
           } catch {
-            // Fall through to local reference filter
+            // Fall through to merged shared + reference catalog filter
           }
 
-          // 3) Smart local reference catalog filter + clear Gemini API key guide
+          // 3) Smart filter over merged Shared Catalog Memory (Katalog_Bellek) + Curated Reference Catalog
+          const mergedCatalog = getMergedFinderCatalog();
           const tokens = normalizeTr(query).split(/\s+/).filter(Boolean);
-          const localMatches = CURATED_FINDER_CATALOG.filter(item => {
+          const localMatches = mergedCatalog.filter(item => {
             if (finderActiveCategory !== 'Tümü' && normalizeTr(item.category) !== normalizeTr(finderActiveCategory)) return false;
             if (!tokens.length) return true;
             const hay = normalizeTr(`${item.brand} ${item.series} ${item.category} ${item.catalogCode} ${JSON.stringify(item.specs)} ${item.performanceClass} ${item.usageNote}`);
             return tokens.some(t => hay.includes(t));
           });
 
-          finderItems = localMatches.length ? localMatches : CURATED_FINDER_CATALOG;
-          finderSourceLabel = 'YEREL REFERANS';
+          finderItems = localMatches.length ? localMatches : mergedCatalog;
+          finderSourceLabel = sharedCatalogCache.length ? 'ORTAK KATALOG BELLEĞİ' : 'YEREL REFERANS';
           setBoxFeedback(
             'finderStatusBox',
             isSuperAdmin()
-              ? 'Canlı Gemini API sorgusu için sağ üstteki "Gemini API Ayarı" butonundan Google AI Studio anahtarınızı kaydedin (veya Apps Script tarafında catalog_search aksiyonunu etkinleştirin). Şu an yerleşik dünya markası referans kayıtları gösteriliyor.'
-              : 'Şu an yerleşik dünya markası referans katalog kayıtları gösteriliyor.',
+              ? 'Ortak Katalog Belleği ve yerel referans kayıtları filtrelendi. Yeni canlı Gemini AI taraması için sağ üstteki "Gemini API Ayarı" butonundan anahtar kaydedebilirsiniz.'
+              : 'Ortak Katalog Belleği ve referans dünya markası kayıtlarından eşleşen ürünler gösteriliyor.',
             'info'
           );
-          if (metaText) metaText.textContent = `Yerel referans eşleşmeleri (${finderItems.length} ürün)`;
+          if (metaText) metaText.textContent = `Bellek & referans eşleşmeleri (${finderItems.length} ürün)`;
           renderFinderResults();
         } catch (err) {
           setBoxFeedback('finderStatusBox', `Gemini API arama hatası: ${err?.message || err}`, 'error');
@@ -7488,6 +7870,9 @@
       // =========================================================================
       loadRolesFromStorage();
       loadUserOverrides();
+      loadCatalogCacheFromStorage();
+      finderItems = getMergedFinderCatalog();
+      if (sharedCatalogCache.length) finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
       restoreAuthSession();
       renderDefinedRolesList();
       restoreChecklistState();
@@ -7500,6 +7885,7 @@
       registerServiceWorker();
       startAutoSyncLoop();
       loadLiveSheetData();
+      loadSharedAppsScriptState();
     })();
   </script>
 </body>
