@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chillworks - Teknik Arşiv &amp; Kıyaslama Portalı</title>
+  <meta name="description" content="Chillworks - Teknik Arşiv &amp; Kıyaslama Portalı: Takım Tutucu ve Kesici Takım Kıyaslamaları, Günlük Tam Brifing Akışı ve Ayın Şampiyonları" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#060911',
+              900: '#0b1120',
+              850: '#0f172a',
+              800: '#152036',
+              700: '#1e2d4a',
+            },
+            chill: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            },
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 24px -6px rgba(6, 182, 212, 0.35)',
+            'glow-amber': '0 0 24px -6px rgba(245, 158, 11, 0.35)',
+            'glow-emerald': '0 0 24px -6px rgba(16, 185, 129, 0.35)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #060911;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(6, 182, 212, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 95% 10%, rgba(245, 158, 11, 0.06), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2d4a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(11, 17, 32, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.35);
+      box-shadow: 0 12px 32px -12px rgba(6, 182, 212, 0.2);
+    }
+
+    .tab-btn {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .tab-btn[data-active="true"] {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(14, 116, 144, 0.14));
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #f8fafc;
+      box-shadow: 0 0 20px -6px rgba(6, 182, 212, 0.4);
+    }
+    .tab-btn[data-tab="sampiyon"][data-active="true"] {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(180, 83, 9, 0.14));
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      box-shadow: 0 0 20px -6px rgba(245, 158, 11, 0.38);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-4 {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-100 min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-obsidian-950/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 via-slate-900 to-slate-900 border border-cyan-500/35 shadow-glow-cyan">
+            <!-- Precision Milling Cutter / Toolholder Emblem SVG -->
+            <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+            <span class="absolute -bottom-1 -right-1 flex h-3 w-3">
+              <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+              <span id="statusDot" class="relative inline-flex rounded-full h-3 w-3 bg-cyan-500 border-2 border-obsidian-950"></span>
+            </span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+                Chillworks - Teknik Arşiv &amp; Kıyaslama Portalı
+              </h1>
+              <span class="hidden md:inline-flex items-center gap-1 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-mono font-medium text-cyan-300">
+                CHILLWORKS PORTAL
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+              <span class="font-semibold text-cyan-400/90">Chillworks</span>
+              <span class="text-slate-600">•</span>
+              <span class="font-mono text-[11px] text-slate-400 truncate">Google Sheets: <span class="text-slate-300">Arsiv</span></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Connection Status Pill -->
+          <button
+            id="btnConnectionModal"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition"
+            title="Veri kaynağı durumunu ve ham sütunları incele"
+          >
+            <span id="connBadgeDot" class="h-2 w-2 rounded-full bg-cyan-400"></span>
+            <span id="connBadgeText">Bağlanıyor...</span>
+          </button>
+
+          <!-- Refresh Button -->
+          <button
+            id="btnRefresh"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition active:scale-95"
+            title="Google Sheets Arsiv sayfasından verileri yeniden çek"
+          >
+            <svg id="refreshIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span class="hidden sm:inline">Yenile</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Connection Notice / Diagnostics Banner (shown only if live sheet is inaccessible or empty) -->
+    <section id="noticeBanner" class="hidden rounded-2xl border border-amber-500/35 bg-amber-950/25 p-4 sm:p-5 backdrop-blur-md animate-fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="noticeTitle" class="text-sm font-semibold text-amber-200">
+              Google Sheets "Arsiv" Sayfasına Canlı Erişim Bekleniyor
+            </h2>
+            <p id="noticeText" class="text-xs sm:text-sm text-amber-100/75 mt-1 leading-relaxed">
+              Tablo şu an oturum açma gerektirdiği için doğrudan JSON akışı alınamadı. Google Sheets üzerinde
+              <strong class="text-amber-200">Paylaş → Genel Erişim → "Bağlantıya sahip herkes: Görüntüleyen"</strong>
+              ayarını açtığınızda verileriniz otomatik olarak yüklenecektir. Şu an arayüzü inceleyebilmeniz için genel imalat örnek önizleme verisi gösteriliyor.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="btnRetryBanner"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs px-3.5 py-2 transition"
+          >
+            Tekrar Bağlan
+          </button>
+          <label
+            for="localFileInput"
+            class="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 font-medium text-xs px-3.5 py-2 transition"
+          >
+            JSON / CSV Yükle
+          </label>
+          <input id="localFileInput" type="file" accept=".json,.csv,.txt" class="hidden" />
+          <button
+            id="btnToggleDemo"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-300 font-medium text-xs px-3 py-2 transition"
+          >
+            Örnek Veriyi Gizle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Telemetry Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Arşiv İstatistikleri">
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Takım Tutucu</p>
+          <p id="kpiTutucu" class="text-2xl font-bold font-mono text-white mt-1">0</p>
+          <p class="text-[11px] text-cyan-400/80 mt-0.5">Kıyaslama Kaydı</p>
+        </div>
+        <div class="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h12l-2 6H8L6 3z"/><path d="M8 9h8v5a4 4 0 0 1-8 0V9z"/><path d="M10 18v3h4v-3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Kesici Takım</p>
+          <p id="kpiKesici" class="text-2xl font-bold font-mono text-white mt-1">0</p>
+          <p class="text-[11px] text-sky-400/80 mt-0.5">Teknik Analiz</p>
+        </div>
+        <div class="h-10 w-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Günlük Brifing</p>
+          <p id="kpiBrifing" class="text-2xl font-bold font-mono text-white mt-1">0</p>
+          <p class="text-[11px] text-emerald-400/80 mt-0.5">Arşiv Akışı</p>
+        </div>
+        <div class="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl border border-amber-500/25 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-amber-300/80">Ayın Şampiyonları</p>
+          <p id="kpiSampiyon" class="text-2xl font-bold font-mono text-amber-300 mt-1">0</p>
+          <p class="text-[11px] text-amber-400/75 mt-0.5">Öne Çıkan Liderler</p>
+        </div>
+        <div class="h-10 w-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="glass-panel rounded-2xl border border-slate-800/90 p-4 space-y-4">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Tutucu, kesici, ISO malzeme, salgı, devir, kaplama, tarih veya brifing içinde ara... (Kısayol: /)"
+            class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 pl-10 pr-20 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition"
+          />
+          <div class="absolute inset-y-0 right-2 flex items-center gap-1.5">
+            <button
+              id="btnClearSearch"
+              type="button"
+              class="hidden rounded-md px-2 py-1 text-[11px] font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              title="Aramayı temizle"
+            >
+              Temizle
+            </button>
+            <kbd class="hidden sm:inline-flex items-center rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">/</kbd>
+          </div>
+        </div>
+
+        <!-- Month Filter & Sort -->
+        <div class="flex items-center gap-2.5">
+          <select
+            id="monthFilter"
+            aria-label="Dönem filtresi"
+            class="rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2.5 text-xs sm:text-sm text-slate-200 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+          >
+            <option value="all">Tüm Dönemler</option>
+          </select>
+
+          <select
+            id="sortSelect"
+            aria-label="Sıralama"
+            class="rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2.5 text-xs sm:text-sm text-slate-200 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+          >
+            <option value="newest">En Yeni Önce</option>
+            <option value="oldest">En Eski Önce</option>
+            <option value="score">En Yüksek Puan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 4 Main Navigation Tabs -->
+      <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Arşiv Sekmeleri">
+        <button
+          type="button"
+          role="tab"
+          data-tab="tutucu"
+          data-active="true"
+          class="tab-btn flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 px-3.5 py-3 text-left text-slate-300"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3h12l-2 6H8L6 3z"/><path d="M8 9h8v5a4 4 0 0 1-8 0V9z"/><path d="M10 18v3h4v-3"/>
+            </svg>
+            <span class="text-xs sm:text-sm font-semibold truncate">Takım Tutucu Kıyaslamaları</span>
+          </span>
+          <span id="badge-tutucu" class="shrink-0 rounded-full bg-slate-800/90 border border-slate-700 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">0</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          data-tab="kesici"
+          data-active="false"
+          class="tab-btn flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 px-3.5 py-3 text-left text-slate-300"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+            <span class="text-xs sm:text-sm font-semibold truncate">Kesici Takım Kıyaslamaları</span>
+          </span>
+          <span id="badge-kesici" class="shrink-0 rounded-full bg-slate-800/90 border border-slate-700 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-300">0</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          data-tab="brifing"
+          data-active="false"
+          class="tab-btn flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 px-3.5 py-3 text-left text-slate-300"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/>
+            </svg>
+            <span class="text-xs sm:text-sm font-semibold truncate">Günlük Tam Brifing Akışı</span>
+          </span>
+          <span id="badge-brifing" class="shrink-0 rounded-full bg-slate-800/90 border border-slate-700 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">0</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          data-tab="sampiyon"
+          data-active="false"
+          class="tab-btn flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 px-3.5 py-3 text-left text-slate-300"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+            </svg>
+            <span class="text-xs sm:text-sm font-semibold truncate">Ayın Şampiyonları</span>
+          </span>
+          <span id="badge-sampiyon" class="shrink-0 rounded-full bg-slate-800/90 border border-slate-700 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-300">0</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Active View Header & Result Info -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div>
+        <h2 id="activeTabHeading" class="text-base sm:text-lg font-bold text-white">Takım Tutucu Kıyaslamaları</h2>
+        <p id="activeTabSubtitle" class="text-xs text-slate-400 mt-0.5">Salgı, rijitlik, balans sınıfı ve bağlama hassasiyeti bazlı teknik karşılaştırmalar</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span id="resultCountText" class="font-mono text-slate-300">0 kayıt listeleniyor</span>
+        <span id="modePill" class="hidden rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">ÖNİZLEME VERİSİ</span>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <section id="loadingState" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="glass-panel rounded-2xl border border-slate-800 p-5 space-y-4 animate-pulse">
+        <div class="flex justify-between"><div class="h-4 w-32 bg-slate-800 rounded"></div><div class="h-4 w-20 bg-slate-800 rounded"></div></div>
+        <div class="h-6 w-3/4 bg-slate-800 rounded"></div>
+        <div class="grid grid-cols-2 gap-3"><div class="h-20 bg-slate-900 rounded-xl"></div><div class="h-20 bg-slate-900 rounded-xl"></div></div>
+        <div class="h-4 w-full bg-slate-800 rounded"></div>
+      </div>
+      <div class="glass-panel rounded-2xl border border-slate-800 p-5 space-y-4 animate-pulse">
+        <div class="flex justify-between"><div class="h-4 w-32 bg-slate-800 rounded"></div><div class="h-4 w-20 bg-slate-800 rounded"></div></div>
+        <div class="h-6 w-2/3 bg-slate-800 rounded"></div>
+        <div class="grid grid-cols-2 gap-3"><div class="h-20 bg-slate-900 rounded-xl"></div><div class="h-20 bg-slate-900 rounded-xl"></div></div>
+        <div class="h-4 w-5/6 bg-slate-800 rounded"></div>
+      </div>
+    </section>
+
+    <!-- Main Dynamic Content Container -->
+    <section id="contentContainer" class="hidden min-h-[280px]"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden glass-panel rounded-2xl border border-slate-800/90 p-10 text-center space-y-3">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 border border-slate-700 text-slate-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-white">Eşleşen Teknik Kayıt Bulunamadı</h3>
+      <p id="emptyStateText" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+        Arama kriterlerinize veya seçili döneme uygun kayıt yok. Filtreleri sıfırlayarak tüm arşivi görüntüleyebilirsiniz.
+      </p>
+      <button
+        id="btnResetFilters"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 px-4 py-2 text-xs font-semibold text-cyan-300 transition"
+      >
+        Filtreleri Sıfırla
+      </button>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-slate-800/80 bg-obsidian-950/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-300">Chillworks - Teknik Arşiv &amp; Kıyaslama Portalı</span>
+      </div>
+      <div class="flex items-center gap-3 font-mono text-[11px]">
+        <span id="lastSyncText">Son Senkronizasyon: —</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Reader Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="glass-panel w-full max-w-3xl max-h-[90vh] rounded-2xl border border-slate-700/90 shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4 bg-obsidian-950/70">
+        <div class="min-w-0">
+          <div id="modalMeta" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400 mb-1.5"></div>
+          <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-white leading-snug"></h3>
+        </div>
+        <button
+          id="btnCloseDetailModal"
+          type="button"
+          class="shrink-0 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 p-1.5 text-slate-400 hover:text-white transition"
+          aria-label="Kapat"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <!-- Modal Body -->
+      <div id="modalBody" class="overflow-y-auto p-5 space-y-5 text-sm text-slate-300 leading-relaxed"></div>
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between gap-3 border-t border-slate-800 px-5 py-3 bg-obsidian-950/70">
+        <button
+          id="btnCopyDetail"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          <span>Özeti Kopyala</span>
+        </button>
+        <button
+          id="btnCloseDetailFooter"
+          type="button"
+          class="rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs px-4 py-1.5 transition"
+        >
+          Kapat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Source & Inspector Modal -->
+  <div id="connModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="connModalTitle">
+    <div class="glass-panel w-full max-w-2xl max-h-[88vh] rounded-2xl border border-slate-700/90 shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4 bg-obsidian-950/70">
+        <div>
+          <h3 id="connModalTitle" class="text-base font-bold text-white">Veri Kaynağı &amp; Google Sheets Tanı Paneli</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Doğrudan JSON akışı ve sütun eşleştirme özeti</p>
+        </div>
+        <button id="btnCloseConnModal" type="button" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 p-1.5 text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="connModalBody" class="overflow-y-auto p-5 space-y-4 text-xs text-slate-300"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 px-5 py-3 bg-obsidian-950/70">
+        <label for="localFileInput" class="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition">
+          Yerel JSON / CSV Yükle
+        </label>
+        <div class="flex items-center gap-2">
+          <button id="btnConnRefresh" type="button" class="rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition">
+            Şimdi Senkronize Et
+          </button>
+          <button id="btnCloseConnFooter" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3.5 py-1.5 text-xs font-semibold text-white transition">
+            Kapat
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // CONFIGURATION
+      // =========================================================================
+      const CONFIG = {
+        SHEET_ID: '1EdWbxrSei9XcheqqPZjpT149zvFXi1JOqCG5rp7VJdA',
+        SHEET_NAME: 'Arsiv',
+        BRAND: 'Chillworks - Teknik Arşiv & Kıyaslama Portalı',
+        FETCH_TIMEOUT_MS: 11000,
+      };
+
+      const GVIZ_JSON_URL =
+        `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}`;
+
+      const TAB_META = {
+        tutucu: {
+          title: 'Takım Tutucu Kıyaslamaları',
+          subtitle: 'Shrink-fit, hidrolik, hassas pens ve mandren sistemlerinde salgı, rijitlik ve balans analizleri',
+          accent: 'cyan',
+        },
+        kesici: {
+          title: 'Kesici Takım Kıyaslamaları',
+          subtitle: 'Karbür parmak freze, takma uç, kaplama teknolojileri, talaş tahliyesi ve takım ömrü kıyaslamaları',
+          accent: 'sky',
+        },
+        brifing: {
+          title: 'Günlük Tam Brifing Akışı',
+          subtitle: 'Günlük teknik özetler, saha notları, kesme parametreleri ve tam arşiv kronolojisi',
+          accent: 'emerald',
+        },
+        sampiyon: {
+          title: 'Ayın Şampiyonları',
+          subtitle: 'Yüksek performans, takım ömrü ve yüzey kalitesiyle öne çıkan aylık lider tutucu ve kesiciler',
+          accent: 'amber',
+        },
+      };
+
+      // =========================================================================
+      // STATE
+      // =========================================================================
+      const state = {
+        activeTab: 'tutucu',
+        searchQuery: '',
+        selectedMonth: 'all',
+        sortBy: 'newest',
+        sourceMode: 'loading', // 'live' | 'local' | 'demo' | 'empty' | 'loading'
+        showDemoFallback: true,
+        lastSync: null,
+        lastError: null,
+        detectedColumns: [],
+        rawRowCount: 0,
+        records: [], // Unified normalized items
+        activeDetailItem: null,
+      };
+
+      // =========================================================================
+      // SAMPLE FALLBACK DATA (Generic Machining Toolroom — Zero Corporate Names)
+      // Used ONLY when Google Sheets is currently private/offline so UI is previewable
+      // =========================================================================
+      const DEMO_RECORDS = [
+        {
+          id: 'demo-t-1',
+          date: '2026-12-03',
+          category: 'tutucu',
+          title: 'HSK-A63 Shrink-Fit (Isıl Sıkma) vs Hidrolik Takım Tutucu',
+          summary: 'Yüksek devirli (18.000+ RPM) finiş frezeleme operasyonlarında 3xD salgı hassasiyeti, termal kararlılık ve titreşim sönümleme performansı kıyaslandı.',
+          content:
+            'Genel talaşlı imalat 5 eksen yüksek devirli finiş operasyonları için HSK-A63 Shrink-Fit ve Hidrolik tutucular karşılaştırıldı.\n\n' +
+            '• Salgı Hassasiyeti: Her iki sistem de 3xD mesafede ≤ 0.003 mm (3 µm) salgı değeri sunmaktadır.\n' +
+            '• Erişim & İnce Profil: Shrink-Fit tutucular dar cep ve derin duvar finiş işlemlerinde çok daha ince burun geometrisi ile avantaj sağlar.\n' +
+            '• Titreşim Sönümleme: Hidrolik yağ haznesi yüksek frekanslı mikro titreşimleri sönümleyerek yüzey pürüzlülüğünü (Ra) %12-18 iyileştirir.\n' +
+            '• Operasyonel Hız: Hidrolik tutucu tek alyan anahtarı ile 15 saniyede takım değişimi sağlarken, Shrink-Fit indüksiyon cihazı gerektirir.\n\n' +
+            'Sonuç: Derin kavite ve dar alanlarda Shrink-Fit; standart derinlikte yüksek yüzey kalitesi (Ra < 0.4 µm) ve hızlı takım değişimi gerektiren işlerde Hidrolik tutucu önerilir.',
+          optionA: {
+            name: 'HSK-A63 Shrink-Fit (4.5° İnce Profil)',
+            highlights: ['≤ 3 µm @ 3xD salgı', 'G2.5 @ 25.000 RPM balans', 'Yüksek sıkma torku & dar alan erişimi'],
+          },
+          optionB: {
+            name: 'HSK-A63 Hidrolik Hassas Tutucu',
+            highlights: ['≤ 3 µm @ 3xD salgı', 'Üstün mikro titreşim sönümleme', '15 sn anahtarla hızlı takım değişimi'],
+          },
+          winner: 'Hidrolik Tutucu (Genel Finiş) / Shrink-Fit (Dar Kavite)',
+          score: 95,
+          isChampion: true,
+          championRank: 1,
+          championNote: 'Yüzey pürüzlülüğünde %16 iyileşme ve sıfır ek ekipmanla 3 µm tekrarlanabilirlik',
+          specs: {
+            'Konik Tip': 'HSK-A63 (DIN 69893)',
+            'Salgı (3xD)': '≤ 0.003 mm',
+            'Balans Sınıfı': 'G2.5 @ 25.000 RPM',
+            'Uygulama': 'Yüksek Devir Finiş / 5 Eksen',
+          },
+          tags: ['HSK-A63', 'Shrink-Fit', 'Hidrolik', 'Salgı 3µm', 'G2.5'],
+          isDemo: true,
+        },
+        {
+          id: 'demo-t-2',
+          date: '2026-12-01',
+          category: 'tutucu',
+          title: 'BT40 Ağır Tip Power Chuck vs Standart ER32 Pens Tutucu',
+          summary: 'ISO P alaşımlı çelik kaba boşaltma operasyonlarında takım sıyrılması (pull-out) direnci ve eksenel rijitlik testi.',
+          content:
+            'Kaba frezeleme (ap = 1.5xD, ae = 0.6xD) şartlarında iğneli rulmanlı Power Chuck ile standart ER32 somunlu pens tutucunun eksenel çekme dayanımı ve rijitliği analiz edildi.\n\n' +
+            '• Sıkma Kuvveti: Power Chuck, iğneli kafes mekanizmasıyla Ø20 mm şaftta 3 kata kadar daha yüksek sıkma torku üretir.\n' +
+            '• Talaş Kaldırma Oranı (MRR): Power Chuck ile kesme derinliğinde titreşimsiz %28 artış elde edildi.\n' +
+            '• Maliyet & Esneklik: ER32 sistemleri geniş çap aralığında ekonomik çözüm sunarken ağır kaba talaşta şaft kayması riski taşır.',
+          optionA: {
+            name: 'BT40 İğneli Rulmanlı Power Chuck',
+            highlights: ['Çok yüksek radyal sıkma kuvveti', 'Ağır kaba talaşta sıyrılma önleme', '≤ 5 µm salgı hassasiyeti'],
+          },
+          optionB: {
+            name: 'BT40 Standart ER32 Pens Tutucu',
+            highlights: ['Ekonomik & yaygın pens çeşitliliği', 'Hafif-orta operasyonlara uygun', '8-12 µm standart salgı'],
+          },
+          winner: 'BT40 Power Chuck',
+          score: 91,
+          isChampion: false,
+          specs: {
+            'Konik Tip': 'BT40 (MAS 403)',
+            'Şaft Çapı': 'Ø20 mm',
+            'Talaş Artışı': '+%28 MRR',
+            'Operasyon': 'Kaba Frezeleme (ISO P)',
+          },
+          tags: ['BT40', 'Power Chuck', 'ER32', 'Kaba İşleme', 'Rijitlik'],
+          isDemo: true,
+        },
+        {
+          id: 'demo-k-1',
+          date: '2026-12-03',
+          category: 'kesici',
+          title: '5 Ağızlı Değişken Helis Karbür Freze (AlTiN) vs 4 Ağızlı Standart Helis (TiAlN)',
+          summary: 'Paslanmaz çelik (ISO M) trokoidal cep boşaltmada takım ömrü, kesme kuvveti ve talaş tahliyesi karşılaştırması.',
+          content:
+            'ISO M grubu östenitik paslanmaz çelikte yüksek hızlı dinamik/trokoidal frezeleme testleri gerçekleştirildi.\n\n' +
+            '• Harmonik Bastırma: 35°/38° değişken helis ve eşit olmayan ağız aralığı (differential pitch), rezonans titreşimlerini belirgin şekilde kesti.\n' +
+            '• Termal Bariyer: Nano yapılı AlTiN kaplama 900°C oksidasyon direnci ile kesici kenar aşınmasını (Vb) %34 yavaşlattı.\n' +
+            '• Verimlilik: 5 ağızlı tasarım sayesinde ilerleme hızı (Vf) %25 artırılırken kenar çentiklenmesi gözlenmedi.',
+          optionA: {
+            name: 'Ø12 5 Ağızlı Değişken Helis (AlTiN)',
+            highlights: ['35°/38° değişken helis açısı', 'Vc: 115 m/dk, fz: 0.065 mm', 'Takım ömründe +%34 artış'],
+          },
+          optionB: {
+            name: 'Ø12 4 Ağızlı Standart 30° Helis (TiAlN)',
+            highlights: ['Standart eşit ağız aralığı', 'Vc: 90 m/dk, fz: 0.055 mm', 'Derin cepte harmonik ses riski'],
+          },
+          winner: '5 Ağızlı Değişken Helis (AlTiN)',
+          score: 96,
+          isChampion: true,
+          championRank: 1,
+          championNote: 'ISO M dinamik frezelemede +%34 ömür ve %25 daha kısa çevrim süresi',
+          specs: {
+            'Malzeme Grubu': 'ISO M (Paslanmaz Çelik)',
+            'Kesme Hızı (Vc)': '115 m/dk',
+            'Diş Başı İlerleme (fz)': '0.065 mm/diş',
+            'Kaplama': 'Nano AlTiN',
+          },
+          tags: ['Karbür Freze', 'Değişken Helis', 'AlTiN', 'ISO M', 'Trokoidal'],
+          isDemo: true,
+        },
+        {
+          id: 'demo-k-2',
+          date: '2026-11-28',
+          category: 'kesici',
+          title: 'DLC Kaplamalı 3 Ağızlı Parlatılmış Freze vs Kaplamasız Karbür (Alüminyum ISO N)',
+          summary: 'Yüksek devirli alüminyum cep işlemede yığma ağız (BUE) oluşumu ve taban yüzey parlaklığı değerlendirmesi.',
+          content:
+            '6000 ve 7000 serisi alüminyum alaşımlarında 20.000 RPM altında MQL ve emülsiyon soğutma koşullarında karşılaştırma yapıldı.\n\n' +
+            '• Sürtünme Katsayısı: DLC (Diamond-Like Carbon) kaplamanın ultra düşük sürtünme katsayısı (<0.1) talaş yapışmasını (BUE) tamamen engelledi.\n' +
+            '• Talaş Tahliyesi: Geniş U-kanallı 45° helis geometrisi uzun alüminyum talaşlarının kanala sıkışmasını önledi.\n' +
+            '• Yüzey Kalitesi: Ayna parlaklığına yakın Ra 0.28 µm yüzey pürüzlülüğü elde edildi.',
+          optionA: {
+            name: 'Ø10 3 Ağızlı DLC + Parlatılmış Kanal',
+            highlights: ['Sıfır yığma ağız (BUE)', 'Vc: 550 m/dk, Ra 0.28 µm', 'Yüksek yapışma direnci'],
+          },
+          optionB: {
+            name: 'Ø10 3 Ağızlı Kaplamasız Parlatılmış',
+            highlights: ['Ekonomik birim maliyet', 'Vc: 380 m/dk güvenli sınır', 'Yüksek ısıda talaş sıvanma riski'],
+          },
+          winner: '3 Ağızlı DLC Kaplamalı Freze',
+          score: 93,
+          isChampion: true,
+          championRank: 2,
+          championNote: 'ISO N yüksek devir işlemede sıfır talaş sıvanması ve Ra 0.28 µm finiş',
+          specs: {
+            'Malzeme Grubu': 'ISO N (Alüminyum)',
+            'Kesme Hızı (Vc)': '550 m/dk',
+            'Helis Açısı': '45° Geniş Kanal',
+            'Yüzey Kalitesi': 'Ra 0.28 µm',
+          },
+          tags: ['Alüminyum', 'ISO N', 'DLC Kaplama', 'BUE Önleme', 'Finiş'],
+          isDemo: true,
+        },
+        {
+          id: 'demo-b-1',
+          date: '2026-12-03',
+          category: 'brifing',
+          title: 'Günlük Teknik Brifing — Salgı Kontrolü & ISO M Dinamik Frezeleme',
+          summary: 'Günlük özet: 3 µm altı tutucu salgı protokolü, paslanmaz çelikte değişken helis avantajları ve takım ön ayar (presetter) kontrol listesi.',
+          content:
+            '1. TUTUCU SALGI PROTOKOLÜ (GÜNÜN ÖNE ÇIKANI)\n' +
+            'Finiş operasyonlarına çıkmadan önce tüm HSK-A63 tutucuların konik yüzeylerinin tiftiksiz bezle temizlenmesi ve presetter üzerinde 3xD salgı değerinin ≤ 0.005 mm olarak doğrulanması takım ömrünü doğrudan %20-35 aralığında korumaktadır. Her 10 µm ekstra salgı, tek ağız yüklenmesini artırarak karbür ömrünü neredeyse yarıya indirir.\n\n' +
+            '2. KESİCİ TAKIM NOTU (ISO M PASLANMAZ)\n' +
+            'Trokoidal cep boşaltmada radyal paso (ae) değerinin %8-12 bandında tutulması, eksenel derinliğin (ap) ise 2xD seviyesine çıkarılması kesici kenar boyunca ısıyı homojen dağıtır.\n\n' +
+            '3. SOĞUTMA & TALAŞ TAHLİYESİ\n' +
+            'Derin delik ve cep operasyonlarında minimum 20 bar içten soğutma (TSC) basıncı ve %7-8 refraktometre emülsiyon konsantrasyonu takip edilmelidir.',
+          winner: 'Ön Ayar Salgı ≤ 5 µm Standardı',
+          score: 94,
+          isChampion: false,
+          specs: {
+            'Brifing Kapsamı': 'Tutucu + Kesici + Soğutma',
+            'Hedef Salgı': '≤ 0.005 mm',
+            'Emülsiyon Oranı': '%7 - %8 Brix',
+            'Kaynak': 'Chillworks - Teknik Arşiv & Kıyaslama Portalı',
+          },
+          tags: ['Günlük Brifing', 'Salgı Kontrolü', 'Presetter', 'ISO M', 'Emülsiyon'],
+          isDemo: true,
+        },
+        {
+          id: 'demo-b-2',
+          date: '2026-11-30',
+          category: 'brifing',
+          title: 'Haftalık Teknik Değerlendirme — Kaba Talaş Rijitliği ve Kaplama Seçimi',
+          summary: 'Ağır kaba boşaltmada Power Chuck geçiş sonuçları, Alüminyum DLC kaplama test verileri ve Kasım ayı şampiyonluk değerlendirmesi.',
+          content:
+            'Kasım ayı son hafta saha gözlemlerinde iki kritik iyileştirme doğrulandı:\n\n' +
+            '• BT40 tezgahlarda Ø16 ve Ø20 kaba parmak frezelerin ER32 yerine Power Chuck ile bağlanması şaft sıyrılma vakalarını sıfıra indirdi.\n' +
+            '• Alüminyum finiş hatlarında DLC kaplamalı 3 ağızlı karbür frezelere geçişle birlikte parça başına çapak alma süresi ortalama 4 dakika azaldı.\n' +
+            '• Aralık dönemi için içten soğutmalı karbür matkaplarda 5xD ve 8xD kılavuz delik stratejisi standartlaştırılacak.',
+          winner: 'Power Chuck + DLC Standardizasyonu',
+          score: 92,
+          isChampion: false,
+          specs: {
+            'Dönem': 'Kasım 2026 Kapanış',
+            'Odak Alanı': 'Rijitlik & Çapak Azaltma',
+            'Ölçülen Kazanç': 'Sıfır Şaft Kayması',
+          },
+          tags: ['Günlük Brifing', 'Power Chuck', 'DLC', 'Süreç İyileştirme'],
+          isDemo: true,
+        },
+      ];
+
+      // =========================================================================
+      // UTILITIES
+      // =========================================================================
+      const TR_MONTHS = [
+        'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+      ];
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeTr(str) {
+        if (!str) return '';
+        return String(str)
+          .toLocaleLowerCase('tr-TR')
+          .replace(/ı/g, 'i')
+          .replace(/ğ/g, 'g')
+          .replace(/ü/g, 'u')
+          .replace(/ş/g, 's')
+          .replace(/ö/g, 'o')
+          .replace(/ç/g, 'c')
+          .replace(/İ/gi, 'i')
+          .trim();
+      }
+
+      function parseDateFlexible(val) {
+        if (!val) return '';
+        const s = String(val).trim();
+        // Google Visualization Date(YYYY,M,D,...)
+        const gvizMatch = s.match(/^Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/i);
+        if (gvizMatch) {
+          const y = gvizMatch[1];
+          const m = String(Number(gvizMatch[2]) + 1).padStart(2, '0');
+          const d = String(Number(gvizMatch[3])).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+        // YYYY-MM-DD or YYYY/MM/DD
+        const isoMatch = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+        if (isoMatch) {
+          return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+        }
+        // DD.MM.YYYY or DD/MM/YYYY
+        const trMatch = s.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+        if (trMatch) {
+          return `${trMatch[3]}-${String(trMatch[2]).padStart(2, '0')}-${String(trMatch[1]).padStart(2, '0')}`;
+        }
+        return s;
+      }
+
+      function formatDateTr(isoDate) {
+        if (!isoDate) return 'Tarih Belirtilmedi';
+        const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return isoDate;
+        const monthIdx = Number(m[2]) - 1;
+        const monthName = TR_MONTHS[monthIdx] || m[2];
+        return `${Number(m[3])} ${monthName} ${m[1]}`;
+      }
+
+      function getMonthKey(isoDate) {
+        const m = String(isoDate || '').match(/^(\d{4})-(\d{2})/);
+        return m ? `${m[1]}-${m[2]}` : '';
+      }
+
+      function formatMonthLabel(monthKey) {
+        const m = String(monthKey || '').match(/^(\d{4})-(\d{2})$/);
+        if (!m) return monthKey || 'Dönem Belirtilmedi';
+        return `${TR_MONTHS[Number(m[2]) - 1] || m[2]} ${m[1]}`;
+      }
+
+      function tryParseJsonString(raw) {
+        if (typeof raw !== 'string') return null;
+        let cleaned = raw.trim();
+        if (!cleaned) return null;
+        // Strip markdown ```json ... ``` fences if present
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        if (!((cleaned.startsWith('{') && cleaned.endsWith('}')) || (cleaned.startsWith('[') && cleaned.endsWith(']')))) {
+          return null;
+        }
+        try {
+          return JSON.parse(cleaned);
+        } catch {
+          return null;
+        }
+      }
+
+      function parseNumericScore(val) {
+        if (typeof val === 'number' && !Number.isNaN(val)) {
+          return val <= 10 && val > 0 ? Math.round(val * 10) : Math.round(val);
+        }
+        if (!val) return null;
+        const m = String(val).replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+        if (!m) return null;
+        const n = parseFloat(m[1]);
+        if (Number.isNaN(n)) return null;
+        if (String(val).includes('/10') || (n > 0 && n <= 10 && !String(val).includes('%'))) {
+          return Math.round(n * 10);
+        }
+        return Math.min(100, Math.round(n));
+      }
+
+      function toStringList(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) {
+          return val
+            .map(v => (typeof v === 'object' && v !== null ? Object.values(v).join(' — ') : String(v)))
+            .map(s => s.trim())
+            .filter(Boolean);
+        }
+        if (typeof val === 'string') {
+          return val
+            .split(/[,;|•\n]+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+        }
+        return [String(val)];
+      }
+
+      function prettyKey(key) {
+        return String(key)
+          .replace(/[_-]+/g, ' ')
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .replace(/\b\w/g, c => c.toLocaleUpperCase('tr-TR'))
+          .trim();
+      }
+
+      // =========================================================================
+      // INTELLIGENT SCHEMA MAPPER & CLASSIFIER
+      // Handles both flat Google Sheets rows AND nested JSON payloads inside cells
+      // =========================================================================
+      function pickField(obj, candidates) {
+        if (!obj || typeof obj !== 'object') return undefined;
+        const entries = Object.entries(obj);
+        // Exact normalized match first
+        for (const cand of candidates) {
+          const found = entries.find(([k]) => normalizeTr(k) === cand);
+          if (found && found[1] !== undefined && found[1] !== null && String(found[1]).trim() !== '') {
+            return found[1];
+          }
+        }
+        // Partial includes match second
+        for (const cand of candidates) {
+          const found = entries.find(([k]) => normalizeTr(k).includes(cand));
+          if (found && found[1] !== undefined && found[1] !== null && String(found[1]).trim() !== '') {
+            return found[1];
+          }
+        }
+        return undefined;
+      }
+
+      function classifyCategory(rawCat, title, summary, content) {
+        const catNorm = normalizeTr(rawCat || '');
+        const allNorm = normalizeTr(`${rawCat || ''} ${title || ''} ${summary || ''} ${content || ''}`);
+
+        // Explicit category field priority
+        if (/(tutucu|holder|shrink|hidrolik|pens|collet|mandren|chuck)/.test(catNorm)) return 'tutucu';
+        if (/(kesici|cutting|freze|matkap|takma uc|insert|karbur|torna|kilavuz|rayba)/.test(catNorm)) return 'kesici';
+        if (/(sampiyon|champion|podyum|ayin|lider|odul)/.test(catNorm)) return 'sampiyon';
+        if (/(brifing|briefing|gunluk|ozet|akis|rapor|haber|bulten)/.test(catNorm)) return 'brifing';
+
+        // Content/title heuristics
+        const tutucuHits = (allNorm.match(/\b(tutucu|holder|shrink|hidrolik|pens|collet|hsk|bt40|bt50|sk40|cat40|weldon|mandren|chuck|salgi|runout|balans|power chuck)\b/g) || []).length;
+        const kesiciHits = (allNorm.match(/\b(kesici|cutting|freze|matkap|takma uc|insert|karbur|carbide|parmak|tarama|kilavuz|rayba|torna|tialn|altin|dlc|pcd|cbn|helis|talas kirici|endmill|drill)\b/g) || []).length;
+        const brifingHits = (allNorm.match(/\b(gunluk brifing|tam brifing|brifing|bulten|gunun ozeti|haftalik degerlendirme)\b/g) || []).length;
+
+        if (brifingHits > 0 && tutucuHits <= 2 && kesiciHits <= 2) return 'brifing';
+        if (tutucuHits > kesiciHits && tutucuHits > 0) return 'tutucu';
+        if (kesiciHits > tutucuHits && kesiciHits > 0) return 'kesici';
+        if (tutucuHits > 0) return 'tutucu';
+        if (kesiciHits > 0) return 'kesici';
+        return 'brifing';
+      }
+
+      function normalizeOption(val) {
+        if (!val) return null;
+        if (typeof val === 'string') {
+          const parsed = tryParseJsonString(val);
+          if (parsed && typeof parsed === 'object') return normalizeOption(parsed);
+          return { name: val.trim(), highlights: [] };
+        }
+        if (typeof val === 'object') {
+          const name =
+            pickField(val, ['ad', 'isim', 'name', 'model', 'marka', 'baslik', 'urun', 'takim', 'tutucu']) ||
+            Object.values(val).find(v => typeof v === 'string') ||
+            'Seçenek';
+          const highlightsRaw = pickField(val, ['avantajlar', 'ozellikler', 'highlights', 'artilar', 'kriterler', 'notlar', 'detay']);
+          let highlights = toStringList(highlightsRaw);
+          if (!highlights.length) {
+            highlights = Object.entries(val)
+              .filter(([k, v]) => v && typeof v !== 'object' && !/^(ad|isim|name|model|baslik)$/i.test(normalizeTr(k)))
+              .slice(0, 4)
+              .map(([k, v]) => `${prettyKey(k)}: ${v}`);
+          }
+          return { name: String(name).trim(), highlights };
+        }
+        return null;
+      }
+
+      function normalizeSingleObject(obj, fallbackDate, fallbackId, forcedCategory = null) {
+        if (!obj || typeof obj !== 'object') return null;
+
+        const rawDate = pickField(obj, ['tarih', 'date', 'gun', 'zaman', 'timestamp', 'donem', 'created_at']) || fallbackDate || '';
+        const date = parseDateFlexible(rawDate);
+
+        const rawCat = forcedCategory || pickField(obj, ['kategori', 'category', 'tur', 'tip', 'sekme', 'tab', 'bolum', 'grup']) || '';
+        let title = pickField(obj, ['baslik', 'title', 'konu', 'kiyaslama', 'ad', 'isim', 'name', 'urun', 'model', 'haber']) || '';
+        const summary = pickField(obj, ['ozet', 'summary', 'aciklama', 'description', 'kisa_ozet', 'sonuc', 'karar', 'degerlendirme', 'yorum']) || '';
+        const content = pickField(obj, ['icerik', 'content', 'tam_brifing', 'brifing', 'briefing', 'detay', 'detail', 'metin', 'rapor', 'tam_metin', 'analiz', 'notlar', 'text']) || '';
+
+        let optionA = normalizeOption(
+          pickField(obj, ['secenek_a', 'urun_a', 'takim_a', 'tutucu_a', 'aday_a', 'rakip_a', 'model_a', 'option_a', 'birinci', 'a_secenegi'])
+        );
+        let optionB = normalizeOption(
+          pickField(obj, ['secenek_b', 'urun_b', 'takim_b', 'tutucu_b', 'aday_b', 'rakip_b', 'model_b', 'option_b', 'ikinci', 'b_secenegi'])
+        );
+
+        // If object has a comparisons array (e.g. adaylar / secenekler / urunler / kiyaslama_listesi)
+        const listOptions = pickField(obj, ['adaylar', 'secenekler', 'urunler', 'rakipler', 'options', 'items', 'modeller']);
+        if (!optionA && !optionB && Array.isArray(listOptions) && listOptions.length >= 2) {
+          optionA = normalizeOption(listOptions[0]);
+          optionB = normalizeOption(listOptions[1]);
+        }
+
+        const winner = pickField(obj, ['kazanan', 'winner', 'sampiyon', 'champion', 'oneri', 'onerilen', 'tercih', 'lider', 'secilen', 'birinci_secim']) || '';
+        const score = parseNumericScore(pickField(obj, ['puan', 'skor', 'score', 'rating', 'performans', 'verimlilik']));
+        const tags = toStringList(pickField(obj, ['etiketler', 'etiket', 'tags', 'anahtar_kelimeler', 'malzeme', 'iso', 'operasyon']));
+
+        if (!title) {
+          if (optionA && optionB) {
+            title = `${optionA.name} vs ${optionB.name}`;
+          } else if (winner) {
+            title = `${winner} — Teknik Değerlendirme`;
+          } else if (summary) {
+            title = String(summary).slice(0, 88) + (String(summary).length > 88 ? '…' : '');
+          } else if (content) {
+            title = String(content).slice(0, 88) + (String(content).length > 88 ? '…' : '');
+          } else {
+            return null;
+          }
+        }
+
+        const category = forcedCategory || classifyCategory(rawCat, title, summary, content);
+
+        // Champion detection
+        const rawChampFlag = pickField(obj, ['ayin_sampiyonu', 'sampiyon_mu', 'is_champion', 'champion', 'odul', 'podyum', 'sira', 'rank']);
+        const champNorm = normalizeTr(`${rawCat} ${rawChampFlag || ''} ${title}`);
+        const isChampion =
+          category === 'sampiyon' ||
+          rawChampFlag === true ||
+          /^(evet|true|1|yes|sampiyon|altin|birinci|kazanan)/.test(normalizeTr(String(rawChampFlag || ''))) ||
+          /(ayin sampiyonu|sampiyon|podyum)/.test(champNorm);
+
+        const championNote =
+          pickField(obj, ['sampiyon_notu', 'sampiyonluk_nedeni', 'neden_kazandi', 'kazanma_nedeni', 'odul_notu', 'gerekce']) ||
+          (isChampion ? summary : '');
+
+        // Collect all remaining technical parameters / specs cleanly so nothing is lost
+        const specs = {};
+        const nestedSpecs = pickField(obj, ['parametreler', 'teknik_veriler', 'kriterler', 'metrikler', 'specs', 'ozellikler']);
+        if (nestedSpecs && typeof nestedSpecs === 'object' && !Array.isArray(nestedSpecs)) {
+          for (const [k, v] of Object.entries(nestedSpecs)) {
+            if (v !== null && v !== undefined && String(v).trim() !== '') {
+              specs[prettyKey(k)] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+            }
+          }
+        }
+
+        const consumedKeys = new Set([
+          'tarih', 'date', 'gun', 'zaman', 'timestamp', 'donem', 'created_at',
+          'kategori', 'category', 'tur', 'tip', 'sekme', 'tab', 'bolum', 'grup',
+          'baslik', 'title', 'konu', 'kiyaslama', 'ad', 'isim', 'name',
+          'ozet', 'summary', 'aciklama', 'description', 'kisa_ozet', 'sonuc', 'karar',
+          'icerik', 'content', 'tam_brifing', 'brifing', 'briefing', 'detay', 'detail', 'metin', 'rapor', 'tam_metin', 'analiz', 'text',
+          'secenek_a', 'urun_a', 'takim_a', 'tutucu_a', 'aday_a', 'rakip_a', 'model_a', 'option_a',
+          'secenek_b', 'urun_b', 'takim_b', 'tutucu_b', 'aday_b', 'rakip_b', 'model_b', 'option_b',
+          'adaylar', 'secenekler', 'urunler', 'rakipler', 'options', 'items',
+          'kazanan', 'winner', 'sampiyon', 'champion', 'oneri', 'onerilen', 'tercih', 'lider',
+          'puan', 'skor', 'score', 'rating', 'etiketler', 'etiket', 'tags',
+          'parametreler', 'teknik_veriler', 'kriterler', 'metrikler', 'specs',
+          'ayin_sampiyonu', 'sampiyon_mu', 'is_champion', 'sampiyon_notu',
+        ]);
+
+        for (const [k, v] of Object.entries(obj)) {
+          const nk = normalizeTr(k);
+          if (consumedKeys.has(nk)) continue;
+          if (v === null || v === undefined || String(v).trim() === '') continue;
+          if (typeof v === 'object') continue;
+          const strVal = String(v).trim();
+          if (strVal.length > 0 && strVal.length <= 160 && !tryParseJsonString(strVal)) {
+            specs[prettyKey(k)] = strVal;
+          }
+        }
+
+        return {
+          id: fallbackId,
+          date,
+          category,
+          title: String(title).trim(),
+          summary: String(summary || (content ? String(content).slice(0, 220) : '')).trim(),
+          content: String(content || summary || '').trim(),
+          optionA,
+          optionB,
+          winner: winner ? String(winner).trim() : '',
+          score,
+          isChampion,
+          championNote: String(championNote || '').trim(),
+          specs,
+          tags: tags.slice(0, 8),
+          raw: obj,
+          isDemo: false,
+        };
+      }
+
+      // Extract potentially multi-section JSON objects (e.g., daily n8n / AI briefing JSON row)
+      function extractRecordsFromRow(rowObj, rowIdx) {
+        const out = [];
+        const rowDate = parseDateFlexible(
+          pickField(rowObj, ['tarih', 'date', 'gun', 'zaman', 'timestamp', 'donem']) || ''
+        );
+
+        // Scan cells for embedded JSON strings
+        let parsedJsonCells = [];
+        for (const [k, v] of Object.entries(rowObj)) {
+          if (typeof v === 'string') {
+            const parsed = tryParseJsonString(v);
+            if (parsed) {
+              parsedJsonCells.push({ key: k, data: parsed });
+            }
+          } else if (v && typeof v === 'object') {
+            parsedJsonCells.push({ key: k, data: v });
+          }
+        }
+
+        if (parsedJsonCells.length > 0) {
+          parsedJsonCells.forEach((entry, cIdx) => {
+            const payload = entry.data;
+            if (Array.isArray(payload)) {
+              payload.forEach((item, iIdx) => {
+                if (item && typeof item === 'object') {
+                  const rec = normalizeSingleObject(item, rowDate, `r${rowIdx}-c${cIdx}-i${iIdx}`);
+                  if (rec) out.push(rec);
+                }
+              });
+            } else if (payload && typeof payload === 'object') {
+              // Check if payload bundles multiple named sections (e.g., tutucu + kesici + brifing + sampiyon)
+              const sectionMatchers = [
+                { cat: 'tutucu', keys: ['tutucu_kiyaslama', 'takim_tutucu', 'tutucu', 'tool_holder', 'holder_comparison', 'tutucular'] },
+                { cat: 'kesici', keys: ['kesici_kiyaslama', 'kesici_takim', 'kesici', 'cutting_tool', 'tool_comparison', 'kesiciler'] },
+                { cat: 'brifing', keys: ['gunluk_brifing', 'tam_brifing', 'brifing', 'briefing', 'gunluk_akis', 'ozet_brifing'] },
+                { cat: 'sampiyon', keys: ['ayin_sampiyonu', 'ayin_sampiyonlari', 'sampiyonlar', 'sampiyon', 'champions', 'champion'] },
+              ];
+
+              let matchedMultiSection = false;
+              for (const sm of sectionMatchers) {
+                const sectionVal = pickField(payload, sm.keys);
+                if (sectionVal && typeof sectionVal === 'object') {
+                  matchedMultiSection = true;
+                  if (Array.isArray(sectionVal)) {
+                    sectionVal.forEach((sub, sIdx) => {
+                      const rec = normalizeSingleObject(
+                        typeof sub === 'object' ? sub : { baslik: String(sub), icerik: String(sub) },
+                        rowDate || parseDateFlexible(payload.tarih || payload.date),
+                        `r${rowIdx}-${sm.cat}-${sIdx}`,
+                        sm.cat
+                      );
+                      if (rec) out.push(rec);
+                    });
+                  } else {
+                    const rec = normalizeSingleObject(
+                      sectionVal,
+                      rowDate || parseDateFlexible(payload.tarih || payload.date),
+                      `r${rowIdx}-${sm.cat}`,
+                      sm.cat
+                    );
+                    if (rec) out.push(rec);
+                  }
+                } else if (typeof sectionVal === 'string' && sectionVal.trim().length > 5) {
+                  matchedMultiSection = true;
+                  const rec = normalizeSingleObject(
+                    {
+                      baslik: pickField(payload, ['baslik', 'title', 'konu']) || `${TAB_META[sm.cat].title} (${formatDateTr(rowDate || parseDateFlexible(payload.tarih || payload.date))})`,
+                      icerik: sectionVal.trim(),
+                      ozet: sectionVal.trim().slice(0, 220),
+                    },
+                    rowDate || parseDateFlexible(payload.tarih || payload.date),
+                    `r${rowIdx}-${sm.cat}-str`,
+                    sm.cat
+                  );
+                  if (rec) out.push(rec);
+                }
+              }
+
+              // If not a multi-section bundle, merge payload with rowObj
+              if (!matchedMultiSection) {
+                const merged = { ...rowObj, ...payload };
+                delete merged[entry.key];
+                const rec = normalizeSingleObject(merged, rowDate, `r${rowIdx}-c${cIdx}`);
+                if (rec) out.push(rec);
+              }
+            }
+          });
+        }
+
+        // Standard flat row (if no embedded JSON expanded)
+        if (out.length === 0) {
+          const rec = normalizeSingleObject(rowObj, rowDate, `r${rowIdx}`);
+          if (rec) out.push(rec);
+        }
+
+        return out;
+      }
+
+      // =========================================================================
+      // GOOGLE SHEETS GVIZ PARSER (fetch + JSONP fallback)
+      // =========================================================================
+      function parseGvizTable(gvizData) {
+        if (!gvizData || gvizData.status === 'error') {
+          const msg = gvizData?.errors?.[0]?.detailed_message || gvizData?.errors?.[0]?.message || 'Google Sheets API hatası';
+          throw new Error(msg);
+        }
+        const table = gvizData.table;
+        if (!table || !Array.isArray(table.cols) || !Array.isArray(table.rows)) {
+          throw new Error('Geçersiz tablo formatı alındı.');
+        }
+
+        let headers = table.cols.map((c, idx) => (c.label || '').trim() || `Sutun_${idx + 1}`);
+        let startRowIdx = 0;
+
+        // If all column labels are empty, promote first non-empty row as headers
+        const hasRealLabels = table.cols.some(c => c.label && c.label.trim() !== '');
+        if (!hasRealLabels && table.rows.length > 0) {
+          const firstRow = table.rows[0].c || [];
+          const candidateHeaders = firstRow.map((cell, idx) => {
+            const val = cell ? (cell.f ?? cell.v ?? '') : '';
+            return String(val).trim() || `Sutun_${idx + 1}`;
+          });
+          // Only promote if cells look like short header labels, not giant JSON strings
+          const looksLikeHeaders = candidateHeaders.every(h => h.length < 60 && !h.startsWith('{'));
+          if (looksLikeHeaders) {
+            headers = candidateHeaders;
+            startRowIdx = 1;
+          }
+        }
+
+        state.detectedColumns = headers;
+        const rowObjects = [];
+
+        for (let r = startRowIdx; r < table.rows.length; r++) {
+          const cells = table.rows[r]?.c || [];
+          const rowObj = {};
+          let hasAnyValue = false;
+
+          headers.forEach((h, cIdx) => {
+            const cell = cells[cIdx];
+            if (!cell || (cell.v === null && cell.f === null)) return;
+            // Prefer formatted value for dates, raw value for JSON/numbers
+            let val = cell.v ?? cell.f;
+            if (typeof val === 'string' && val.startsWith('Date(')) {
+              val = parseDateFlexible(val);
+            } else if (cell.f && typeof cell.v === 'string' && cell.v.length < 30) {
+              val = cell.f;
+            }
+            if (val !== null && val !== undefined && String(val).trim() !== '') {
+              rowObj[h] = val;
+              hasAnyValue = true;
+            }
+          });
+
+          if (hasAnyValue) rowObjects.push(rowObj);
+        }
+
+        state.rawRowCount = rowObjects.length;
+        const records = [];
+        rowObjects.forEach((rowObj, idx) => {
+          records.push(...extractRecordsFromRow(rowObj, idx));
+        });
+
+        return records;
+      }
+
+      function fetchViaStandardFetch() {
+        return new Promise((resolve, reject) => {
+          const controller = new AbortController();
+          const timer = setTimeout(() => {
+            controller.abort();
+            reject(new Error('Bağlantı zaman aşımına uğradı.'));
+          }, CONFIG.FETCH_TIMEOUT_MS);
+
+          fetch(GVIZ_JSON_URL, { signal: controller.signal, cache: 'no-store' })
+            .then(async res => {
+              clearTimeout(timer);
+              const text = await res.text();
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              if (text.includes('accounts.google.com') || text.includes('ServiceLogin') || text.trim().startsWith('<!DOCTYPE html')) {
+                throw new Error('AUTH_REQUIRED');
+              }
+              const startIdx = text.indexOf('{');
+              const endIdx = text.lastIndexOf('}');
+              if (startIdx === -1 || endIdx === -1) {
+                throw new Error('Beklenen JSON yanıtı alınamadı.');
+              }
+              const json = JSON.parse(text.slice(startIdx, endIdx + 1));
+              resolve(parseGvizTable(json));
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              reject(err);
+            });
+        });
+      }
+
+      // JSONP fallback for local file:// environments where fetch CORS may be restricted
+      function fetchViaJsonp() {
+        return new Promise((resolve, reject) => {
+          const cbName = `__chillworksGvizCb_${Date.now()}`;
+          const script = document.createElement('script');
+          let settled = false;
+
+          const cleanup = () => {
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('AUTH_OR_NETWORK_BLOCKED'));
+          }, CONFIG.FETCH_TIMEOUT_MS);
+
+          window[cbName] = data => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            try {
+              resolve(parseGvizTable(data));
+            } catch (e) {
+              reject(e);
+            }
+          };
+
+          script.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('AUTH_OR_NETWORK_BLOCKED'));
+          };
+
+          script.src =
+            `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      // Local CSV parser (for manual upload fallback)
+      function parseCsvText(csvText) {
+        const rows = [];
+        let current = '';
+        let row = [];
+        let inQuotes = false;
+
+        for (let i = 0; i < csvText.length; i++) {
+          const ch = csvText[i];
+          const next = csvText[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              current += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              current += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(current);
+              current = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(current);
+              rows.push(row);
+              row = [];
+              current = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(current);
+              rows.push(row);
+              row = [];
+              current = '';
+            } else {
+              current += ch;
+            }
+          }
+        }
+        if (current.length > 0 || row.length > 0) {
+          row.push(current);
+          rows.push(row);
+        }
+
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h, idx) => h.trim() || `Sutun_${idx + 1}`);
+        state.detectedColumns = headers;
+        const rowObjs = rows.slice(1).map(r => {
+          const o = {};
+          headers.forEach((h, i) => {
+            if (r[i] !== undefined && r[i].trim() !== '') o[h] = r[i].trim();
+          });
+          return o;
+        }).filter(o => Object.keys(o).length > 0);
+
+        state.rawRowCount = rowObjs.length;
+        const records = [];
+        rowObjs.forEach((obj, idx) => records.push(...extractRecordsFromRow(obj, idx)));
+        return records;
+      }
+
+      async function loadLiveSheetData() {
+        setLoadingUI(true);
+        state.lastError = null;
+
+        try {
+          let records;
+          try {
+            records = await fetchViaStandardFetch();
+          } catch (fetchErr) {
+            if (fetchErr && fetchErr.message === 'AUTH_REQUIRED') {
+              throw fetchErr;
+            }
+            // Retry via JSONP (handles file:// origin seamlessly for public sheets)
+            records = await fetchViaJsonp();
+          }
+
+          state.records = records;
+          state.sourceMode = records.length > 0 ? 'live' : 'empty';
+          state.lastSync = new Date();
+        } catch (err) {
+          state.lastError = err?.message || 'Bilinmeyen bağlantı hatası';
+          state.sourceMode = state.showDemoFallback ? 'demo' : 'empty';
+          state.records = state.showDemoFallback ? [...DEMO_RECORDS] : [];
+          state.lastSync = new Date();
+        } finally {
+          setLoadingUI(false);
+          populateMonthFilter();
+          updateStatusIndicators();
+          renderAll();
+        }
+      }
+
+      // =========================================================================
+      // FILTERING & TAB DATASET SELECTION
+      // =========================================================================
+      function getRecordsForTab(tabId, recordsList) {
+        if (tabId === 'tutucu') {
+          return recordsList.filter(r => r.category === 'tutucu');
+        }
+        if (tabId === 'kesici') {
+          return recordsList.filter(r => r.category === 'kesici');
+        }
+        if (tabId === 'brifing') {
+          // Full chronological stream: explicit briefings + all archived daily entries
+          const explicit = recordsList.filter(r => r.category === 'brifing');
+          const others = recordsList.filter(r => r.category !== 'brifing');
+          return [...explicit, ...others];
+        }
+        if (tabId === 'sampiyon') {
+          const explicit = recordsList.filter(r => r.isChampion || r.category === 'sampiyon');
+          if (explicit.length > 0) return explicit;
+          // Auto-promote top scored (>= 88) or items with a winner if none explicitly flagged
+          return recordsList.filter(r => (r.score !== null && r.score >= 88) || Boolean(r.winner));
+        }
+        return recordsList;
+      }
+
+      function matchesSearchAndMonth(rec) {
+        if (state.selectedMonth !== 'all') {
+          if (getMonthKey(rec.date) !== state.selectedMonth) return false;
+        }
+        if (state.searchQuery.trim() !== '') {
+          const q = normalizeTr(state.searchQuery);
+          const tokens = q.split(/\s+/).filter(Boolean);
+          const haystack = normalizeTr([
+            rec.date,
+            formatDateTr(rec.date),
+            rec.category,
+            rec.title,
+            rec.summary,
+            rec.content,
+            rec.winner,
+            rec.championNote,
+            rec.optionA?.name || '',
+            ...(rec.optionA?.highlights || []),
+            rec.optionB?.name || '',
+            ...(rec.optionB?.highlights || []),
+            ...(rec.tags || []),
+            ...Object.entries(rec.specs || {}).flat(),
+          ].join(' '));
+
+          return tokens.every(t => haystack.includes(t));
+        }
+        return true;
+      }
+
+      function sortRecords(list) {
+        const copy = [...list];
+        if (state.sortBy === 'oldest') {
+          copy.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        } else if (state.sortBy === 'score') {
+          copy.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || (b.date || '').localeCompare(a.date || ''));
+        } else {
+          // newest
+          copy.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.score ?? -1) - (a.score ?? -1));
+        }
+        return copy;
+      }
+
+      // =========================================================================
+      // RENDERING
+      // =========================================================================
+      function setLoadingUI(isLoading) {
+        document.getElementById('loadingState').classList.toggle('hidden', !isLoading);
+        document.getElementById('contentContainer').classList.toggle('hidden', isLoading);
+        document.getElementById('refreshIcon').classList.toggle('animate-spin', isLoading);
+      }
+
+      function updateStatusIndicators() {
+        const dot = document.getElementById('statusDot');
+        const ping = document.getElementById('statusPing');
+        const badgeDot = document.getElementById('connBadgeDot');
+        const badgeText = document.getElementById('connBadgeText');
+        const banner = document.getElementById('noticeBanner');
+        const modePill = document.getElementById('modePill');
+        const lastSyncText = document.getElementById('lastSyncText');
+        const btnToggleDemo = document.getElementById('btnToggleDemo');
+
+        if (state.lastSync) {
+          lastSyncText.textContent = `Son Senkronizasyon: ${state.lastSync.toLocaleTimeString('tr-TR')}`;
+        }
+
+        if (state.sourceMode === 'live') {
+          dot.className = 'relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-obsidian-950';
+          ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+          badgeDot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          badgeText.textContent = `Canlı (${state.records.length})`;
+          banner.classList.add('hidden');
+          modePill.classList.add('hidden');
+        } else if (state.sourceMode === 'local') {
+          dot.className = 'relative inline-flex rounded-full h-3 w-3 bg-cyan-400 border-2 border-obsidian-950';
+          ping.className = 'hidden';
+          badgeDot.className = 'h-2 w-2 rounded-full bg-cyan-400';
+          badgeText.textContent = `Yerel Dosya (${state.records.length})`;
+          banner.classList.add('hidden');
+          modePill.classList.add('hidden');
+        } else if (state.sourceMode === 'empty' && !state.lastError) {
+          dot.className = 'relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-obsidian-950';
+          ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+          badgeDot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          badgeText.textContent = 'Canlı (0 kayıt)';
+          document.getElementById('noticeTitle').textContent =
+            'Google Sheets "Arsiv" Sayfasına Başarıyla Bağlanıldı (Henüz Kayıt Yok)';
+          document.getElementById('noticeText').innerHTML =
+            'Google Sheets bağlantısı sorunsuz kuruldu (<strong class="text-emerald-300">HTTP 200 OK</strong>, CORS veya erişim hatası yok), ancak <strong class="text-amber-200">Arsiv</strong> sekmesinde şu an henüz veri satırı bulunmuyor. Tabloya veri eklediğinizde <em>Yenile</em> butonuna basarak canlı verilerinizi görebilir veya arayüzü test etmek için örnek veriyi açabilirsiniz.';
+          banner.classList.remove('hidden');
+          modePill.classList.add('hidden');
+          btnToggleDemo.textContent = 'Örnek Veriyle Önizle';
+        } else {
+          dot.className = 'relative inline-flex rounded-full h-3 w-3 bg-amber-400 border-2 border-obsidian-950';
+          ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+          badgeDot.className = 'h-2 w-2 rounded-full bg-amber-400';
+          badgeText.textContent = state.sourceMode === 'demo' ? 'Önizleme Modu' : 'Erişim Kısıtlı';
+          document.getElementById('noticeTitle').textContent =
+            state.sourceMode === 'demo' && !state.lastError
+              ? 'Önizleme Modu Aktif (Google Sheets "Arsiv" Sekmesi Şu An Boş)'
+              : 'Google Sheets "Arsiv" Sayfasına Canlı Erişim Bekleniyor';
+          document.getElementById('noticeText').innerHTML =
+            state.sourceMode === 'demo' && !state.lastError
+              ? 'Canlı Google Sheets bağlantısı başarılı ancak <strong class="text-amber-200">Arsiv</strong> sekmesinde henüz veri satırı yok. Şu an arayüzü incelemeniz için örnek teknik arşiv verileri gösteriliyor.'
+              : 'Tablo şu an oturum açma gerektirdiği için doğrudan JSON akışı alınamadı. Google Sheets üzerinde <strong class="text-amber-200">Paylaş → Genel Erişim → "Bağlantıya sahip herkes: Görüntüleyen"</strong> ayarını açtığınızda verileriniz otomatik olarak yüklenecektir.';
+          banner.classList.remove('hidden');
+          modePill.classList.toggle('hidden', state.sourceMode !== 'demo');
+          btnToggleDemo.textContent = state.showDemoFallback && state.sourceMode === 'demo' ? 'Örnek Veriyi Gizle' : 'Örnek Veriyle Önizle';
+        }
+      }
+
+      function populateMonthFilter() {
+        const select = document.getElementById('monthFilter');
+        const current = state.selectedMonth;
+        const months = Array.from(
+          new Set(state.records.map(r => getMonthKey(r.date)).filter(Boolean))
+        ).sort((a, b) => b.localeCompare(a));
+
+        select.innerHTML = '<option value="all">Tüm Dönemler</option>';
+        months.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = formatMonthLabel(m);
+          select.appendChild(opt);
+        });
+
+        select.value = months.includes(current) ? current : 'all';
+        state.selectedMonth = select.value;
+      }
+
+      function updateCountersAndKPIs() {
+        const filteredAll = state.records.filter(matchesSearchAndMonth);
+
+        const tutucuAll = getRecordsForTab('tutucu', state.records);
+        const kesiciAll = getRecordsForTab('kesici', state.records);
+        const brifingAll = getRecordsForTab('brifing', state.records);
+        const sampiyonAll = getRecordsForTab('sampiyon', state.records);
+
+        document.getElementById('kpiTutucu').textContent = tutucuAll.length;
+        document.getElementById('kpiKesici').textContent = kesiciAll.length;
+        document.getElementById('kpiBrifing').textContent = brifingAll.length;
+        document.getElementById('kpiSampiyon').textContent = sampiyonAll.length;
+
+        document.getElementById('badge-tutucu').textContent = getRecordsForTab('tutucu', filteredAll).length;
+        document.getElementById('badge-kesici').textContent = getRecordsForTab('kesici', filteredAll).length;
+        document.getElementById('badge-brifing').textContent = getRecordsForTab('brifing', filteredAll).length;
+        document.getElementById('badge-sampiyon').textContent = getRecordsForTab('sampiyon', filteredAll).length;
+      }
+
+      function renderScoreBadge(score) {
+        if (score === null || score === undefined) return '';
+        const color =
+          score >= 90
+            ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+            : score >= 75
+            ? 'border-cyan-500/35 bg-cyan-500/15 text-cyan-300'
+            : 'border-amber-500/35 bg-amber-500/15 text-amber-300';
+        return `<span class="inline-flex items-center gap-1 rounded-lg border ${color} px-2 py-0.5 font-mono text-[11px] font-bold">${escapeHtml(score)}/100</span>`;
+      }
+
+      function renderTags(tags) {
+        if (!tags || !tags.length) return '';
+        return `
+          <div class="flex flex-wrap gap-1.5">
+            ${tags.map(t => `<span class="rounded-md border border-slate-700/80 bg-slate-900/90 px-2 py-0.5 font-mono text-[10px] text-slate-300">#${escapeHtml(t)}</span>`).join('')}
+          </div>
+        `;
+      }
+
+      function renderSpecsGrid(specs, maxItems = 4) {
+        const entries = Object.entries(specs || {}).slice(0, maxItems);
+        if (!entries.length) return '';
+        return `
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            ${entries.map(([k, v]) => `
+              <div class="rounded-xl border border-slate-800/90 bg-obsidian-950/75 px-3 py-2">
+                <div class="text-[10px] uppercase tracking-wider text-slate-500 truncate">${escapeHtml(k)}</div>
+                <div class="font-mono text-xs font-medium text-slate-200 truncate mt-0.5" title="${escapeHtml(v)}">${escapeHtml(v)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Card for Tutucu & Kesici Tabs
+      function renderComparisonCard(rec, accent) {
+        const accentBadge =
+          accent === 'cyan'
+            ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
+            : 'border-sky-500/30 bg-sky-500/10 text-sky-300';
+        const label = accent === 'cyan' ? 'TAKIM TUTUCU' : 'KESİCİ TAKIM';
+
+        const hasPair = rec.optionA && rec.optionB;
+
+        return `
+          <article class="glass-panel card-hover rounded-2xl border border-slate-800/90 p-5 flex flex-col justify-between gap-4 animate-fade-in">
+            <div class="space-y-3.5">
+              <!-- Top Meta -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="rounded-md border ${accentBadge} px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider">${label}</span>
+                  <span class="font-mono text-[11px] text-slate-400">${escapeHtml(formatDateTr(rec.date))}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${rec.isChampion ? `<span class="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">★ Şampiyon</span>` : ''}
+                  ${renderScoreBadge(rec.score)}
+                </div>
+              </div>
+
+              <!-- Title & Summary -->
+              <div>
+                <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(rec.title)}</h3>
+                ${rec.summary ? `<p class="text-xs sm:text-sm text-slate-400 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(rec.summary)}</p>` : ''}
+              </div>
+
+              <!-- Side-by-Side Comparison Matrix -->
+              ${hasPair ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-3">
+                    <div class="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase text-cyan-400 mb-1">
+                      <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> Seçenek A
+                    </div>
+                    <div class="text-xs font-semibold text-white leading-snug">${escapeHtml(rec.optionA.name)}</div>
+                    ${rec.optionA.highlights?.length ? `
+                      <ul class="mt-2 space-y-1 text-[11px] text-slate-400">
+                        ${rec.optionA.highlights.slice(0, 3).map(h => `<li class="flex items-start gap-1.5"><span class="text-cyan-400">›</span><span>${escapeHtml(h)}</span></li>`).join('')}
+                      </ul>
+                    ` : ''}
+                  </div>
+                  <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-3">
+                    <div class="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase text-slate-400 mb-1">
+                      <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> Seçenek B
+                    </div>
+                    <div class="text-xs font-semibold text-white leading-snug">${escapeHtml(rec.optionB.name)}</div>
+                    ${rec.optionB.highlights?.length ? `
+                      <ul class="mt-2 space-y-1 text-[11px] text-slate-400">
+                        ${rec.optionB.highlights.slice(0, 3).map(h => `<li class="flex items-start gap-1.5"><span class="text-slate-500">›</span><span>${escapeHtml(h)}</span></li>`).join('')}
+                      </ul>
+                    ` : ''}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Technical Specs -->
+              ${renderSpecsGrid(rec.specs, 4)}
+
+              <!-- Winner Highlight -->
+              ${rec.winner ? `
+                <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 flex items-center gap-2.5">
+                  <svg class="w-4 h-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+                  </svg>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80 block">Önerilen / Kazanan</span>
+                    <span class="text-xs font-semibold text-emerald-200 break-words">${escapeHtml(rec.winner)}</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Footer -->
+            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              ${renderTags(rec.tags.slice(0, 4))}
+              <button
+                type="button"
+                data-open-detail="${escapeHtml(rec.id)}"
+                class="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition"
+              >
+                <span>Detaylı İncele</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      // Timeline Feed Item for Günlük Tam Brifing Akışı
+      function renderBriefingFeedItem(rec) {
+        const catMap = {
+          tutucu: { text: 'Takım Tutucu', cls: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300' },
+          kesici: { text: 'Kesici Takım', cls: 'border-sky-500/30 bg-sky-500/10 text-sky-300' },
+          brifing: { text: 'Günlük Tam Brifing', cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' },
+          sampiyon: { text: 'Ayın Şampiyonu', cls: 'border-amber-500/30 bg-amber-500/10 text-amber-300' },
+        };
+        const badge = catMap[rec.category] || catMap.brifing;
+
+        return `
+          <article class="relative pl-6 sm:pl-8 pb-6 last:pb-0 animate-fade-in">
+            <!-- Timeline Vertical Rail -->
+            <span class="absolute left-[7px] top-2 bottom-0 w-px bg-slate-800"></span>
+            <span class="absolute left-0 top-1.5 h-4 w-4 rounded-full border-2 border-emerald-400 bg-obsidian-950 shadow-glow-emerald"></span>
+
+            <div class="glass-panel card-hover rounded-2xl border border-slate-800/90 p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-emerald-300">${escapeHtml(formatDateTr(rec.date))}</span>
+                  <span class="rounded-md border ${badge.cls} px-2 py-0.5 font-mono text-[10px] font-semibold uppercase">${badge.text}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${renderScoreBadge(rec.score)}
+                  <button
+                    type="button"
+                    data-open-detail="${escapeHtml(rec.id)}"
+                    class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition"
+                  >
+                    Tam Ekran Oku
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-bold text-white leading-snug">${escapeHtml(rec.title)}</h3>
+
+              <div class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line bg-obsidian-950/60 border border-slate-800/70 rounded-xl p-4">
+                ${escapeHtml(rec.content || rec.summary)}
+              </div>
+
+              ${Object.keys(rec.specs || {}).length ? renderSpecsGrid(rec.specs, 4) : ''}
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                ${renderTags(rec.tags)}
+                ${rec.winner ? `<span class="text-xs font-medium text-emerald-300">Öne Çıkan Karar: <strong class="text-emerald-200">${escapeHtml(rec.winner)}</strong></span>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // Champion Card for Ayın Şampiyonları
+      function renderChampionsView(items) {
+        // Group champions by month
+        const groups = new Map();
+        items.forEach(item => {
+          const mk = getMonthKey(item.date) || 'genel';
+          if (!groups.has(mk)) groups.set(mk, []);
+          groups.get(mk).push(item);
+        });
+
+        const sortedKeys = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a));
+
+        return sortedKeys.map(monthKey => {
+          const groupItems = groups.get(monthKey).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+          const heading = monthKey === 'genel' ? 'Öne Çıkan Şampiyonlar' : `${formatMonthLabel(monthKey)} Şampiyonları`;
+
+          return `
+            <div class="space-y-4 mb-8 last:mb-0">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 font-mono text-xs font-bold text-amber-300">
+                  ★ ${escapeHtml(heading)}
+                </span>
+                <div class="h-px flex-1 bg-gradient-to-r from-amber-500/35 to-transparent"></div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${groupItems.map((rec, idx) => {
+                  const medalColors = [
+                    { border: 'border-amber-500/50', bg: 'from-amber-500/15 via-obsidian-900 to-obsidian-950', badge: 'bg-amber-400 text-slate-950', label: '1. ALTIN ŞAMPİYON' },
+                    { border: 'border-slate-400/40', bg: 'from-slate-400/10 via-obsidian-900 to-obsidian-950', badge: 'bg-slate-300 text-slate-950', label: '2. GÜMÜŞ DERECE' },
+                    { border: 'border-orange-500/40', bg: 'from-orange-500/10 via-obsidian-900 to-obsidian-950', badge: 'bg-orange-400 text-slate-950', label: '3. BRONZ DERECE' },
+                  ];
+                  const style = medalColors[idx] || {
+                    border: 'border-amber-500/30',
+                    bg: 'from-amber-500/10 via-obsidian-900 to-obsidian-950',
+                    badge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+                    label: 'AYIN ÖNE ÇIKANI',
+                  };
+
+                  const catText = rec.category === 'tutucu' ? 'Takım Tutucu' : rec.category === 'kesici' ? 'Kesici Takım' : 'Teknik Arşiv';
+
+                  return `
+                    <article class="rounded-2xl border ${style.border} bg-gradient-to-b ${style.bg} p-5 flex flex-col justify-between gap-4 shadow-glow-amber card-hover animate-fade-in">
+                      <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="rounded-md px-2.5 py-0.5 font-mono text-[10px] font-extrabold tracking-wider ${style.badge}">${style.label}</span>
+                          ${renderScoreBadge(rec.score)}
+                        </div>
+
+                        <div>
+                          <div class="text-[11px] font-mono text-amber-300/80 mb-1">${escapeHtml(catText)} • ${escapeHtml(formatDateTr(rec.date))}</div>
+                          <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(rec.winner || rec.title)}</h3>
+                          ${rec.winner && rec.winner !== rec.title ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(rec.title)}</p>` : ''}
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-amber-100/80 bg-amber-950/30 border border-amber-500/20 rounded-xl p-3 leading-relaxed">
+                          ${escapeHtml(rec.championNote || rec.summary)}
+                        </p>
+
+                        ${renderSpecsGrid(rec.specs, 2)}
+                      </div>
+
+                      <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        ${renderTags(rec.tags.slice(0, 3))}
+                        <button
+                          type="button"
+                          data-open-detail="${escapeHtml(rec.id)}"
+                          class="ml-auto text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
+                        >
+                          Raporu Aç →
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        updateCountersAndKPIs();
+
+        const meta = TAB_META[state.activeTab];
+        document.getElementById('activeTabHeading').textContent = meta.title;
+        document.getElementById('activeTabSubtitle').textContent = meta.subtitle;
+
+        // Update tab button active states
+        document.querySelectorAll('[role="tab"]').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.dataset.active = active ? 'true' : 'false';
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        const tabItems = getRecordsForTab(state.activeTab, state.records).filter(matchesSearchAndMonth);
+        const sorted = sortRecords(tabItems);
+
+        document.getElementById('resultCountText').textContent = `${sorted.length} kayıt listeleniyor`;
+
+        const container = document.getElementById('contentContainer');
+        const emptyState = document.getElementById('emptyState');
+
+        if (sorted.length === 0) {
+          container.innerHTML = '';
+          container.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        container.classList.remove('hidden');
+
+        if (state.activeTab === 'tutucu' || state.activeTab === 'kesici') {
+          container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${sorted.map(r => renderComparisonCard(r, meta.accent)).join('')}</div>`;
+        } else if (state.activeTab === 'brifing') {
+          container.innerHTML = `<div class="max-w-4xl mx-auto">${sorted.map(renderBriefingFeedItem).join('')}</div>`;
+        } else if (state.activeTab === 'sampiyon') {
+          container.innerHTML = renderChampionsView(sorted);
+        }
+      }
+
+      // =========================================================================
+      // MODALS (Detail Reader & Connection Inspector)
+      // =========================================================================
+      function openDetailModal(itemId) {
+        const rec = state.records.find(r => r.id === itemId);
+        if (!rec) return;
+        state.activeDetailItem = rec;
+
+        const metaEl = document.getElementById('modalMeta');
+        const titleEl = document.getElementById('modalTitle');
+        const bodyEl = document.getElementById('modalBody');
+
+        metaEl.innerHTML = `
+          <span>${escapeHtml(formatDateTr(rec.date))}</span>
+          <span>•</span>
+          <span class="uppercase text-cyan-400">${escapeHtml(TAB_META[rec.category]?.title || rec.category)}</span>
+          ${rec.score !== null && rec.score !== undefined ? `<span>•</span>${renderScoreBadge(rec.score)}` : ''}
+          ${rec.isDemo ? `<span class="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">ÖNİZLEME</span>` : ''}
+        `;
+        titleEl.textContent = rec.title;
+
+        const specsEntries = Object.entries(rec.specs || {});
+        bodyEl.innerHTML = `
+          ${rec.winner ? `
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 flex items-center gap-3">
+              <div class="h-8 w-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300 shrink-0">★</div>
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80">Önerilen / Kazanan Çözüm</div>
+                <div class="text-sm font-bold text-emerald-100">${escapeHtml(rec.winner)}</div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${rec.optionA && rec.optionB ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl border border-cyan-500/25 bg-obsidian-950/90 p-4">
+                <div class="text-[10px] font-mono uppercase text-cyan-400 mb-1">Seçenek A</div>
+                <div class="text-sm font-bold text-white">${escapeHtml(rec.optionA.name)}</div>
+                ${rec.optionA.highlights?.length ? `<ul class="mt-2.5 space-y-1.5 text-xs text-slate-300">${rec.optionA.highlights.map(h => `<li>• ${escapeHtml(h)}</li>`).join('')}</ul>` : ''}
+              </div>
+              <div class="rounded-xl border border-slate-700 bg-obsidian-950/90 p-4">
+                <div class="text-[10px] font-mono uppercase text-slate-400 mb-1">Seçenek B</div>
+                <div class="text-sm font-bold text-white">${escapeHtml(rec.optionB.name)}</div>
+                ${rec.optionB.highlights?.length ? `<ul class="mt-2.5 space-y-1.5 text-xs text-slate-300">${rec.optionB.highlights.map(h => `<li>• ${escapeHtml(h)}</li>`).join('')}</ul>` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <div>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Teknik Analiz &amp; Tam Brifing Metni</h4>
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-4 text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+              ${escapeHtml(rec.content || rec.summary)}
+            </div>
+          </div>
+
+          ${specsEntries.length ? `
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Teknik Parametreler</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${specsEntries.map(([k, v]) => `
+                  <div class="rounded-xl border border-slate-800 bg-obsidian-950/75 px-3.5 py-2.5">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-500">${escapeHtml(k)}</div>
+                    <div class="font-mono text-xs font-semibold text-slate-100 mt-0.5 break-words">${escapeHtml(v)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${rec.tags?.length ? `<div><h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Etiketler</h4>${renderTags(rec.tags)}</div>` : ''}
+        `;
+
+        const modal = document.getElementById('detailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDetailModal() {
+        const modal = document.getElementById('detailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openConnModal() {
+        const body = document.getElementById('connModalBody');
+        const statusLabel =
+          state.sourceMode === 'live'
+            ? '<span class="text-emerald-400 font-semibold">Canlı Google Sheets Bağlantısı Aktif</span>'
+            : state.sourceMode === 'empty' && !state.lastError
+            ? '<span class="text-emerald-400 font-semibold">Canlı Bağlantı Başarılı (Arsiv Sayfası Henüz Boş)</span>'
+            : state.sourceMode === 'local'
+            ? '<span class="text-cyan-400 font-semibold">Yerel JSON/CSV Dosyası Yüklü</span>'
+            : state.sourceMode === 'demo' && !state.lastError
+            ? '<span class="text-amber-400 font-semibold">Önizleme Modu (Canlı Arsiv Sayfası Boş)</span>'
+            : '<span class="text-amber-400 font-semibold">Anonim Erişim Bekleniyor (Önizleme Modu)</span>';
+
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-3.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Bağlantı Durumu</div>
+              <div class="mt-1 text-xs">${statusLabel}</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-3.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Hedef Sayfa (Sheet)</div>
+              <div class="mt-1 font-mono text-xs text-slate-200">${escapeHtml(CONFIG.SHEET_NAME)}</div>
+            </div>
+            <div class="sm:col-span-2 rounded-xl border border-slate-800 bg-obsidian-950/80 p-3.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Google Sheets ID</div>
+              <div class="mt-1 font-mono text-xs text-cyan-300 break-all">${escapeHtml(CONFIG.SHEET_ID)}</div>
+            </div>
+          </div>
+
+          ${state.lastError ? `
+            <div class="rounded-xl border border-amber-500/35 bg-amber-950/30 p-3.5 text-amber-200 space-y-1.5">
+              <div class="font-semibold">Tanı Notu:</div>
+              <p class="text-amber-100/80 leading-relaxed">
+                Google Sheets şu an anonim JSON isteğini oturum ekranına yönlendiriyor (Kod: <span class="font-mono">${escapeHtml(state.lastError)}</span>).
+                Canlı verilerin şifresiz ve otomatik gelmesi için Google Sheets'te <strong>Paylaş → Bağlantıya sahip herkes: Görüntüleyen</strong> seçeneğini etkinleştirin ve <em>Şimdi Senkronize Et</em> butonuna tıklayın.
+              </p>
+            </div>
+          ` : ''}
+
+          <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase text-slate-500">Algılanan Sütunlar (${state.detectedColumns.length})</span>
+              <span class="font-mono text-[11px] text-slate-400">Ham Satır: ${state.rawRowCount} • İşlenen Kart: ${state.records.length}</span>
+            </div>
+            ${state.detectedColumns.length
+              ? `<div class="flex flex-wrap gap-1.5">${state.detectedColumns.map(c => `<span class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-cyan-300">${escapeHtml(c)}</span>`).join('')}</div>`
+              : '<p class="text-slate-500">Canlı tablodan henüz sütun okunmadı. Hem standart tablo sütunları hem de hücre içi gömülü JSON formatı otomatik desteklenir.</p>'
+            }
+          </div>
+        `;
+
+        const modal = document.getElementById('connModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConnModal() {
+        const modal = document.getElementById('connModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      function bindEvents() {
+        // Tab switching
+        document.querySelectorAll('[role="tab"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            renderAll();
+          });
+        });
+
+        // Search box
+        const searchInput = document.getElementById('searchInput');
+        const btnClearSearch = document.getElementById('btnClearSearch');
+        searchInput.addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+          renderAll();
+        });
+        btnClearSearch.addEventListener('click', () => {
+          searchInput.value = '';
+          state.searchQuery = '';
+          btnClearSearch.classList.add('hidden');
+          searchInput.focus();
+          renderAll();
+        });
+
+        // Keyboard shortcuts: '/' focuses search, 'Escape' closes modals or clears search
+        document.addEventListener('keydown', e => {
+          if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            searchInput.focus();
+          } else if (e.key === 'Escape') {
+            closeDetailModal();
+            closeConnModal();
+          }
+        });
+
+        // Filters
+        document.getElementById('monthFilter').addEventListener('change', e => {
+          state.selectedMonth = e.target.value;
+          renderAll();
+        });
+        document.getElementById('sortSelect').addEventListener('change', e => {
+          state.sortBy = e.target.value;
+          renderAll();
+        });
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+          searchInput.value = '';
+          state.searchQuery = '';
+          state.selectedMonth = 'all';
+          state.sortBy = 'newest';
+          document.getElementById('monthFilter').value = 'all';
+          document.getElementById('sortSelect').value = 'newest';
+          btnClearSearch.classList.add('hidden');
+          renderAll();
+        });
+
+        // Refresh & Retry
+        document.getElementById('btnRefresh').addEventListener('click', loadLiveSheetData);
+        document.getElementById('btnRetryBanner').addEventListener('click', loadLiveSheetData);
+        document.getElementById('btnConnRefresh').addEventListener('click', () => {
+          closeConnModal();
+          loadLiveSheetData();
+        });
+
+        // Demo toggle
+        document.getElementById('btnToggleDemo').addEventListener('click', () => {
+          if (state.sourceMode === 'demo') {
+            state.showDemoFallback = false;
+            state.sourceMode = 'empty';
+            state.records = [];
+          } else {
+            state.showDemoFallback = true;
+            state.sourceMode = 'demo';
+            state.records = [...DEMO_RECORDS];
+          }
+          populateMonthFilter();
+          updateStatusIndicators();
+          renderAll();
+        });
+
+        // Local JSON / CSV upload
+        document.getElementById('localFileInput').addEventListener('change', async e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            let loaded = [];
+            const trimmed = text.trim();
+            if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+              const parsed = JSON.parse(trimmed);
+              if (parsed?.table?.cols && parsed?.table?.rows) {
+                loaded = parseGvizTable(parsed);
+              } else if (Array.isArray(parsed)) {
+                state.rawRowCount = parsed.length;
+                parsed.forEach((item, idx) => loaded.push(...extractRecordsFromRow(item, idx)));
+              } else {
+                state.rawRowCount = 1;
+                loaded.push(...extractRecordsFromRow(parsed, 0));
+              }
+            } else if (trimmed.includes('google.visualization.Query.setResponse')) {
+              const json = JSON.parse(trimmed.slice(trimmed.indexOf('{'), trimmed.lastIndexOf('}') + 1));
+              loaded = parseGvizTable(json);
+            } else {
+              loaded = parseCsvText(text);
+            }
+
+            state.records = loaded;
+            state.sourceMode = 'local';
+            state.lastError = null;
+            state.lastSync = new Date();
+            closeConnModal();
+            populateMonthFilter();
+            updateStatusIndicators();
+            renderAll();
+          } catch (err) {
+            alert('Dosya okunurken hata oluştu: ' + (err?.message || err));
+          } finally {
+            e.target.value = '';
+          }
+        });
+
+        // Delegate open detail clicks
+        document.getElementById('contentContainer').addEventListener('click', e => {
+          const btn = e.target.closest('[data-open-detail]');
+          if (btn) openDetailModal(btn.dataset.openDetail);
+        });
+
+        // Modals close & copy
+        document.getElementById('btnCloseDetailModal').addEventListener('click', closeDetailModal);
+        document.getElementById('btnCloseDetailFooter').addEventListener('click', closeDetailModal);
+        document.getElementById('detailModal').addEventListener('click', e => {
+          if (e.target.id === 'detailModal') closeDetailModal();
+        });
+
+        document.getElementById('btnCopyDetail').addEventListener('click', async () => {
+          const rec = state.activeDetailItem;
+          if (!rec) return;
+          const copyText = `${rec.title} (${formatDateTr(rec.date)})\n${rec.winner ? 'Önerilen: ' + rec.winner + '\n' : ''}\n${rec.content || rec.summary}\n— ${CONFIG.BRAND}`;
+          try {
+            await navigator.clipboard.writeText(copyText);
+            const btn = document.getElementById('btnCopyDetail');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="text-emerald-300">✓ Kopyalandı</span>';
+            setTimeout(() => { btn.innerHTML = orig; }, 1600);
+          } catch {
+            // Clipboard fallback ignored if blocked on file://
+          }
+        });
+
+        document.getElementById('btnConnectionModal').addEventListener('click', openConnModal);
+        document.getElementById('btnCloseConnModal').addEventListener('click', closeConnModal);
+        document.getElementById('btnCloseConnFooter').addEventListener('click', closeConnModal);
+        document.getElementById('connModal').addEventListener('click', e => {
+          if (e.target.id === 'connModal') closeConnModal();
+        });
+      }
+
+      // =========================================================================
+      // BOOTSTRAP
+      // =========================================================================
+      bindEvents();
+      loadLiveSheetData();
+    })();
+  </script>
+</body>
+</html>
