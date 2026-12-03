@@ -453,6 +453,72 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
+    <!-- Live Shift Status Telemetry Bar (Canlı Vardiya Durum Panosu) -->
+    <section
+      id="shiftStatusPanel"
+      aria-label="Canlı Vardiya Durum Panosu"
+      class="glass-panel rounded-2xl border border-slate-800/90 px-4 py-3.5 sm:px-5 sm:py-4 shadow-glow-cyan"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-center">
+        <!-- 1. Anlık Saat & Tarih -->
+        <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Anlık Saat / Tarih</div>
+            <div id="liveClockTime" class="font-mono text-sm sm:text-base font-bold text-white leading-tight">--:--:--</div>
+            <div id="liveClockDate" class="text-[11px] text-slate-400 truncate">—</div>
+          </div>
+        </div>
+
+        <!-- 2. Aktif Vardiya -->
+        <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
+          <div id="liveShiftIconBox" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktif Vardiya</div>
+            <div id="liveShiftLabel" class="text-xs sm:text-sm font-bold text-amber-300 truncate">Hesaplanıyor...</div>
+            <div id="liveShiftWindow" class="font-mono text-[11px] text-slate-300">08:00-16:00</div>
+          </div>
+        </div>
+
+        <!-- 3. Toplam Arşivlenen Teknik Kart -->
+        <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Toplam Teknik Kart</div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="liveTotalCardsCount" class="font-mono text-base sm:text-lg font-extrabold text-white">0</span>
+              <span class="text-[11px] text-sky-300/85">arşivlendi</span>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">Tutucu • Kesici • Brifing</div>
+          </div>
+        </div>
+
+        <!-- 4. Canlı Senkronizasyon Aktif -->
+        <div class="flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2.5">
+          <div class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/35">
+            <span class="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-glow-emerald"></span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-emerald-300 leading-tight">Canlı Senkronizasyon Aktif</div>
+            <div id="liveSyncSubtext" class="font-mono text-[10px] text-emerald-200/75 mt-0.5 truncate">60 sn sessiz güncelleme</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1: TEKNİK ARŞİV (ANA EKRAN) ==================== -->
     <div id="view-archive" class="space-y-6">
 
@@ -3051,6 +3117,8 @@
         document.getElementById('kpiKesici').textContent = kesiciAll.length;
         document.getElementById('kpiBrifing').textContent = brifingAll.length;
         document.getElementById('kpiSampiyon').textContent = sampiyonAll.length;
+        const liveTotalEl = document.getElementById('liveTotalCardsCount');
+        if (liveTotalEl) liveTotalEl.textContent = state.records.length;
 
         document.getElementById('badge-tutucu').textContent = getRecordsForTab('tutucu', filteredAll).length;
         document.getElementById('badge-kesici').textContent = getRecordsForTab('kesici', filteredAll).length;
@@ -4887,6 +4955,179 @@
       }
 
       // =========================================================================
+      // LIVE SHIFT STATUS CLOCK & 60s BACKGROUND SILENT AUTO-SYNC
+      // =========================================================================
+      const TR_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+      function updateShiftClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+
+        const timeEl = document.getElementById('liveClockTime');
+        const dateEl = document.getElementById('liveClockDate');
+        const shiftLabelEl = document.getElementById('liveShiftLabel');
+        const shiftWindowEl = document.getElementById('liveShiftWindow');
+        const shiftIconBox = document.getElementById('liveShiftIconBox');
+
+        if (timeEl) timeEl.textContent = `${hh}:${mm}:${ss}`;
+        if (dateEl) {
+          dateEl.textContent = `${now.getDate()} ${TR_MONTHS[now.getMonth()]} ${now.getFullYear()} • ${TR_DAYS[now.getDay()]}`;
+        }
+
+        const hour = now.getHours();
+        let shiftTitle = '1. Vardiya (Gündüz)';
+        let shiftRange = '08:00-16:00';
+        let labelClass = 'text-xs sm:text-sm font-bold text-amber-300 truncate';
+        let boxClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300';
+
+        if (hour >= 8 && hour < 16) {
+          shiftTitle = '1. Vardiya (Gündüz)';
+          shiftRange = '08:00-16:00';
+        } else if (hour >= 16 && hour < 24) {
+          shiftTitle = '2. Vardiya (Akşam)';
+          shiftRange = '16:00-24:00';
+          labelClass = 'text-xs sm:text-sm font-bold text-cyan-300 truncate';
+          boxClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300';
+        } else {
+          shiftTitle = '3. Vardiya (Gece)';
+          shiftRange = '24:00-08:00';
+          labelClass = 'text-xs sm:text-sm font-bold text-indigo-300 truncate';
+          boxClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300';
+        }
+
+        if (shiftLabelEl) {
+          shiftLabelEl.textContent = shiftTitle;
+          shiftLabelEl.className = labelClass;
+        }
+        if (shiftWindowEl) shiftWindowEl.textContent = shiftRange;
+        if (shiftIconBox) shiftIconBox.className = boxClass;
+      }
+
+      function computeRecordsSignature(list) {
+        if (!Array.isArray(list)) return '';
+        return `${list.length}|` + list.map(r => `${r.id}:${r.date}:${r.title}:${(r.content || '').length}:${(r.tutucuDetay || []).length}:${(r.takimDetay || []).length}`).join('||');
+      }
+
+      function parseSilentArchivePayload(rawJson) {
+        if (!rawJson) return [];
+        if (rawJson?.table?.cols && rawJson?.table?.rows) {
+          return parseGvizTable(rawJson);
+        }
+        const rows = Array.isArray(rawJson)
+          ? rawJson
+          : Array.isArray(rawJson.records)
+          ? rawJson.records
+          : Array.isArray(rawJson.archive)
+          ? rawJson.archive
+          : Array.isArray(rawJson.arsiv)
+          ? rawJson.arsiv
+          : Array.isArray(rawJson.data)
+          ? rawJson.data
+          : [];
+        if (!rows.length) return [];
+        const extracted = [];
+        rows.forEach((row, idx) => {
+          if (typeof row === 'string') {
+            const parsed = tryParseJsonString(row);
+            if (parsed) extracted.push(...extractRecordsFromRow({ JSON_Veri: parsed }, idx));
+          } else if (row && typeof row === 'object') {
+            extracted.push(...extractRecordsFromRow(row, idx));
+          }
+        });
+        return extracted;
+      }
+
+      async function fetchSilentFromAppsScript() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        try {
+          const res = await fetch(CONFIG.AUTH_API_URL, {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          if (!res.ok) return [];
+          const text = await res.text();
+          const parsed = tryParseJsonString(text);
+          if (!parsed) return [];
+          return parseSilentArchivePayload(parsed);
+        } catch {
+          clearTimeout(timer);
+          return [];
+        }
+      }
+
+      let silentSyncInFlight = false;
+      async function silentBackgroundSync() {
+        if (silentSyncInFlight || document.hidden) return;
+        silentSyncInFlight = true;
+        try {
+          // 1) Silent fetch from Apps Script Web App URL
+          let freshRecords = await fetchSilentFromAppsScript();
+
+          // 2) Fallback silently to live Google Sheets Arsiv if Apps Script GET has no archive rows
+          if (!freshRecords.length) {
+            try {
+              freshRecords = await fetchViaStandardFetch();
+            } catch {
+              try {
+                freshRecords = await fetchViaJsonp();
+              } catch {
+                freshRecords = [];
+              }
+            }
+          }
+
+          const now = new Date();
+          state.lastSync = now;
+          const timeStr = now.toLocaleTimeString('tr-TR');
+          const lastSyncText = document.getElementById('lastSyncText');
+          const liveSyncSub = document.getElementById('liveSyncSubtext');
+          if (lastSyncText) lastSyncText.textContent = `Son Senkronizasyon: ${timeStr}`;
+          if (liveSyncSub) liveSyncSub.textContent = `Son kontrol: ${timeStr} • 60 sn`;
+
+          if (freshRecords.length > 0) {
+            const prevSig = computeRecordsSignature(state.records);
+            const nextSig = computeRecordsSignature(freshRecords);
+            if (nextSig !== prevSig) {
+              const prevCount = state.sourceMode === 'live' ? state.records.length : 0;
+              const diff = freshRecords.length - prevCount;
+              state.records = freshRecords;
+              state.sourceMode = 'live';
+              state.lastError = null;
+              populateMonthFilter();
+              updateStatusIndicators();
+              renderAll();
+              showToast(
+                diff > 0
+                  ? `Yeni teknik arşiv verisi algılandı (+${diff} kart eklendi).`
+                  : 'Teknik arşiv verileri arka planda güncellendi.'
+              );
+            }
+          }
+        } finally {
+          silentSyncInFlight = false;
+        }
+      }
+
+      function startAutoSyncLoop() {
+        updateShiftClock();
+        setInterval(updateShiftClock, 1000);
+        setInterval(silentBackgroundSync, 60000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            updateShiftClock();
+            const elapsed = state.lastSync ? Date.now() - state.lastSync.getTime() : 60000;
+            if (elapsed >= 60000) silentBackgroundSync();
+          }
+        });
+      }
+
+      // =========================================================================
       // SERVICE WORKER REGISTRATION (PWA)
       // =========================================================================
       function registerServiceWorker() {
@@ -4904,6 +5145,7 @@
       applySidebarState();
       bindEvents();
       registerServiceWorker();
+      startAutoSyncLoop();
       loadLiveSheetData();
     })();
   </script>
