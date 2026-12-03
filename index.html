@@ -170,7 +170,7 @@
         </div>
 
         <!-- Right Controls -->
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <!-- Connection Status Pill -->
           <button
             id="btnConnectionModal"
@@ -197,6 +197,55 @@
             </svg>
             <span class="hidden sm:inline">Yenile</span>
           </button>
+
+          <span class="hidden sm:inline-block h-5 w-px bg-slate-800" aria-hidden="true"></span>
+
+          <!-- Guest Auth Controls -->
+          <div id="authGuestControls" class="flex items-center gap-2">
+            <button
+              id="btnOpenLogin"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/90 bg-slate-900/90 hover:bg-slate-800 hover:border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 transition active:scale-95"
+            >
+              <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Giriş Yap</span>
+            </button>
+            <button
+              id="btnOpenRegister"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-3 py-1.5 text-xs font-bold shadow-glow-cyan transition active:scale-95"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span>Kayıt Ol</span>
+            </button>
+          </div>
+
+          <!-- Logged-In User Controls -->
+          <div id="authUserControls" class="hidden items-center gap-2">
+            <span
+              id="userBadge"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-300"
+              title="Aktif kullanıcı oturumu"
+            >
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              <span id="userBadgeHandle">@kullanici</span>
+            </span>
+            <button
+              id="btnLogout"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-300 transition active:scale-95"
+              title="Oturumu kapat"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span>Çıkış Yap</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -568,6 +617,124 @@
     </div>
   </div>
 
+  <!-- Auth Modal (Giriş Yap / Kayıt Ol) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-slate-700/90 shadow-2xl overflow-hidden animate-fade-in">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 px-5 py-4 bg-obsidian-950/70">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300 mb-1.5">
+            Chillworks Üyelik
+          </span>
+          <h3 id="authModalTitle" class="text-base sm:text-lg font-bold text-white">Giriş Yap</h3>
+          <p id="authModalSubtitle" class="text-xs text-slate-400 mt-0.5">Chillworks - Teknik Arşiv &amp; Kıyaslama Portalı hesabınıza erişin</p>
+        </div>
+        <button
+          id="btnCloseAuthModal"
+          type="button"
+          class="shrink-0 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 p-1.5 text-slate-400 hover:text-white transition"
+          aria-label="Kapat"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-obsidian-950/80 p-1">
+          <button
+            id="authTabLogin"
+            type="button"
+            class="rounded-lg py-2 text-xs font-semibold transition"
+          >
+            Giriş Yap
+          </button>
+          <button
+            id="authTabRegister"
+            type="button"
+            class="rounded-lg py-2 text-xs font-semibold transition"
+          >
+            Kayıt Ol
+          </button>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="authForm" class="p-5 space-y-4" novalidate>
+        <!-- Feedback Box -->
+        <div id="authFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+        <!-- Username -->
+        <div class="space-y-1.5">
+          <label for="authUsername" class="block text-xs font-medium text-slate-300">Kullanıcı Adı</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 font-mono text-sm text-slate-500">@</span>
+            <input
+              id="authUsername"
+              name="username"
+              type="text"
+              required
+              minlength="2"
+              autocomplete="username"
+              placeholder="kullaniciadi"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 pl-8 pr-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-1.5">
+          <label for="authPassword" class="block text-xs font-medium text-slate-300">Şifre</label>
+          <div class="relative">
+            <input
+              id="authPassword"
+              name="password"
+              type="password"
+              required
+              minlength="4"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 pl-3.5 pr-11 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition"
+            />
+            <button
+              id="btnTogglePassword"
+              type="button"
+              class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 transition"
+              aria-label="Şifreyi göster veya gizle"
+              title="Şifreyi göster/gizle"
+            >
+              <svg id="eyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button
+          id="btnAuthSubmit"
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-bold text-sm py-2.5 px-4 shadow-glow-cyan transition active:scale-[0.99]"
+        >
+          <svg id="authSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+            <path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"></path>
+          </svg>
+          <span id="authSubmitText">Giriş Yap</span>
+        </button>
+
+        <p class="text-center text-[11px] text-slate-500">
+          Oturum bilginiz tarayıcınızda güvenle saklanır.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-emerald-500/40 bg-obsidian-900/95 px-4 py-3 text-xs font-medium text-emerald-200 shadow-2xl backdrop-blur-md animate-fade-in"></div>
+
   <!-- Application Script -->
   <script>
     (() => {
@@ -580,6 +747,8 @@
         SHEET_ID: '1EdWbxrSei9XcheqqPZjpT149zvFXi1JOqCG5rp7VJdA',
         SHEET_NAME: 'Arsiv',
         BRAND: 'Chillworks - Teknik Arşiv & Kıyaslama Portalı',
+        AUTH_API_URL: 'https://script.google.com/macros/s/AKfycbz5k-b7PPNx1GjYeIT8Lck2P_sEAWiXfxjkM_Qrm3jmJKUFu5LfY5qgu86bBrumCDk/exec',
+        AUTH_STORAGE_KEY: 'chillworks_auth_user',
         FETCH_TIMEOUT_MS: 11000,
       };
 
@@ -625,6 +794,9 @@
         rawRowCount: 0,
         records: [], // Unified normalized items
         activeDetailItem: null,
+        authMode: 'login', // 'login' | 'register'
+        authSubmitting: false,
+        currentUser: null,
       };
 
       // =========================================================================
@@ -2033,6 +2205,10 @@
         const label = accent === 'cyan' ? 'TAKIM TUTUCU' : 'KESİCİ TAKIM';
 
         const hasPair = rec.optionA && rec.optionB;
+        const cardDetailCount =
+          accent === 'cyan'
+            ? (rec.tutucuDetay?.length || 0)
+            : (rec.takimDetay?.length || 0);
 
         return `
           <article class="glass-panel card-hover rounded-2xl border border-slate-800/90 p-5 flex flex-col justify-between gap-4 animate-fade-in">
@@ -2102,7 +2278,10 @@
 
             <!-- Footer -->
             <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-              ${renderTags(rec.tags.slice(0, 4))}
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${renderTags(rec.tags.slice(0, 4))}
+                ${cardDetailCount > 0 ? `<span class="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-cyan-300">${cardDetailCount} satır detay tablosu</span>` : ''}
+              </div>
               <button
                 type="button"
                 data-open-detail="${escapeHtml(rec.id)}"
@@ -2518,6 +2697,249 @@
       }
 
       // =========================================================================
+      // AUTHENTICATION SYSTEM (Apps Script POST + localStorage)
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(message, type = 'success') {
+        const el = document.getElementById('toastContainer');
+        if (!el) return;
+        clearTimeout(toastTimer);
+        el.className =
+          type === 'error'
+            ? 'fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-rose-500/40 bg-obsidian-900/95 px-4 py-3 text-xs font-medium text-rose-200 shadow-2xl backdrop-blur-md animate-fade-in'
+            : 'fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-emerald-500/40 bg-obsidian-900/95 px-4 py-3 text-xs font-medium text-emerald-200 shadow-2xl backdrop-blur-md animate-fade-in';
+        el.textContent = message;
+        el.classList.remove('hidden');
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3800);
+      }
+
+      function renderAuthHeader() {
+        const guestEl = document.getElementById('authGuestControls');
+        const userEl = document.getElementById('authUserControls');
+        const handleEl = document.getElementById('userBadgeHandle');
+
+        if (state.currentUser) {
+          guestEl.classList.add('hidden');
+          userEl.classList.remove('hidden');
+          userEl.classList.add('flex');
+          handleEl.textContent = `@${state.currentUser}`;
+        } else {
+          userEl.classList.add('hidden');
+          userEl.classList.remove('flex');
+          guestEl.classList.remove('hidden');
+        }
+      }
+
+      function saveAuthSession(username) {
+        const clean = String(username || '').trim().replace(/^@+/, '');
+        if (!clean) return;
+        state.currentUser = clean;
+        try {
+          localStorage.setItem(
+            CONFIG.AUTH_STORAGE_KEY,
+            JSON.stringify({ username: clean, loggedInAt: new Date().toISOString() })
+          );
+          localStorage.setItem('chillworks_username', clean);
+        } catch {
+          // Ignore storage quota / privacy mode errors
+        }
+        renderAuthHeader();
+      }
+
+      function restoreAuthSession() {
+        try {
+          const raw = localStorage.getItem(CONFIG.AUTH_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.username) {
+              state.currentUser = String(parsed.username).trim().replace(/^@+/, '');
+            }
+          } else {
+            const plain = localStorage.getItem('chillworks_username');
+            if (plain) state.currentUser = plain.trim().replace(/^@+/, '');
+          }
+        } catch {
+          state.currentUser = null;
+        }
+        renderAuthHeader();
+      }
+
+      function logoutUser() {
+        const prev = state.currentUser;
+        state.currentUser = null;
+        try {
+          localStorage.removeItem(CONFIG.AUTH_STORAGE_KEY);
+          localStorage.removeItem('chillworks_username');
+        } catch {
+          // Ignore
+        }
+        renderAuthHeader();
+        if (prev) showToast(`@${prev} hesabından çıkış yapıldı.`);
+      }
+
+      function setAuthFeedback(message, type = 'error') {
+        const box = document.getElementById('authFeedback');
+        if (!message) {
+          box.classList.add('hidden');
+          box.textContent = '';
+          return;
+        }
+        box.className =
+          type === 'success'
+            ? 'rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200 leading-relaxed'
+            : 'rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed';
+        box.textContent = message;
+        box.classList.remove('hidden');
+      }
+
+      function setAuthMode(mode) {
+        state.authMode = mode === 'register' ? 'register' : 'login';
+        const isRegister = state.authMode === 'register';
+
+        const tabLogin = document.getElementById('authTabLogin');
+        const tabRegister = document.getElementById('authTabRegister');
+        const title = document.getElementById('authModalTitle');
+        const subtitle = document.getElementById('authModalSubtitle');
+        const submitText = document.getElementById('authSubmitText');
+        const passInput = document.getElementById('authPassword');
+
+        tabLogin.className = !isRegister
+          ? 'rounded-lg py-2 text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition'
+          : 'rounded-lg py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+        tabRegister.className = isRegister
+          ? 'rounded-lg py-2 text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition'
+          : 'rounded-lg py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+
+        title.textContent = isRegister ? 'Yeni Hesap Oluştur' : 'Giriş Yap';
+        subtitle.textContent = isRegister
+          ? 'Chillworks - Teknik Arşiv & Kıyaslama Portalı için hızlı kayıt oluşturun'
+          : 'Chillworks - Teknik Arşiv & Kıyaslama Portalı hesabınıza giriş yapın';
+        submitText.textContent = isRegister ? 'Kayıt Ol' : 'Giriş Yap';
+        passInput.setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
+        setAuthFeedback('');
+      }
+
+      function openAuthModal(mode = 'login') {
+        setAuthMode(mode);
+        const modal = document.getElementById('authModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => {
+          document.getElementById('authUsername').focus();
+        }, 40);
+      }
+
+      function closeAuthModal() {
+        const modal = document.getElementById('authModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        setAuthFeedback('');
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        if (state.authSubmitting) return;
+
+        const usernameInput = document.getElementById('authUsername');
+        const passwordInput = document.getElementById('authPassword');
+        const submitBtn = document.getElementById('btnAuthSubmit');
+        const spinner = document.getElementById('authSpinner');
+        const submitText = document.getElementById('authSubmitText');
+
+        const username = usernameInput.value.trim().replace(/^@+/, '');
+        const password = passwordInput.value;
+
+        if (username.length < 2) {
+          setAuthFeedback('Lütfen en az 2 karakterli geçerli bir kullanıcı adı girin.', 'error');
+          usernameInput.focus();
+          return;
+        }
+        if (password.length < 4) {
+          setAuthFeedback('Lütfen en az 4 karakterli bir şifre girin.', 'error');
+          passwordInput.focus();
+          return;
+        }
+
+        state.authSubmitting = true;
+        submitBtn.disabled = true;
+        spinner.classList.remove('hidden');
+        submitText.textContent = state.authMode === 'register' ? 'Kayıt Yapılıyor...' : 'Giriş Yapılıyor...';
+        setAuthFeedback('');
+
+        try {
+          const res = await fetch(CONFIG.AUTH_API_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8',
+            },
+            body: JSON.stringify({
+              action: state.authMode,
+              username,
+              password,
+            }),
+            redirect: 'follow',
+          });
+
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            data = { raw: rawText };
+          }
+
+          const isSuccess =
+            data?.success === true ||
+            data?.ok === true ||
+            /^(ok|success|basarili|başarılı)$/i.test(String(data?.status || '')) ||
+            (res.ok && data?.error === undefined && data?.success !== false && /basari|başarı|hosgeldin|hoşgeldin|kayit|kayıt|giris|giriş/i.test(String(data?.message || rawText)));
+
+          if (!res.ok || !isSuccess) {
+            const errMsg =
+              data?.message ||
+              data?.error ||
+              (state.authMode === 'register'
+                ? 'Kayıt işlemi tamamlanamadı. Kullanıcı adı zaten alınmış olabilir.'
+                : 'Giriş başarısız. Kullanıcı adı veya şifre hatalı.');
+            setAuthFeedback(String(errMsg), 'error');
+            return;
+          }
+
+          const confirmedUser = String(data?.username || data?.user || username).trim().replace(/^@+/, '');
+          saveAuthSession(confirmedUser);
+          setAuthFeedback(
+            data?.message ||
+              (state.authMode === 'register'
+                ? `Kayıt başarılı! Hoş geldin @${confirmedUser}.`
+                : `Giriş başarılı! Hoş geldin @${confirmedUser}.`),
+            'success'
+          );
+
+          passwordInput.value = '';
+          setTimeout(() => {
+            closeAuthModal();
+            showToast(
+              state.authMode === 'register'
+                ? `Hesap oluşturuldu ve @${confirmedUser} olarak giriş yapıldı.`
+                : `@${confirmedUser} olarak giriş yapıldı.`
+            );
+          }, 550);
+        } catch (err) {
+          setAuthFeedback(
+            `Sunucuya bağlanılamadı: ${err?.message || 'Ağ veya CORS hatası'}. İnternet bağlantınızı ve Apps Script dağıtım erişimini kontrol edin.`,
+            'error'
+          );
+        } finally {
+          state.authSubmitting = false;
+          submitBtn.disabled = false;
+          spinner.classList.add('hidden');
+          submitText.textContent = state.authMode === 'register' ? 'Kayıt Ol' : 'Giriş Yap';
+        }
+      }
+
+      // =========================================================================
       // EVENT LISTENERS
       // =========================================================================
       function bindEvents() {
@@ -2553,6 +2975,7 @@
           } else if (e.key === 'Escape') {
             closeDetailModal();
             closeConnModal();
+            closeAuthModal();
           }
         });
 
@@ -2675,11 +3098,28 @@
         document.getElementById('connModal').addEventListener('click', e => {
           if (e.target.id === 'connModal') closeConnModal();
         });
+
+        // Auth UI events
+        document.getElementById('btnOpenLogin').addEventListener('click', () => openAuthModal('login'));
+        document.getElementById('btnOpenRegister').addEventListener('click', () => openAuthModal('register'));
+        document.getElementById('btnLogout').addEventListener('click', logoutUser);
+        document.getElementById('btnCloseAuthModal').addEventListener('click', closeAuthModal);
+        document.getElementById('authModal').addEventListener('click', e => {
+          if (e.target.id === 'authModal') closeAuthModal();
+        });
+        document.getElementById('authTabLogin').addEventListener('click', () => setAuthMode('login'));
+        document.getElementById('authTabRegister').addEventListener('click', () => setAuthMode('register'));
+        document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+        document.getElementById('btnTogglePassword').addEventListener('click', () => {
+          const inp = document.getElementById('authPassword');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
       }
 
       // =========================================================================
       // BOOTSTRAP
       // =========================================================================
+      restoreAuthSession();
       bindEvents();
       loadLiveSheetData();
     })();
