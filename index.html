@@ -259,6 +259,21 @@
 
       <button
         type="button"
+        data-view="catalog"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/>
+          </svg>
+          <span class="truncate">Katalog Kodları</span>
+        </span>
+        <span id="sidebarCatalogCount" class="rounded bg-cyan-500/15 border border-cyan-500/30 px-1.5 py-0.5 font-mono text-[9px] font-bold text-cyan-300">KOPYALA</span>
+      </button>
+
+      <button
+        type="button"
         data-view="account"
         data-active="false"
         class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
@@ -489,17 +504,21 @@
           </div>
         </div>
 
-        <!-- 2. Aktif Vardiya (Sadece 1. Vardiya 08:00-18:00 & 2. Vardiya 18:00-08:00) -->
+        <!-- 2. İki Vardiya Göstergesi (1. Vardiya Gündüz: 08:00-18:00 & 2. Vardiya Gece: 18:00-08:00) -->
         <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
           <div id="liveShiftIconBox" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
             </svg>
           </div>
-          <div class="min-w-0">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktif Vardiya</div>
-            <div id="liveShiftLabel" class="text-xs sm:text-sm font-bold text-amber-300 truncate">1. Vardiya (08:00-18:00)</div>
-            <div id="liveShiftWindow" class="font-mono text-[10px] text-slate-400 truncate">1. Vardiya (08:00-18:00) • 2. Vardiya (18:00-08:00)</div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktif Vardiya Sistemi</div>
+            <div id="shiftPillDay" class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200 truncate">
+              1. Vardiya (Gündüz: 08:00 - 18:00)
+            </div>
+            <div id="shiftPillNight" class="rounded-md border border-slate-800 bg-slate-900/60 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500 truncate">
+              2. Vardiya (Gece: 18:00 - 08:00)
+            </div>
           </div>
         </div>
 
@@ -985,7 +1004,7 @@
                 <tr class="border-b border-slate-800 bg-slate-900/90">
                   <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Anahtar Kodu</th>
                   <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Tork Değeri</th>
-                  <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Vida Ölçüsü</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Vida Kodu / Ölçü</th>
                   <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Kullanım Alanı</th>
                 </tr>
               </thead>
@@ -993,25 +1012,34 @@
                 <tr class="hover:bg-slate-900/50">
                   <td class="px-3.5 py-3"><span class="rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-1 font-mono text-xs font-bold text-cyan-200">6IP</span></td>
                   <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">0.6 Nm</td>
-                  <td class="px-3.5 py-3 font-mono text-slate-200">M1.8 / M2.0</td>
-                  <td class="px-3.5 py-3 text-xs text-slate-400">Mikro &amp; hassas küçük uçlar</td>
+                  <td class="px-3.5 py-3">
+                    <div class="flex flex-wrap gap-1">
+                      <button type="button" data-copy-code="Walter FS2001" class="rounded border border-slate-700 bg-slate-900 hover:border-cyan-400 px-1.5 py-0.5 font-mono text-[11px] text-cyan-200 transition" title="Kopyala">FS2001</button>
+                      <button type="button" data-copy-code="Walter FS1452" class="rounded border border-slate-700 bg-slate-900 hover:border-cyan-400 px-1.5 py-0.5 font-mono text-[11px] text-cyan-200 transition" title="Kopyala">FS1452</button>
+                    </div>
+                  </td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Mikro &amp; hassas küçük uçlar (M1.8/M2.0)</td>
                 </tr>
                 <tr class="bg-slate-900/30 hover:bg-slate-900/50">
                   <td class="px-3.5 py-3"><span class="rounded-lg border border-sky-500/35 bg-sky-500/15 px-2.5 py-1 font-mono text-xs font-bold text-sky-200">8IP</span></td>
                   <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">1.2 Nm</td>
-                  <td class="px-3.5 py-3 font-mono text-slate-200">M2.5</td>
-                  <td class="px-3.5 py-3 text-xs text-slate-400">Küçük köşe freze &amp; tornalama</td>
+                  <td class="px-3.5 py-3">
+                    <button type="button" data-copy-code="Walter FS2003" class="rounded border border-slate-700 bg-slate-900 hover:border-cyan-400 px-1.5 py-0.5 font-mono text-[11px] text-cyan-200 transition" title="Kopyala">FS2003</button>
+                  </td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Küçük köşe freze &amp; tornalama (M2.5)</td>
                 </tr>
                 <tr class="hover:bg-slate-900/50">
                   <td class="px-3.5 py-3"><span class="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-200">15IP</span></td>
                   <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">3.0 Nm</td>
-                  <td class="px-3.5 py-3 font-mono text-slate-200">M3.5 / M4</td>
-                  <td class="px-3.5 py-3 text-xs text-slate-400">Standart köşe &amp; kaba frezeler</td>
+                  <td class="px-3.5 py-3">
+                    <button type="button" data-copy-code="Walter FS1454" class="rounded border border-slate-700 bg-slate-900 hover:border-cyan-400 px-1.5 py-0.5 font-mono text-[11px] text-cyan-200 transition" title="Kopyala">FS1454</button>
+                  </td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Standart köşe &amp; kaba frezeler (M3.5/M4)</td>
                 </tr>
                 <tr class="bg-slate-900/30 hover:bg-slate-900/50">
                   <td class="px-3.5 py-3"><span class="rounded-lg border border-rose-500/35 bg-rose-500/15 px-2.5 py-1 font-mono text-xs font-bold text-rose-200">20IP</span></td>
                   <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">5.0 Nm</td>
-                  <td class="px-3.5 py-3 font-mono text-slate-200">M5</td>
+                  <td class="px-3.5 py-3 font-mono text-slate-200">M5 Ağır Tip</td>
                   <td class="px-3.5 py-3 text-xs text-slate-400">Ağır talaş &amp; tarama kafaları</td>
                 </tr>
               </tbody>
@@ -1031,7 +1059,7 @@
                 Kontrol Listesi 03
               </span>
               <h3 class="text-base font-bold text-white">Shrink-Fit &amp; Balans Kontrol Listesi</h3>
-              <p class="text-xs text-slate-400 mt-0.5">HSK-A63 / BT40 G2.5 balans, indüksiyon ısıtma/soğutma ve zero-point bağlama pimi</p>
+              <p class="text-xs text-slate-400 mt-0.5">HSK-A63 / BT40 G2.5 25.000 rpm balans, indüksiyon ısıtma/soğutma ve sıfır nokta (VERO-S) çekme pimi</p>
             </div>
             <button id="btnResetChecklist" type="button" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition">
               Sıfırla
@@ -1073,11 +1101,11 @@
             </label>
             <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
               <input type="checkbox" data-check-id="zeropoint_pim" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
-              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Zero-Point Bağlama Pimi &amp; O-Ring:</strong> Sıfır nokta (zero-point) çekme pimi yüzeyinde ezilme/çizik yok, O-ring sağlam ve katalog torkunda sıkılı.</span>
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Sıfır Nokta (VERO-S) Çekme Pimi &amp; O-Ring:</strong> VERO-S çekme pimi (SPA-40 vb.) yüzeyinde ezilme/çizik yok, O-ring sağlam ve katalog torkunda sıkılı.</span>
             </label>
             <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
               <input type="checkbox" data-check-id="zeropoint_kilit" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
-              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Zero-Point Modül Basınç &amp; Oturma:</strong> Alıcı modül hava ile temizlendi, kilit basıncı (≥ 6 bar) ve palet tam oturma kontrolü yapıldı.</span>
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">VERO-S Modül Hava Basıncı &amp; Oturma:</strong> VERO-S modül yüzeyi hava ile temizlendi, 6 bar açma/kapama basıncı ve turbo kilitleme doğrulandı.</span>
             </label>
           </div>
         </div>
@@ -1107,6 +1135,45 @@
 
         <div id="catalogCodesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
+    </section>
+
+    <!-- ==================== VIEW 1C: KATALOG KODLARI (AYRI BÖLME / SEKME) ==================== -->
+    <section id="view-catalog" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Katalog Numaraları &amp; Sipariş Kodları</h2>
+            <span class="rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300">TEK TIKLA KOPYALA</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Önerilen takım, tutucu ve sıkma vidası marka-model katalog numaraları (HAIMER, SCHUNK, Walter, Nachreiner ve canlı arşivden algılananlar)</p>
+        </div>
+        <button
+          id="btnCopyAllCatalogDedicated"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2.5 shadow-glow-cyan transition active:scale-95"
+        >
+          Tüm Katalog Kodlarını Kopyala
+        </button>
+      </div>
+
+      <!-- Filter Bar for Catalog Codes -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input
+          id="catalogSearchInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Katalog numarası, marka veya açıklama ara (örn. HAIMER, SCHUNK, FS2003, Nachreiner)..."
+          class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+        />
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-cat-filter="all" data-active="true" class="catalog-filter-btn rounded-lg border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition">Tümü</button>
+          <button type="button" data-cat-filter="Tutucu" data-active="false" class="catalog-filter-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">Tutucu</button>
+          <button type="button" data-cat-filter="Kesici" data-active="false" class="catalog-filter-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">Kesici</button>
+          <button type="button" data-cat-filter="Vida &amp; Aksesuar" data-active="false" class="catalog-filter-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">Vida &amp; Aksesuar</button>
+        </div>
+      </div>
+
+      <div id="catalogDedicatedList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
 
     <!-- ==================== VIEW 2: HESAP AYRINTILARI & E-POSTA ONAYI ==================== -->
@@ -3505,6 +3572,9 @@
                   <!-- Technical Specs -->
                   ${renderSpecsGrid(rec.specs, 4)}
 
+                  <!-- Inline Copyable Catalog Number Badges -->
+                  ${renderInlineCardCatalogBadges(rec)}
+
                   <!-- Winner Highlight -->
                   ${rec.winner ? `
                     <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 flex items-center gap-2.5">
@@ -3603,6 +3673,7 @@
                   <div class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line bg-obsidian-950/60 border border-slate-800/70 rounded-xl p-4">
                     ${formatRichTextHtml(rec.tamBrifing || rec.content || rec.summary)}
                   </div>
+                  ${renderInlineCardCatalogBadges(rec)}
                   ${Object.keys(rec.specs || {}).length ? `<div class="mt-3">${renderSpecsGrid(rec.specs, 4)}</div>` : ''}
                 </div>
                 ${isLocked ? `
@@ -4125,7 +4196,7 @@
       }
 
       function setActiveView(viewName) {
-        const allowed = ['archive', 'workshop', 'account', 'help', 'download', 'admin'];
+        const allowed = ['archive', 'workshop', 'catalog', 'account', 'help', 'download', 'admin'];
         let target = allowed.includes(viewName) ? viewName : 'archive';
         if (target === 'admin' && !isAdminUser()) {
           target = isOperatorUser() ? 'workshop' : 'archive';
@@ -4133,7 +4204,7 @@
         }
         state.activeView = target;
 
-        ['archive', 'workshop', 'account', 'help', 'download', 'admin'].forEach(v => {
+        ['archive', 'workshop', 'catalog', 'account', 'help', 'download', 'admin'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.classList.toggle('hidden', v !== target);
         });
@@ -4145,6 +4216,9 @@
         if (target === 'workshop') {
           recalcCuttingParams();
           renderWorkshopBriefing();
+          renderCatalogCodesPanel();
+        } else if (target === 'catalog') {
+          renderCatalogCodesPanel();
         } else if (target === 'account') {
           renderAccountView();
           if (state.currentUser) loadUserProfile();
@@ -5397,8 +5471,8 @@
 
         const timeEl = document.getElementById('liveClockTime');
         const dateEl = document.getElementById('liveClockDate');
-        const shiftLabelEl = document.getElementById('liveShiftLabel');
-        const shiftWindowEl = document.getElementById('liveShiftWindow');
+        const pillDay = document.getElementById('shiftPillDay');
+        const pillNight = document.getElementById('shiftPillNight');
         const shiftIconBox = document.getElementById('liveShiftIconBox');
 
         if (timeEl) timeEl.textContent = `${hh}:${mm}:${ss}`;
@@ -5408,21 +5482,25 @@
 
         const hour = now.getHours();
         const isFirstShift = hour >= 8 && hour < 18;
-        const shiftTitle = isFirstShift ? '1. Vardiya (08:00-18:00)' : '2. Vardiya (18:00-08:00)';
-        const shiftRange = isFirstShift ? 'Aktif • Gündüz Vardiyası' : 'Aktif • Gece Vardiyası';
-        const labelClass = isFirstShift
-          ? 'text-xs sm:text-sm font-bold text-amber-300 truncate'
-          : 'text-xs sm:text-sm font-bold text-cyan-300 truncate';
-        const boxClass = isFirstShift
-          ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300'
-          : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300';
 
-        if (shiftLabelEl) {
-          shiftLabelEl.textContent = shiftTitle;
-          shiftLabelEl.className = labelClass;
+        if (pillDay && pillNight) {
+          if (isFirstShift) {
+            pillDay.className = 'rounded-md border border-amber-500/50 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200 truncate shadow-glow-amber';
+            pillDay.textContent = '● 1. Vardiya (Gündüz: 08:00 - 18:00)';
+            pillNight.className = 'rounded-md border border-slate-800 bg-slate-900/50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500 truncate';
+            pillNight.textContent = '2. Vardiya (Gece: 18:00 - 08:00)';
+          } else {
+            pillDay.className = 'rounded-md border border-slate-800 bg-slate-900/50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500 truncate';
+            pillDay.textContent = '1. Vardiya (Gündüz: 08:00 - 18:00)';
+            pillNight.className = 'rounded-md border border-cyan-500/50 bg-cyan-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 truncate shadow-glow-cyan';
+            pillNight.textContent = '● 2. Vardiya (Gece: 18:00 - 08:00)';
+          }
         }
-        if (shiftWindowEl) shiftWindowEl.textContent = shiftRange;
-        if (shiftIconBox) shiftIconBox.className = boxClass;
+        if (shiftIconBox) {
+          shiftIconBox.className = isFirstShift
+            ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300'
+            : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300';
+        }
       }
 
       function computeRecordsSignature(list) {
@@ -5648,15 +5726,21 @@
       }
 
       // =========================================================================
-      // SUGGESTED TOOL & HOLDER CATALOG NUMBERS (COPYABLE PANEL + MODAL STRIP)
+      // SUGGESTED TOOL & HOLDER CATALOG NUMBERS (COPYABLE PANEL + CARD + MODAL)
       // =========================================================================
+      let catalogActiveFilter = 'all';
+      let catalogSearchText = '';
+
       const DEFAULT_CATALOG_CODES = [
-        { code: 'HSK-A63-SF-D12-90', category: 'Tutucu', desc: 'HSK-A63 4.5° İnce Profil Shrink-Fit Tutucu (G2.5 @ 25.000 RPM)' },
-        { code: 'HSK-A63-TENDO-D12-85', category: 'Tutucu', desc: 'HSK-A63 Hidrolik Hassas Tutucu (≤ 3 µm @ 3xD)' },
-        { code: 'BT40-PC20-105', category: 'Tutucu', desc: 'BT40 Ağır Tip İğneli Rulmanlı Power Chuck (Ø20 mm)' },
-        { code: 'HM90-E90A-D20-3-C20', category: 'Kesici', desc: 'Ø20 mm 90° Dik Açı Takma Uçlu Köşe Freze Gövdesi' },
-        { code: 'R390-11T308M-PM', category: 'Kesici', desc: 'ISO P/M Takma Uç (Köşe Frezeleme, R0.8)' },
-        { code: 'APKT-1003PDR-HM', category: 'Kesici', desc: 'Helisel Köşe Freze Karbür Uç (Agresif Kaba Talaş)' },
+        { code: 'HAIMER A63.144.06.3', category: 'Tutucu', desc: 'HAIMER HSK-A63 Power Clamp Shrink-Fit Tutucu (G2.5 @ 25.000 RPM, ≤ 3 µm)' },
+        { code: 'SCHUNK 0471153', category: 'Tutucu', desc: 'SCHUNK TENDO HSK-A63 Hidrolik Hassas Takım Tutucu (≤ 3 µm @ 3xD)' },
+        { code: 'Nachreiner E.7750.1.1200', category: 'Kesici', desc: 'Nachreiner Ø12 mm Yüksek Performans Değişken Helis Karbür Parmak Freze' },
+        { code: 'Walter FS2003', category: 'Vida & Aksesuar', desc: 'Walter Torx Plus 8IP Takma Uç Sıkma Vidası (1.2 Nm — M2.5)' },
+        { code: 'Walter FS2001', category: 'Vida & Aksesuar', desc: 'Walter Torx Plus 6IP Hassas Uç Sıkma Vidası (0.6 Nm)' },
+        { code: 'Walter FS1452', category: 'Vida & Aksesuar', desc: 'Walter Torx Plus 6IP Mikro Uç Sıkma Vidası (0.6 Nm)' },
+        { code: 'Walter FS1454', category: 'Vida & Aksesuar', desc: 'Walter Torx Plus 15IP Standart Uç Sıkma Vidası (3.0 Nm)' },
+        { code: 'HM90-E90A-D20-3-C20', category: 'Kesici', desc: 'ISCAR HeliMill HM90 Ø20 mm 90° Dik Açı Köşe Freze Gövdesi' },
+        { code: 'R390-11T308M-PM', category: 'Kesici', desc: 'Sandvik CoroMill 390 ISO P/M Takma Uç (R0.8)' },
       ];
 
       function extractCatalogCodesFromRecord(rec) {
@@ -5687,13 +5771,46 @@
           }
         });
 
-        // 2) Known tooling/holder series & ISO code patterns inside title/summary/winner
-        const scanText = `${rec.title || ''} ${rec.winner || ''} ${rec.summary || ''}`;
-        const pattern = /\b(?:HSK-A\d+|BT\d{2}|SK\d{2}|ER\d{2}|HM90(?:-[A-Z0-9-]+)?|CoroMill\s?\d+|R390(?:-[A-Z0-9-]+)?|APKT[\s-]?[A-Z0-9-]+|CNMG[\s-]?[A-Z0-9-]+|WNMG[\s-]?[A-Z0-9-]+|TENDO\s?Hydro|ATORN\s?Hydro|Xtra-tec|DIN\s?69893)\b/gi;
+        // 2) Brand-model & ISO catalog code patterns inside title/summary/winner/content
+        const scanText = `${rec.title || ''} ${rec.winner || ''} ${rec.summary || ''} ${rec.tamBrifing || ''}`;
+        const pattern = /\b(?:HAIMER\s+[A-Z0-9.-]+|SCHUNK\s+[0-9A-Z.-]+|Walter\s+FS\d+|Nachreiner\s+[A-Z0-9.-]+|FS\d{4}|VERO-S(?:\s+[A-Z0-9-]+)?|HSK-A\d+|BT\d{2}|SK\d{2}|ER\d{2}|HM90(?:-[A-Z0-9-]+)?|CoroMill\s?\d+|R390(?:-[A-Z0-9-]+)?|APKT[\s-]?[A-Z0-9-]+|CNMG[\s-]?[A-Z0-9-]+|WNMG[\s-]?[A-Z0-9-]+|TENDO\s?Hydro|ATORN\s?Hydro|Xtra-tec)\b/gi;
         const matches = scanText.match(pattern) || [];
-        matches.forEach(m => add(m.replace(/\s+/g, ' ').trim(), catLabel, rec.title));
+        matches.forEach(m => {
+          const val = m.replace(/\s+/g, ' ').trim();
+          const detectedCat = /FS\d{4}/i.test(val)
+            ? 'Vida & Aksesuar'
+            : /(HAIMER|SCHUNK|HSK|BT\d|SK\d|ER\d|TENDO|ATORN|VERO-S)/i.test(val)
+            ? 'Tutucu'
+            : /(Nachreiner|HM90|CoroMill|R390|APKT|CNMG|WNMG|Xtra-tec)/i.test(val)
+            ? 'Kesici'
+            : catLabel;
+          add(val, detectedCat, rec.title);
+        });
 
         return found;
+      }
+
+      function renderInlineCardCatalogBadges(rec) {
+        const codes = extractCatalogCodesFromRecord(rec).slice(0, 5);
+        if (!codes.length) return '';
+        return `
+          <div class="rounded-xl border border-cyan-500/20 bg-obsidian-950/75 px-3 py-2.5 space-y-1.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/85">Katalog Kodları (Tıkla &amp; Kopyala)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${codes.map(c => `
+                <button
+                  type="button"
+                  data-copy-code="${escapeHtml(c.code)}"
+                  class="inline-flex items-center gap-1 rounded-md border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-200 transition active:scale-95"
+                  title="Panoya kopyala: ${escapeHtml(c.code)}"
+                >
+                  <span>${escapeHtml(c.code)}</span>
+                  <span class="text-[10px] text-cyan-400">⧉</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
       }
 
       function collectAllCatalogCodes() {
@@ -5706,37 +5823,38 @@
           merged.push(item);
         };
 
+        DEFAULT_CATALOG_CODES.forEach(pushUnique);
         state.records.forEach(rec => {
           extractCatalogCodesFromRecord(rec).forEach(pushUnique);
         });
-        DEFAULT_CATALOG_CODES.forEach(pushUnique);
         return merged;
       }
 
-      function renderCatalogCodesPanel() {
-        const listEl = document.getElementById('catalogCodesList');
-        if (!listEl) return;
-        const items = collectAllCatalogCodes();
-
-        listEl.innerHTML = items.map(item => {
+      function buildCatalogCardsHtml(items) {
+        if (!items.length) {
+          return '<div class="col-span-full rounded-xl border border-slate-800 bg-obsidian-950/80 p-8 text-center text-xs text-slate-400">Eşleşen katalog numarası bulunamadı.</div>';
+        }
+        return items.map(item => {
           const badgeCls =
             item.category === 'Tutucu'
               ? 'border-cyan-500/35 bg-cyan-500/10 text-cyan-300'
               : item.category === 'Kesici'
               ? 'border-sky-500/35 bg-sky-500/10 text-sky-300'
+              : item.category === 'Vida & Aksesuar'
+              ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
               : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300';
 
           return `
-            <div class="rounded-xl border border-slate-800 bg-obsidian-950/85 hover:border-cyan-500/35 p-3.5 flex flex-col justify-between gap-2.5 transition">
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/85 hover:border-cyan-500/40 p-3.5 flex flex-col justify-between gap-2.5 transition">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="rounded border ${badgeCls} px-2 py-0.5 font-mono text-[10px] font-bold uppercase">${escapeHtml(item.category)}</span>
                   <button
                     type="button"
                     data-copy-code="${escapeHtml(item.code)}"
-                    class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-cyan-500/40 px-2.5 py-1 font-mono text-[10px] font-semibold text-cyan-300 transition active:scale-95"
+                    class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 px-2.5 py-1 font-mono text-[10px] font-semibold text-cyan-200 transition active:scale-95"
                   >
-                    Kopyala
+                    ⧉ Copy
                   </button>
                 </div>
                 <div class="font-mono text-xs sm:text-sm font-bold text-white select-all break-all">${escapeHtml(item.code)}</div>
@@ -5745,6 +5863,30 @@
             </div>
           `;
         }).join('');
+      }
+
+      function renderCatalogCodesPanel() {
+        const allItems = collectAllCatalogCodes();
+        const sbCount = document.getElementById('sidebarCatalogCount');
+        if (sbCount) sbCount.textContent = allItems.length;
+
+        const workshopList = document.getElementById('catalogCodesList');
+        if (workshopList) {
+          workshopList.innerHTML = buildCatalogCardsHtml(allItems);
+        }
+
+        const dedicatedList = document.getElementById('catalogDedicatedList');
+        if (dedicatedList) {
+          const filtered = allItems.filter(item => {
+            if (catalogActiveFilter !== 'all' && item.category !== catalogActiveFilter) return false;
+            if (catalogSearchText.trim()) {
+              const q = normalizeTr(catalogSearchText);
+              return normalizeTr(`${item.code} ${item.category} ${item.desc}`).includes(q);
+            }
+            return true;
+          });
+          dedicatedList.innerHTML = buildCatalogCardsHtml(filtered);
+        }
       }
 
       function renderModalCatalogCodesStrip(rec) {
@@ -5795,20 +5937,44 @@
         }
       });
 
+      const copyAllCatalogHandler = async () => {
+        const allText = collectAllCatalogCodes()
+          .map(item => `[${item.category}] ${item.code} — ${item.desc}`)
+          .join('\n');
+        try {
+          await navigator.clipboard.writeText(allText);
+          showToast('Tüm önerilen katalog numaraları panoya kopyalandı.');
+        } catch {
+          showToast('Kopyalama için tarayıcı izni gerekiyor.', 'error');
+        }
+      };
+
       const btnCopyAllCatalog = document.getElementById('btnCopyAllCatalogCodes');
-      if (btnCopyAllCatalog) {
-        btnCopyAllCatalog.addEventListener('click', async () => {
-          const allText = collectAllCatalogCodes()
-            .map(item => `[${item.category}] ${item.code} — ${item.desc}`)
-            .join('\n');
-          try {
-            await navigator.clipboard.writeText(allText);
-            showToast('Tüm önerilen katalog numaraları panoya kopyalandı.');
-          } catch {
-            showToast('Kopyalama için tarayıcı izni gerekiyor.', 'error');
-          }
+      if (btnCopyAllCatalog) btnCopyAllCatalog.addEventListener('click', copyAllCatalogHandler);
+
+      const btnCopyAllDedicated = document.getElementById('btnCopyAllCatalogDedicated');
+      if (btnCopyAllDedicated) btnCopyAllDedicated.addEventListener('click', copyAllCatalogHandler);
+
+      const catalogSearchInput = document.getElementById('catalogSearchInput');
+      if (catalogSearchInput) {
+        catalogSearchInput.addEventListener('input', e => {
+          catalogSearchText = e.target.value;
+          renderCatalogCodesPanel();
         });
       }
+
+      document.querySelectorAll('.catalog-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catalogActiveFilter = btn.dataset.catFilter || 'all';
+          document.querySelectorAll('.catalog-filter-btn').forEach(b => {
+            const active = b.dataset.catFilter === catalogActiveFilter;
+            b.className = active
+              ? 'catalog-filter-btn rounded-lg border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition'
+              : 'catalog-filter-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+          });
+          renderCatalogCodesPanel();
+        });
+      });
 
       // =========================================================================
       // BOOTSTRAP
