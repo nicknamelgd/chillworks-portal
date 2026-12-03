@@ -1149,43 +1149,52 @@
       <!-- Android APK & Desktop Download Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Android Card -->
-        <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 flex flex-col justify-between gap-4">
+        <div class="glass-panel rounded-2xl border border-emerald-500/35 p-5 flex flex-col justify-between gap-4 shadow-glow-emerald">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400">
                   <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
                   </svg>
                 </div>
                 <div>
-                  <h3 class="text-base font-bold text-white">Android (PWA &amp; APK)</h3>
-                  <p class="text-xs text-slate-400">Chrome üzerinden anında PWA kurulumu veya yerel APK</p>
+                  <h3 class="text-base font-bold text-white">Android Uygulaması (APK &amp; PWA)</h3>
+                  <p class="text-xs text-slate-400">Doğrudan indirilebilir Android APK paketi veya Chrome PWA kurulumu</p>
                 </div>
               </div>
-              <span class="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">PWA HAZIR</span>
+              <span class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">APK AKTİF</span>
             </div>
 
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Android Chrome tarayıcısında <strong>⋮ (Menü) &gt; Uygulamayı Yükle</strong> adımıyla veya aşağıdaki butonla Chillworks'ü anında kurabilirsiniz. Doğrudan indirilebilir yerel <strong>Android APK</strong> paketi de çok yakında burada paylaşılacaktır.
+              Chillworks Android uygulamasını aşağıdaki butondan doğrudan <span class="font-mono text-emerald-300">chillworks.apk</span> olarak indirebilir veya Chrome üzerinden PWA olarak kurabilirsiniz.
             </p>
+
+            <div class="flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-950/25 px-3.5 py-2.5 text-xs text-emerald-200/90 leading-relaxed">
+              <svg class="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>İndirilen dosyaya dokunun ve <strong>Bilinmeyen Kaynaklara İzin Ver</strong> seçeneğini onaylayarak kurun.</span>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-800/80">
+            <a
+              href="downloads/chillworks.apk"
+              download="chillworks.apk"
+              class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 shadow-glow-emerald transition active:scale-95"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Android APK İndir</span>
+            </a>
             <button
               id="btnInstallPwa"
               type="button"
-              class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 transition"
+              class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 font-semibold text-xs px-4 py-2.5 transition"
             >
-              <span>PWA Olarak Şimdi Kur</span>
-            </button>
-            <button
-              type="button"
-              disabled
-              class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-400 cursor-not-allowed font-mono text-xs px-4 py-2.5"
-              title="Android APK paketi yakında eklenecektir"
-            >
-              <span>Android APK (Yakında)</span>
+              <span>PWA Olarak Kur</span>
             </button>
           </div>
         </div>
