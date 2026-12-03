@@ -326,7 +326,7 @@
         <span class="rounded bg-cyan-500/15 border border-cyan-500/30 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-cyan-300">iOS / PWA</span>
       </button>
 
-      <!-- Admin-Only Menu Item (Strictly visible only for nicknamelgd) -->
+      <!-- Admin & Yetkili Panel Link (Visible for Super Admin nicknamelgd & Yetkili role) -->
       <div id="navAdminSection" class="hidden pt-3 mt-2 border-t border-slate-800/80 space-y-2">
         <div class="px-2.5 text-[10px] font-mono font-semibold uppercase tracking-widest text-amber-400/80">
           Yönetim
@@ -342,9 +342,9 @@
             <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             </svg>
-            <span class="truncate">Yönetici Paneli</span>
+            <span class="truncate">Yetki &amp; Rol Yönetimi</span>
           </span>
-          <span class="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">ADMİN</span>
+          <span id="navAdminRoleBadge" class="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">SUPER ADMİN</span>
         </button>
       </div>
     </nav>
@@ -1828,15 +1828,15 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: YÖNETİCİ PANELİ (ONLY FOR nicknamelgd) ==================== -->
+    <!-- ==================== VIEW 4: YETKİ & ROL YÖNETİMİ (SUPER ADMIN & YETKİLİ) ==================== -->
     <section id="view-admin" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg sm:text-xl font-bold text-white">Yönetici Paneli</h2>
-            <span class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">@nicknamelgd</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Yetki &amp; Rol Yönetimi</h2>
+            <span id="adminHeaderRolePill" class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">SUPER ADMİN</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Üye yönetimi, gelen destek talepleri ve anlık brifing üretim kontrol merkezi</p>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Kullanıcı yetkilendirme tablosu, özel rol/sekme yetki oluşturucu, destek talepleri ve anlık brifing kontrolü</p>
         </div>
         <button
           id="btnAdminRefreshAll"
@@ -1875,14 +1875,14 @@
       <!-- Admin Global Feedback -->
       <div id="adminFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
 
-      <!-- Registered Users & Role Management Table -->
+      <!-- SECTION 1: Kullanıcı Yetkilendirme Tablosu -->
       <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4 bg-obsidian-950/60">
           <div class="flex items-center gap-2.5">
-            <h3 class="text-sm font-bold text-white">Kullanıcı &amp; Rol Yönetimi</h3>
+            <h3 class="text-sm font-bold text-white">1. Kullanıcı Yetkilendirme Tablosu</h3>
             <span id="adminUserCount" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">0</span>
           </div>
-          <span class="text-[11px] text-slate-500">Rol Ata (Operatör / Takımhane / Admin) • Onayla • Askıya Al • Sil</span>
+          <span class="text-[11px] text-slate-500">Super Admin (@nicknamelgd) korumalıdır • Yetkili / Takımhane / Operatör &amp; Özel Roller</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -1902,6 +1902,79 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Yeni Rol / Yetki Oluşturucu -->
+      <div id="roleBuilderSection" class="glass-panel rounded-2xl border border-cyan-500/30 p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300 mb-1">
+              Dinamik RBAC
+            </span>
+            <h3 class="text-sm sm:text-base font-bold text-white">2. Yeni Rol / Yetki Oluşturucu</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Özel rol oluşturun (örn. Kalite Kontrol, CNC Programcı) ve hangi sekmelere erişebileceğini işaretleyin. Kaydedilen roller üstteki kullanıcı rol listesine anında eklenir.</p>
+          </div>
+        </div>
+
+        <div id="roleBuilderFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+        <form id="formCreateRole" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-4 space-y-1.5">
+            <label for="newRoleNameInput" class="block text-xs font-medium text-slate-300">Özel Rol Adı</label>
+            <input
+              id="newRoleNameInput"
+              type="text"
+              required
+              placeholder="Örn: Kalite Kontrol veya CNC Programcı"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+            />
+          </div>
+
+          <div class="lg:col-span-5 space-y-1.5">
+            <span class="block text-xs font-medium text-slate-300">Erişebileceği Sekmeler</span>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-cyan-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="archive" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500" />
+                <span>Brifingler</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-cyan-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="workshop" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500" />
+                <span>Atölye</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-cyan-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="finder" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500" />
+                <span>Katalog Bulucu</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-cyan-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="catalog" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500" />
+                <span>Katalog Kodları</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 flex items-center gap-2">
+            <button
+              id="btnSaveCustomRole"
+              type="submit"
+              class="flex-1 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2.5 shadow-glow-cyan transition active:scale-95"
+            >
+              Rolü Kaydet
+            </button>
+            <button
+              id="btnCancelRoleEdit"
+              type="button"
+              class="hidden rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-xs px-3 py-2.5 transition"
+            >
+              İptal
+            </button>
+          </div>
+        </form>
+
+        <!-- Defined Roles Cards -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Sistemdeki Tüm Roller &amp; Sekme İzinleri</div>
+          <div id="definedRolesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
 
@@ -4226,16 +4299,99 @@
       }
 
       // =========================================================================
-      // BACKEND APPS SCRIPT CLIENT, RBAC (Admin / Takımhane / Operatör), SIDEBAR & AUTH
+      // DYNAMIC RBAC HIERARCHY (Super Admin > Yetkili > Takımhane / Operatör / Custom)
       // =========================================================================
+      const ROLES_STORAGE_KEY = 'chillworks_custom_roles_v1';
+      const PERM_LABELS = {
+        archive: 'Brifingler',
+        workshop: 'Atölye',
+        finder: 'Katalog Bulucu',
+        catalog: 'Katalog Kodları',
+      };
+
+      const BUILTIN_ROLE_DEFAULTS = [
+        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog'], builtin: true, protected: true, isManager: true },
+        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog'], builtin: true, protected: false, isManager: true },
+        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'catalog'], builtin: true, protected: false, isManager: false },
+      ];
+
+      let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
+      let editingRoleName = null;
+
+      function mergeRolesList(saved) {
+        if (!Array.isArray(saved) || !saved.length) return;
+        const merged = BUILTIN_ROLE_DEFAULTS.map(base => {
+          if (base.protected) return { ...base, perms: [...base.perms] };
+          const override = saved.find(s => s && s.name && normalizeTr(s.name) === normalizeTr(base.name));
+          return override && Array.isArray(override.perms) && override.perms.length
+            ? { ...base, perms: override.perms.filter(p => PERM_LABELS[p]) }
+            : { ...base, perms: [...base.perms] };
+        });
+        saved.forEach(s => {
+          if (!s || !s.name) return;
+          const cleanName = String(s.name).trim();
+          if (!cleanName || normalizeTr(cleanName) === 'super admin') return;
+          const exists = merged.some(m => normalizeTr(m.name) === normalizeTr(cleanName));
+          if (!exists) {
+            const validPerms = Array.isArray(s.perms) ? s.perms.filter(p => PERM_LABELS[p]) : ['workshop'];
+            merged.push({
+              name: cleanName,
+              perms: validPerms.length ? validPerms : ['workshop'],
+              builtin: false,
+              protected: false,
+              isManager: false,
+            });
+          }
+        });
+        dynamicRoles = merged;
+      }
+
+      function loadRolesFromStorage() {
+        try {
+          const raw = localStorage.getItem(ROLES_STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          mergeRolesList(saved);
+        } catch {
+          // Keep defaults
+        }
+      }
+
+      function persistRolesToStorage() {
+        try {
+          localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(dynamicRoles));
+        } catch {
+          // Ignore
+        }
+      }
+
+      function getAllRoles() {
+        return dynamicRoles;
+      }
+
+      function getAssignableRoles() {
+        // Super Admin is exclusive to nicknamelgd and cannot be assigned to other accounts
+        return dynamicRoles.filter(r => r.name !== 'Super Admin');
+      }
+
+      function findRoleDef(roleName) {
+        const n = normalizeTr(roleName || '');
+        return dynamicRoles.find(r => normalizeTr(r.name) === n) || null;
+      }
+
       function normalizeRoleName(rawRole, username = '') {
         const u = String(username || '').trim().toLowerCase();
-        if (u && u === CONFIG.ADMIN_USERNAME.toLowerCase()) return 'Admin';
-        const n = normalizeTr(rawRole || '');
-        if (/(admin|yonetici)/.test(n)) return 'Admin';
+        if (u && u === CONFIG.ADMIN_USERNAME.toLowerCase()) return 'Super Admin';
+        const raw = String(rawRole || '').trim();
+        const exact = findRoleDef(raw);
+        if (exact) return exact.name === 'Super Admin' ? 'Yetkili' : exact.name;
+        const n = normalizeTr(raw);
+        if (/(super|süper)/.test(n)) return 'Yetkili';
+        if (/(yetkili|admin|yonetici)/.test(n)) return 'Yetkili';
         if (/(operator)/.test(n)) return 'Operatör';
         if (/(takimhane|toolroom|muhendis|engineer|member|uye)/.test(n)) return 'Takımhane';
-        return 'Operatör';
+        return raw || 'Operatör';
       }
 
       function getUserRole() {
@@ -4243,15 +4399,52 @@
         return normalizeRoleName(state.userProfile.role, state.currentUser);
       }
 
-      function isAdminUser() {
+      function isSuperAdmin() {
         return Boolean(
           state.currentUser &&
-          (state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase() || getUserRole() === 'Admin')
+          state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()
         );
+      }
+
+      function canManageRoles() {
+        if (!state.currentUser) return false;
+        if (isSuperAdmin()) return true;
+        return getUserRole() === 'Yetkili';
+      }
+
+      function isAdminUser() {
+        return canManageRoles();
       }
 
       function isOperatorUser() {
         return Boolean(state.currentUser && getUserRole() === 'Operatör');
+      }
+
+      function getRolePermissions(roleName) {
+        if (roleName === 'Super Admin') {
+          return ['archive', 'workshop', 'finder', 'catalog'];
+        }
+        const def = findRoleDef(roleName);
+        if (def && Array.isArray(def.perms) && def.perms.length) {
+          return [...def.perms];
+        }
+        if (Array.isArray(state.userProfile.permissions) && state.userProfile.permissions.length) {
+          const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
+          if (valid.length) return valid;
+        }
+        return ['workshop', 'catalog'];
+      }
+
+      function getCurrentUserAllowedViews() {
+        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog'];
+        return getRolePermissions(getUserRole());
+      }
+
+      function getDefaultLandingView() {
+        if (!state.currentUser) return 'archive';
+        const allowed = getCurrentUserAllowedViews();
+        if (isOperatorUser() && allowed.includes('workshop')) return 'workshop';
+        return allowed[0] || 'workshop';
       }
 
       async function callBackendApi(payload) {
@@ -4345,18 +4538,25 @@
       }
 
       function setActiveView(viewName) {
-        const allowed = ['archive', 'workshop', 'catalog', 'finder', 'account', 'help', 'download', 'admin'];
-        let target = allowed.includes(viewName) ? viewName : 'archive';
-        if (target === 'admin' && !isAdminUser()) {
-          target = isOperatorUser() ? 'workshop' : 'archive';
-          showToast('Yönetici Paneli yalnızca yetkili yönetici (@nicknamelgd) içindir.', 'error');
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'account', 'help', 'download', 'admin'];
+        let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
+
+        if (target === 'admin' && !canManageRoles()) {
+          target = getDefaultLandingView();
+          showToast('Yetki & Rol Yönetimi yalnızca Super Admin ve Yetkili rolleri içindir.', 'error');
         }
-        if (target === 'archive' && isOperatorUser()) {
-          target = 'workshop';
+
+        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog'];
+        if (state.currentUser && gatedTabs.includes(target)) {
+          const allowedTabs = getCurrentUserAllowedViews();
+          if (!allowedTabs.includes(target)) {
+            target = getDefaultLandingView();
+            showToast(`"${getUserRole()}" rolünüz için bu sekme yetkisi kapalıdır.`, 'error');
+          }
         }
         state.activeView = target;
 
-        ['archive', 'workshop', 'catalog', 'finder', 'account', 'help', 'download', 'admin'].forEach(v => {
+        allViews.forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.classList.toggle('hidden', v !== target);
         });
@@ -4381,7 +4581,8 @@
           if (supportEmail && !supportEmail.value && state.userProfile.email) {
             supportEmail.value = state.userProfile.email;
           }
-        } else if (target === 'admin' && isAdminUser()) {
+        } else if (target === 'admin' && canManageRoles()) {
+          renderDefinedRolesList();
           loadAdminDashboard();
         }
 
@@ -4409,26 +4610,55 @@
 
       function applyRbacUI() {
         const role = getUserRole();
-        const admin = isAdminUser();
-        const operator = isOperatorUser();
+        const superAdm = isSuperAdmin();
+        const manager = canManageRoles();
+        const allowedTabs = getCurrentUserAllowedViews();
 
+        // Admin/Yetkili panel visibility & dynamic badge
         const navAdminSection = document.getElementById('navAdminSection');
-        if (navAdminSection) navAdminSection.classList.toggle('hidden', !admin);
+        if (navAdminSection) navAdminSection.classList.toggle('hidden', !manager);
 
-        // Operator sees ONLY Atölye, Katalog Kodları & Vardiya Özeti (hide full Archive & Admin tools)
-        const navArchiveBtn = document.querySelector('.nav-item[data-view="archive"]');
-        if (navArchiveBtn) navArchiveBtn.classList.toggle('hidden', operator);
+        const navAdminBadge = document.getElementById('navAdminRoleBadge');
+        if (navAdminBadge) {
+          navAdminBadge.textContent = superAdm ? 'SUPER ADMİN' : 'YETKİLİ';
+        }
+        const adminHeaderPill = document.getElementById('adminHeaderRolePill');
+        if (adminHeaderPill) {
+          adminHeaderPill.textContent = superAdm
+            ? `SUPER ADMİN • @${state.currentUser}`
+            : `YETKİLİ • @${state.currentUser || ''}`;
+          adminHeaderPill.className = superAdm
+            ? 'rounded-full border border-amber-500/45 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-200'
+            : 'rounded-full border border-violet-500/45 bg-violet-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-violet-200';
+        }
 
-        // Hide admin diagnostics & archive editing/upload controls for Operator (simplified shop-floor UI)
+        // Dynamically show/hide each controllable portal tab based on the user's role permissions
+        ['archive', 'workshop', 'finder', 'catalog'].forEach(tabKey => {
+          const navBtn = document.querySelector(`.nav-item[data-view="${tabKey}"]`);
+          if (navBtn) {
+            const visible = !state.currentUser || allowedTabs.includes(tabKey);
+            navBtn.classList.toggle('hidden', !visible);
+          }
+        });
+
+        // Hide admin diagnostics & archive upload controls for non-managers
         const connBtn = document.getElementById('btnConnectionModal');
-        if (connBtn) connBtn.classList.toggle('hidden', operator);
+        if (connBtn) connBtn.classList.toggle('hidden', Boolean(state.currentUser && !manager));
 
         const localUploadLabels = document.querySelectorAll('label[for="localFileInput"], #btnToggleDemo');
-        localUploadLabels.forEach(el => el.classList.toggle('hidden', operator));
+        localUploadLabels.forEach(el => el.classList.toggle('hidden', Boolean(state.currentUser && !manager)));
 
         const workshopRoleNote = document.getElementById('workshopRoleNote');
         if (workshopRoleNote) {
-          workshopRoleNote.textContent = operator ? 'Operatör Sade Modu • Atölye & Vardiya Özeti' : `Aktif Rol: ${role}`;
+          workshopRoleNote.textContent = state.currentUser ? `Aktif Rol: ${role}` : 'Canlı Vardiya Brifingi';
+        }
+
+        // Redirect away if current view is no longer permitted
+        const gated = ['archive', 'workshop', 'finder', 'catalog'];
+        if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
+          setActiveView(getDefaultLandingView());
+        } else if (state.activeView === 'admin' && !manager) {
+          setActiveView(getDefaultLandingView());
         }
       }
 
@@ -4458,8 +4688,10 @@
           if (sbSub) sbSub.textContent = state.userProfile.email || (state.userProfile.emailVerified ? 'E-posta onaylı' : 'Oturum açık');
           if (sbRole) {
             sbRole.textContent = role.toLocaleUpperCase('tr-TR');
-            sbRole.className = admin
-              ? 'shrink-0 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300'
+            sbRole.className = isSuperAdmin()
+              ? 'shrink-0 rounded-md border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-200'
+              : role === 'Yetkili'
+              ? 'shrink-0 rounded-md border border-violet-500/45 bg-violet-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-violet-200'
               : operator
               ? 'shrink-0 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300'
               : 'shrink-0 rounded-md border border-cyan-500/35 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300';
@@ -4492,6 +4724,7 @@
               email: state.userProfile.email || '',
               emailVerified: Boolean(state.userProfile.emailVerified),
               role: getUserRole(),
+              permissions: Array.isArray(state.userProfile.permissions) ? state.userProfile.permissions : null,
               status: state.userProfile.status || 'active',
               loggedInAt: new Date().toISOString(),
             })
@@ -4507,10 +4740,16 @@
         if (!clean) return;
         state.currentUser = clean;
         const resolvedRole = normalizeRoleName(extra.role || state.userProfile.role || 'Operatör', clean);
+        const resolvedPerms = Array.isArray(extra.permissions) && extra.permissions.length
+          ? extra.permissions.filter(p => PERM_LABELS[p])
+          : Array.isArray(state.userProfile.permissions)
+          ? state.userProfile.permissions
+          : null;
         state.userProfile = {
           email: String(extra.email ?? state.userProfile.email ?? '').trim(),
           emailVerified: Boolean(extra.emailVerified ?? extra.verified ?? extra.email_verified ?? state.userProfile.emailVerified),
           role: resolvedRole,
+          permissions: resolvedPerms,
           status: String(extra.status || state.userProfile.status || 'active'),
         };
         persistAuthState();
@@ -4518,9 +4757,10 @@
         renderAccountView();
         renderAll();
 
-        // Operator role lands directly on simplified Atölye & Daily Shift Summary view
-        if (resolvedRole === 'Operatör' && !state.pendingDetailItemId) {
-          setActiveView('workshop');
+        // Land user on their role's default permitted tab if needed
+        const allowed = getCurrentUserAllowedViews();
+        if (!state.pendingDetailItemId && (resolvedRole === 'Operatör' || !allowed.includes(state.activeView))) {
+          setActiveView(getDefaultLandingView());
         }
       }
 
@@ -4535,6 +4775,7 @@
                 email: String(parsed.email || '').trim(),
                 emailVerified: Boolean(parsed.emailVerified),
                 role: normalizeRoleName(parsed.role || 'Operatör', state.currentUser),
+                permissions: Array.isArray(parsed.permissions) ? parsed.permissions.filter(p => PERM_LABELS[p]) : null,
                 status: String(parsed.status || 'active'),
               };
             }
@@ -4549,8 +4790,11 @@
           state.currentUser = null;
         }
         renderAuthHeader();
-        if (isOperatorUser()) {
-          setActiveView('workshop');
+        if (state.currentUser) {
+          const allowed = getCurrentUserAllowedViews();
+          if (isOperatorUser() || !allowed.includes(state.activeView)) {
+            setActiveView(getDefaultLandingView());
+          }
         }
       }
 
@@ -4607,10 +4851,13 @@
         if (emailInput && !emailInput.value && email) emailInput.value = email;
 
         const role = getUserRole();
+        const superAdm = isSuperAdmin();
         const roleBadge = document.getElementById('accRoleBadge');
-        roleBadge.textContent = role === 'Admin' ? 'ADMİN' : role.toLocaleUpperCase('tr-TR');
-        roleBadge.className = role === 'Admin'
-          ? 'rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300'
+        roleBadge.textContent = role.toLocaleUpperCase('tr-TR');
+        roleBadge.className = superAdm
+          ? 'rounded-full border border-amber-500/45 bg-amber-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200'
+          : role === 'Yetkili'
+          ? 'rounded-full border border-violet-500/45 bg-violet-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-violet-200'
           : role === 'Operatör'
           ? 'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300'
           : 'rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300';
@@ -4639,8 +4886,15 @@
               email: String(p.email || state.userProfile.email || '').trim(),
               emailVerified: Boolean(p.emailVerified ?? p.email_verified ?? p.verified ?? state.userProfile.emailVerified),
               role: normalizeRoleName(p.role || state.userProfile.role, state.currentUser),
+              permissions: Array.isArray(p.permissions)
+                ? p.permissions.filter(k => PERM_LABELS[k])
+                : state.userProfile.permissions || null,
               status: String(p.status || state.userProfile.status || 'active'),
             };
+            if (Array.isArray(data.roles) && data.roles.length) {
+              mergeRolesList(data.roles);
+              persistRolesToStorage();
+            }
             persistAuthState();
             const emailInput = document.getElementById('accEmailInput');
             if (emailInput && state.userProfile.email) emailInput.value = state.userProfile.email;
@@ -4875,14 +5129,25 @@
           return;
         }
 
+        const assignableRoles = getAssignableRoles();
+
         tbody.innerHTML = users.map(u => {
           const uname = String(u.username || u.user || u.kullaniciAdi || u.name || '').trim().replace(/^@+/, '');
           const email = String(u.email || u.eposta || '').trim();
           const verified = Boolean(u.emailVerified ?? u.email_verified ?? u.verified ?? u.epostaOnayli);
-          const isTargetAdmin = uname.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase();
+          const isTargetSuperAdmin = uname.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase();
           const currentRole = normalizeRoleName(u.role || u.rol || 'Operatör', uname);
           const statusRaw = String(u.status || u.durum || 'active').trim();
           const stNorm = normalizeTr(statusRaw);
+
+          // Yetkili cannot edit Super Admin; Super Admin is permanently protected
+          const isProtectedRow = isTargetSuperAdmin;
+
+          // Build dropdown options including built-in + custom roles (+ current role if custom from backend)
+          const roleOptions = [...assignableRoles];
+          if (!isProtectedRow && currentRole && !roleOptions.some(r => normalizeTr(r.name) === normalizeTr(currentRole))) {
+            roleOptions.push({ name: currentRole });
+          }
 
           const statusCls = /(suspend|aski|blocked|pasif)/.test(stNorm)
             ? 'border-rose-500/35 bg-rose-500/15 text-rose-300'
@@ -4906,14 +5171,12 @@
                 ${email ? `<span class="text-[10px] font-mono ${verified ? 'text-emerald-400' : 'text-amber-400'}">${verified ? '✓ Onaylı' : 'Onay bekliyor'}</span>` : ''}
               </td>
               <td class="px-4 py-3 whitespace-nowrap">
-                ${isTargetAdmin
-                  ? '<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-300">ADMİN</span>'
+                ${isProtectedRow
+                  ? '<span class="inline-flex items-center gap-1 rounded-md border border-amber-500/50 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] font-extrabold text-amber-200">🛡️ SUPER ADMİN</span>'
                   : `
                     <div class="inline-flex items-center gap-1.5">
                       <select data-role-select="${escapeHtml(uname)}" aria-label="@${escapeHtml(uname)} rolü" class="rounded-lg border border-slate-700 bg-obsidian-950 px-2.5 py-1 font-mono text-[11px] text-slate-200 focus:border-cyan-500/70 focus:outline-none">
-                        <option value="Operatör" ${currentRole === 'Operatör' ? 'selected' : ''}>Operatör</option>
-                        <option value="Takımhane" ${currentRole === 'Takımhane' ? 'selected' : ''}>Takımhane</option>
-                        <option value="Admin" ${currentRole === 'Admin' ? 'selected' : ''}>Admin</option>
+                        ${roleOptions.map(r => `<option value="${escapeHtml(r.name)}" ${normalizeTr(currentRole) === normalizeTr(r.name) ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
                       </select>
                       <button type="button" data-admin-role-save="${escapeHtml(uname)}" class="rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition">Kaydet</button>
                     </div>
@@ -4926,8 +5189,8 @@
                 </span>
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
-                ${isTargetAdmin
-                  ? '<span class="font-mono text-[10px] text-slate-500">Korumalı Admin</span>'
+                ${isProtectedRow
+                  ? '<span class="font-mono text-[10px] text-amber-300/75">Silinemez / Korumalı</span>'
                   : `
                     <div class="inline-flex items-center gap-1.5">
                       <button type="button" data-admin-action="approve" data-target-user="${escapeHtml(uname)}" class="rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition">Onayla</button>
@@ -4943,7 +5206,15 @@
       }
 
       async function handleAdminRoleSave(targetUser, newRole) {
-        if (!isAdminUser() || !targetUser || !newRole) return;
+        if (!canManageRoles() || !targetUser || !newRole) return;
+        if (targetUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()) {
+          setBoxFeedback('adminFeedback', 'Super Admin (@nicknamelgd) yetkisi düşürülemez veya değiştirilemez.', 'error');
+          return;
+        }
+        if (newRole === 'Super Admin') {
+          setBoxFeedback('adminFeedback', 'Super Admin rolü yalnızca @nicknamelgd hesabına özeldir.', 'error');
+          return;
+        }
         setBoxFeedback('adminFeedback', `@${targetUser} için rol "${newRole}" olarak güncelleniyor...`, 'info');
         try {
           const { ok, message, data } = await callBackendApi({
@@ -4952,6 +5223,7 @@
             targetUser,
             subAction: 'set_role',
             role: newRole,
+            permissions: getRolePermissions(newRole),
           });
           const serverMsg = String(data?.message || message || '').trim();
           if (!ok) {
@@ -4964,6 +5236,168 @@
         } catch (err) {
           setBoxFeedback('adminFeedback', `Rol güncelleme hatası: ${err?.message || err}`, 'error');
         }
+      }
+
+      // =========================================================================
+      // CUSTOM ROLE BUILDER (Create / Edit / Delete Dynamic Roles)
+      // =========================================================================
+      function renderDefinedRolesList() {
+        const container = document.getElementById('definedRolesList');
+        if (!container) return;
+
+        container.innerHTML = dynamicRoles.map(role => {
+          const permBadges = (role.perms || [])
+            .map(p => `<span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200">${escapeHtml(PERM_LABELS[p] || p)}</span>`)
+            .join('');
+
+          const headerBadge = role.protected
+            ? '<span class="rounded border border-amber-500/45 bg-amber-500/20 px-2 py-0.5 font-mono text-[9px] font-bold text-amber-200">KORUMALI</span>'
+            : role.builtin
+            ? '<span class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[9px] font-semibold text-slate-400">VARSAYILAN</span>'
+            : '<span class="rounded border border-violet-500/40 bg-violet-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-violet-200">ÖZEL ROL</span>';
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/85 p-3.5 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(role.name)}</span>
+                    ${headerBadge}
+                  </div>
+                  ${role.protected
+                    ? '<span class="font-mono text-[10px] text-amber-300/75">Değiştirilemez</span>'
+                    : `
+                      <div class="inline-flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-role-edit="${escapeHtml(role.name)}" class="rounded-lg border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 px-2.5 py-1 text-[10px] font-semibold text-cyan-200 transition">Düzenle</button>
+                        ${!role.builtin ? `<button type="button" data-role-delete="${escapeHtml(role.name)}" class="rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 text-[10px] font-semibold text-rose-200 transition">Sil</button>` : ''}
+                      </div>
+                    `
+                  }
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${permBadges || '<span class="text-[11px] text-slate-500">Sekme seçilmedi</span>'}
+                  ${role.isManager ? '<span class="rounded border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">+ Yetki Paneli</span>' : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function resetRoleBuilderForm() {
+        editingRoleName = null;
+        const nameInput = document.getElementById('newRoleNameInput');
+        const submitBtn = document.getElementById('btnSaveCustomRole');
+        const cancelBtn = document.getElementById('btnCancelRoleEdit');
+        if (nameInput) {
+          nameInput.value = '';
+          nameInput.readOnly = false;
+        }
+        document.querySelectorAll('input[name="rolePerm"]').forEach(cb => { cb.checked = true; });
+        if (submitBtn) submitBtn.textContent = 'Rolü Kaydet';
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+      }
+
+      function startEditRole(roleName) {
+        const def = findRoleDef(roleName);
+        if (!def || def.protected) return;
+        editingRoleName = def.name;
+        const nameInput = document.getElementById('newRoleNameInput');
+        const submitBtn = document.getElementById('btnSaveCustomRole');
+        const cancelBtn = document.getElementById('btnCancelRoleEdit');
+        if (nameInput) {
+          nameInput.value = def.name;
+          nameInput.readOnly = Boolean(def.builtin);
+        }
+        document.querySelectorAll('input[name="rolePerm"]').forEach(cb => {
+          cb.checked = (def.perms || []).includes(cb.value);
+        });
+        if (submitBtn) submitBtn.textContent = 'Rolü Güncelle';
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        setBoxFeedback('roleBuilderFeedback', `"${def.name}" rolünün sekme izinlerini düzenliyorsunuz.`, 'info');
+      }
+
+      async function syncRolesToBackend() {
+        try {
+          await callBackendApi({
+            action: 'admin_save_roles',
+            username: state.currentUser,
+            roles: dynamicRoles,
+          });
+        } catch {
+          // Non-fatal: roles are already persisted in localStorage
+        }
+      }
+
+      async function handleSaveCustomRole(e) {
+        e.preventDefault();
+        if (!canManageRoles()) return;
+        const nameInput = document.getElementById('newRoleNameInput');
+        const roleName = (nameInput?.value || '').trim();
+        const checkedPerms = Array.from(document.querySelectorAll('input[name="rolePerm"]:checked')).map(cb => cb.value);
+
+        if (roleName.length < 2) {
+          setBoxFeedback('roleBuilderFeedback', 'Lütfen en az 2 karakterli bir rol adı yazın.', 'error');
+          return;
+        }
+        if (normalizeTr(roleName) === 'super admin') {
+          setBoxFeedback('roleBuilderFeedback', '"Super Admin" korumalı sistem rolüdür, değiştirilemez.', 'error');
+          return;
+        }
+        if (!checkedPerms.length) {
+          setBoxFeedback('roleBuilderFeedback', 'Rol için en az 1 sekme izni seçmelisiniz.', 'error');
+          return;
+        }
+
+        const existingIdx = dynamicRoles.findIndex(r =>
+          normalizeTr(r.name) === normalizeTr(editingRoleName || roleName)
+        );
+
+        if (existingIdx >= 0) {
+          if (dynamicRoles[existingIdx].protected) {
+            setBoxFeedback('roleBuilderFeedback', 'Bu rol korumalıdır.', 'error');
+            return;
+          }
+          dynamicRoles[existingIdx] = {
+            ...dynamicRoles[existingIdx],
+            name: dynamicRoles[existingIdx].builtin ? dynamicRoles[existingIdx].name : roleName,
+            perms: checkedPerms,
+          };
+        } else {
+          dynamicRoles.push({
+            name: roleName,
+            perms: checkedPerms,
+            builtin: false,
+            protected: false,
+            isManager: false,
+          });
+        }
+
+        persistRolesToStorage();
+        renderDefinedRolesList();
+        renderAdminUsersTable();
+        applyRbacUI();
+        resetRoleBuilderForm();
+        setBoxFeedback(
+          'roleBuilderFeedback',
+          `"${roleName}" rolü kaydedildi (${checkedPerms.map(p => PERM_LABELS[p]).join(', ')}) ve kullanıcı rol listesine eklendi.`,
+          'success'
+        );
+        showToast(`Rol kaydedildi: ${roleName}`);
+        syncRolesToBackend();
+      }
+
+      function handleDeleteCustomRole(roleName) {
+        const def = findRoleDef(roleName);
+        if (!def || def.builtin || def.protected) return;
+        if (!confirm(`"${def.name}" özel rolünü silmek istediğinize emin misiniz?`)) return;
+        dynamicRoles = dynamicRoles.filter(r => normalizeTr(r.name) !== normalizeTr(def.name));
+        persistRolesToStorage();
+        renderDefinedRolesList();
+        renderAdminUsersTable();
+        setBoxFeedback('roleBuilderFeedback', `"${def.name}" rolü silindi.`, 'success');
+        showToast(`"${def.name}" rolü silindi.`);
+        syncRolesToBackend();
       }
 
       function renderAdminSupportList() {
@@ -5039,6 +5473,10 @@
           });
 
           const data = res.data || {};
+          if (Array.isArray(data.roles) && data.roles.length) {
+            mergeRolesList(data.roles);
+            persistRolesToStorage();
+          }
           state.adminUsers = Array.isArray(data.users) ? data.users : [];
           state.adminSupportMessages = Array.isArray(data.tickets)
             ? data.tickets
@@ -5046,6 +5484,7 @@
             ? data.messages
             : [];
 
+          renderDefinedRolesList();
           renderAdminUsersTable();
           renderAdminSupportList();
 
@@ -5061,6 +5500,11 @@
 
       async function handleAdminUserAction(subAction, targetUser) {
         if (!isAdminUser() || !targetUser) return;
+        // Protect Super Admin against approve/suspend/delete actions
+        if (targetUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()) {
+          setBoxFeedback('adminFeedback', 'Super Admin (@nicknamelgd) silinemez veya askıya alınamaz.', 'error');
+          return;
+        }
         if (subAction === 'delete') {
           if (!confirm(`@${targetUser} kullanıcısını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
         }
@@ -5263,10 +5707,15 @@
           }
 
           const confirmedUser = String(data?.username || data?.user?.username || data?.user || username).trim().replace(/^@+/, '');
+          if (Array.isArray(data?.roles) && data.roles.length) {
+            mergeRolesList(data.roles);
+            persistRolesToStorage();
+          }
           saveAuthSession(confirmedUser, {
             email: data?.email || data?.user?.email || '',
             emailVerified: data?.emailVerified ?? data?.verified ?? data?.user?.emailVerified ?? false,
             role: data?.role || data?.user?.role || '',
+            permissions: data?.permissions || data?.user?.permissions || null,
             status: data?.status || data?.user?.status || 'active',
           });
           setAuthFeedback(
@@ -5542,6 +5991,24 @@
           if (!btn) return;
           handleAdminUserAction(btn.dataset.adminAction, btn.dataset.targetUser);
         });
+
+        // Role Builder events
+        const formCreateRole = document.getElementById('formCreateRole');
+        if (formCreateRole) formCreateRole.addEventListener('submit', handleSaveCustomRole);
+        const btnCancelRoleEdit = document.getElementById('btnCancelRoleEdit');
+        if (btnCancelRoleEdit) btnCancelRoleEdit.addEventListener('click', resetRoleBuilderForm);
+        const definedRolesEl = document.getElementById('definedRolesList');
+        if (definedRolesEl) {
+          definedRolesEl.addEventListener('click', e => {
+            const editBtn = e.target.closest('[data-role-edit]');
+            if (editBtn) {
+              startEditRole(editBtn.dataset.roleEdit);
+              return;
+            }
+            const delBtn = e.target.closest('[data-role-delete]');
+            if (delBtn) handleDeleteCustomRole(delBtn.dataset.roleDelete);
+          });
+        }
 
         // Atölye (Workshop) tools events
         ['calcD', 'calcVc', 'calcZ', 'calcFz'].forEach(id => {
@@ -6694,7 +7161,9 @@
       // =========================================================================
       // BOOTSTRAP
       // =========================================================================
+      loadRolesFromStorage();
       restoreAuthSession();
+      renderDefinedRolesList();
       restoreChecklistState();
       recalcCuttingParams();
       renderCatalogCodesPanel();
