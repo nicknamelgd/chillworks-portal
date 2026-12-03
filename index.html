@@ -154,18 +154,48 @@
       color: #fef3c7;
       box-shadow: 0 0 18px -6px rgba(245, 158, 11, 0.35);
     }
+
+    /* iOS Safe-Area & Touch Target Fixes for Standalone PWA */
+    #appHeader {
+      padding-top: calc(env(safe-area-inset-top, 20px) + 12px);
+    }
+    #appSidebar {
+      padding-top: calc(env(safe-area-inset-top, 20px) + 12px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #btnToggleSidebar {
+      position: relative;
+      z-index: 9999;
+      min-width: 44px;
+      min-height: 44px;
+      touch-action: manipulation;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #btnCloseSidebar {
+      min-width: 44px;
+      min-height: 44px;
+      touch-action: manipulation;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #sidebarBackdrop {
+      touch-action: manipulation;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
   </style>
 </head>
 <body class="text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-100 min-h-screen">
 
-  <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm lg:hidden"></div>
+  <!-- Sidebar Backdrop (tap anywhere outside sidebar to close) -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-[9990] hidden bg-black/70 backdrop-blur-sm"></div>
 
   <!-- Collapsible Left Sidebar -->
   <aside
     id="appSidebar"
     aria-label="Ana Kenar Menüsü"
-    class="fixed top-0 left-0 z-50 h-screen w-72 -translate-x-full border-r border-slate-800/90 bg-obsidian-950/95 backdrop-blur-2xl transition-transform duration-300 ease-out flex flex-col"
+    class="fixed top-0 left-0 z-[10000] h-screen w-72 -translate-x-full pointer-events-none border-r border-slate-800/90 bg-obsidian-950/95 backdrop-blur-2xl transition-transform duration-300 ease-out flex flex-col"
   >
     <!-- Sidebar Header -->
     <div class="flex items-center justify-between gap-3 border-b border-slate-800/80 px-4 py-4">
@@ -184,11 +214,11 @@
       <button
         id="btnCloseSidebar"
         type="button"
-        class="rounded-lg border border-slate-800 bg-slate-900/90 hover:bg-slate-800 p-1.5 text-slate-400 hover:text-white transition"
+        class="flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 hover:bg-slate-800 p-2 text-slate-400 hover:text-white transition"
         title="Menüyü gizle"
         aria-label="Kenar menüsünü kapat"
       >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m15 18-6-6 6-6"/>
         </svg>
       </button>
@@ -292,19 +322,19 @@
   <div id="appShell" class="min-h-screen flex flex-col transition-[padding] duration-300 ease-out">
 
   <!-- Sticky Top Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian-950/85 backdrop-blur-xl">
+  <header id="appHeader" class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian-950/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-3.5 pt-1">
         <!-- Brand Identity + Sidebar Toggle -->
         <div class="flex items-center gap-3 min-w-0">
           <button
             id="btnToggleSidebar"
             type="button"
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 hover:bg-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-300 transition active:scale-95"
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/95 hover:bg-slate-800 hover:border-cyan-500/40 text-slate-200 hover:text-cyan-300 transition active:scale-95"
             title="Kenar menüsünü aç / kapat"
             aria-label="Kenar menüsünü aç veya kapat"
           >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
             </svg>
           </button>
@@ -3657,20 +3687,23 @@
         const isDesktop = window.innerWidth >= 1024;
 
         if (state.sidebarOpen) {
-          sidebar.classList.remove('-translate-x-full');
-          sidebar.classList.add('translate-x-0');
+          sidebar.classList.remove('-translate-x-full', 'pointer-events-none');
+          sidebar.classList.add('translate-x-0', 'pointer-events-auto');
           if (isDesktop) {
             shell.classList.add('lg:pl-72');
-            backdrop.classList.add('hidden');
+            backdrop.classList.add('hidden', 'pointer-events-none');
+            backdrop.classList.remove('pointer-events-auto');
           } else {
             shell.classList.remove('lg:pl-72');
-            backdrop.classList.remove('hidden');
+            backdrop.classList.remove('hidden', 'pointer-events-none');
+            backdrop.classList.add('pointer-events-auto');
           }
         } else {
-          sidebar.classList.add('-translate-x-full');
-          sidebar.classList.remove('translate-x-0');
+          sidebar.classList.add('-translate-x-full', 'pointer-events-none');
+          sidebar.classList.remove('translate-x-0', 'pointer-events-auto');
           shell.classList.remove('lg:pl-72');
-          backdrop.classList.add('hidden');
+          backdrop.classList.add('hidden', 'pointer-events-none');
+          backdrop.classList.remove('pointer-events-auto');
         }
       }
 
@@ -4742,10 +4775,20 @@
           inp.type = inp.type === 'password' ? 'text' : 'password';
         });
 
-        // Sidebar toggle & view routing
-        document.getElementById('btnToggleSidebar').addEventListener('click', () => setSidebarOpen(!state.sidebarOpen));
-        document.getElementById('btnCloseSidebar').addEventListener('click', () => setSidebarOpen(false));
+        // Sidebar toggle & view routing (iOS touch-safe)
+        document.getElementById('btnToggleSidebar').addEventListener('click', e => {
+          e.stopPropagation();
+          setSidebarOpen(!state.sidebarOpen);
+        });
+        document.getElementById('btnCloseSidebar').addEventListener('click', e => {
+          e.stopPropagation();
+          setSidebarOpen(false);
+        });
         document.getElementById('sidebarBackdrop').addEventListener('click', () => setSidebarOpen(false));
+        document.getElementById('sidebarBackdrop').addEventListener('touchend', e => {
+          e.preventDefault();
+          setSidebarOpen(false);
+        }, { passive: false });
         window.addEventListener('resize', applySidebarState);
 
         document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
