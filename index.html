@@ -1206,7 +1206,7 @@
         <button
           id="btnToggleGeminiConfig"
           type="button"
-          class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
+          class="hidden shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
         >
           <span id="geminiKeyDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
           <span>Gemini API Ayarı</span>
@@ -4303,6 +4303,147 @@
       // DYNAMIC RBAC HIERARCHY (Super Admin > Yetkili > Takımhane / Operatör / Custom)
       // =========================================================================
       const ROLES_STORAGE_KEY = 'chillworks_custom_roles_v1';
+      const USER_OVERRIDES_STORAGE_KEY = 'chillworks_user_overrides_v1';
+      const ADMIN_USERS_CACHE_KEY = 'chillworks_admin_users_cache_v1';
+      let userOverridesMap = {};
+
+      function loadUserOverrides() {
+        try {
+          const raw = localStorage.getItem(USER_OVERRIDES_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              userOverridesMap = parsed;
+              return;
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        userOverridesMap = {};
+      }
+
+      function persistUserOverrides() {
+        try {
+          localStorage.setItem(USER_OVERRIDES_STORAGE_KEY, JSON.stringify(userOverridesMap));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadAdminUsersCache() {
+        try {
+          const raw = localStorage.getItem(ADMIN_USERS_CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch {
+          // Ignore
+        }
+        return [];
+      }
+
+      function persistAdminUsersCache(users) {
+        if (!Array.isArray(users)) return;
+        try {
+          localStorage.setItem(ADMIN_USERS_CACHE_KEY, JSON.stringify(users));
+        } catch {
+          // Ignore
+        }
+      }
+
+      function getUserOverride(username) {
+        const key = String(username || '').trim().replace(/^@+/, '').toLowerCase();
+        if (!key || key === CONFIG.ADMIN_USERNAME.toLowerCase()) return null;
+        return userOverridesMap[key] || null;
+      }
+
+      function setUserOverride(username, patch) {
+        const key = String(username || '').trim().replace(/^@+/, '').toLowerCase();
+        if (!key || key === CONFIG.ADMIN_USERNAME.toLowerCase()) return;
+        const prev = userOverridesMap[key] || {};
+        const next = {
+          ...prev,
+          ...patch,
+          updatedAt: new Date().toISOString(),
+          updatedBy: state.currentUser || '',
+        };
+        if (next.deleted !== true) delete next.deleted;
+        userOverridesMap[key] = next;
+        persistUserOverrides();
+
+        // Sync in-memory adminUsers list immediately
+        if (Array.isArray(state.adminUsers) && state.adminUsers.length) {
+          if (next.deleted) {
+            state.adminUsers = state.adminUsers.filter(u => {
+              const uKey = String(u.username || u.user || u.kullaniciAdi || u.name || '').trim().replace(/^@+/, '').toLowerCase();
+              return uKey !== key;
+            });
+          } else {
+            state.adminUsers = state.adminUsers.map(u => {
+              const uKey = String(u.username || u.user || u.kullaniciAdi || u.name || '').trim().replace(/^@+/, '').toLowerCase();
+              if (uKey !== key) return u;
+              return {
+                ...u,
+                role: next.role || u.role || u.rol,
+                rol: next.role || u.rol || u.role,
+                permissions: Array.isArray(next.permissions) ? next.permissions : u.permissions,
+                status: next.status || u.status || u.durum,
+                durum: next.status || u.durum || u.status,
+                approved: next.status ? next.status === 'active' : u.approved,
+              };
+            });
+          }
+          persistAdminUsersCache(state.adminUsers);
+        }
+
+        // If modified user is currently logged in, update active session immediately
+        if (state.currentUser && state.currentUser.toLowerCase() === key && !next.deleted) {
+          if (next.role) state.userProfile.role = normalizeRoleName(next.role, state.currentUser);
+          if (Array.isArray(next.permissions)) state.userProfile.permissions = next.permissions;
+          if (next.status) state.userProfile.status = next.status;
+          persistAuthState();
+          renderAuthHeader();
+          renderAccountView();
+        }
+      }
+
+      function mergeAdminUsersWithOverrides(backendUsers) {
+        const sourceList = Array.isArray(backendUsers) && backendUsers.length > 0
+          ? backendUsers
+          : loadAdminUsersCache();
+
+        const merged = [];
+        sourceList.forEach(u => {
+          if (!u || typeof u !== 'object') return;
+          const uname = String(u.username || u.user || u.kullaniciAdi || u.name || '').trim().replace(/^@+/, '');
+          if (!uname) return;
+          const ov = getUserOverride(uname);
+          if (ov && ov.deleted) return;
+
+          const item = { ...u };
+          if (ov) {
+            if (ov.role) {
+              item.role = ov.role;
+              item.rol = ov.role;
+            }
+            if (Array.isArray(ov.permissions) && ov.permissions.length) {
+              item.permissions = ov.permissions;
+            }
+            if (ov.status) {
+              item.status = ov.status;
+              item.durum = ov.status;
+              item.approved = ov.status === 'active';
+            }
+          }
+          merged.push(item);
+        });
+
+        state.adminUsers = merged;
+        if (merged.length > 0) persistAdminUsersCache(merged);
+        return merged;
+      }
       const PERM_LABELS = {
         archive: 'Brifingler',
         workshop: 'Atölye',
@@ -4475,12 +4616,14 @@
         const explicitSuccess =
           data?.success === true ||
           data?.ok === true ||
-          /^(ok|success|basarili|başarılı)$/i.test(String(data?.status || '')) ||
+          data?.updated === true ||
+          data?.saved === true ||
+          /^(ok|success|basarili|başarılı|active|approved|updated|saved)$/i.test(String(data?.status || '')) ||
           Array.isArray(data?.users) ||
           Array.isArray(data?.tickets) ||
           Array.isArray(data?.messages) ||
           Array.isArray(data?.supportMessages) ||
-          (res.ok && !explicitFail && /basari|başarı|hosgeldin|hoşgeldin|kayit|kayıt|giris|giriş|gonderildi|gönderildi|onaylandi|onaylandı|guncellendi|güncellendi|yayinlandi|yayınlandı/i.test(String(data?.message || rawText)));
+          (res.ok && !explicitFail && /basari|başarı|hosgeldin|hoşgeldin|kayit|kayıt|kaydedildi|giris|giriş|gonderildi|gönderildi|onaylandi|onaylandı|guncellendi|güncellendi|yayinlandi|yayınlandı|silindi|askiya|askıya|atandi|atandı|degistirildi|değiştirildi|aktif|updated|saved|approved|deleted|suspended/i.test(String(data?.message || rawText)));
 
         const ok = Boolean(res.ok && !explicitFail && explicitSuccess);
         const message = String(data?.message || data?.error || '').trim();
@@ -4649,6 +4792,21 @@
         const localUploadLabels = document.querySelectorAll('label[for="localFileInput"], #btnToggleDemo');
         localUploadLabels.forEach(el => el.classList.toggle('hidden', Boolean(state.currentUser && !manager)));
 
+        // Gemini API Key entry & edit controls: STRICTLY visible & editable ONLY for Super Admin (nicknamelgd)
+        const btnToggleGemini = document.getElementById('btnToggleGeminiConfig');
+        const geminiPanel = document.getElementById('geminiConfigPanel');
+        const geminiKeyInp = document.getElementById('geminiApiKeyInput');
+        const geminiModelSel = document.getElementById('geminiModelSelect');
+        const btnSaveGem = document.getElementById('btnSaveGeminiKey');
+        const btnClearGem = document.getElementById('btnClearGeminiKey');
+        if (btnToggleGemini) btnToggleGemini.classList.toggle('hidden', !superAdm);
+        if (geminiPanel && !superAdm) geminiPanel.classList.add('hidden');
+        if (geminiKeyInp && !superAdm) geminiKeyInp.value = '';
+        [geminiKeyInp, geminiModelSel, btnSaveGem, btnClearGem].forEach(el => {
+          if (el) el.disabled = !superAdm;
+        });
+        if (superAdm) updateGeminiKeyIndicator();
+
         const workshopRoleNote = document.getElementById('workshopRoleNote');
         if (workshopRoleNote) {
           workshopRoleNote.textContent = state.currentUser ? `Aktif Rol: ${role}` : 'Canlı Vardiya Brifingi';
@@ -4740,8 +4898,11 @@
         const clean = String(username || '').trim().replace(/^@+/, '');
         if (!clean) return;
         state.currentUser = clean;
-        const resolvedRole = normalizeRoleName(extra.role || state.userProfile.role || 'Operatör', clean);
-        const resolvedPerms = Array.isArray(extra.permissions) && extra.permissions.length
+        const ov = getUserOverride(clean);
+        const resolvedRole = normalizeRoleName(ov?.role || extra.role || state.userProfile.role || 'Operatör', clean);
+        const resolvedPerms = Array.isArray(ov?.permissions) && ov.permissions.length
+          ? ov.permissions.filter(p => PERM_LABELS[p])
+          : Array.isArray(extra.permissions) && extra.permissions.length
           ? extra.permissions.filter(p => PERM_LABELS[p])
           : Array.isArray(state.userProfile.permissions)
           ? state.userProfile.permissions
@@ -4751,7 +4912,7 @@
           emailVerified: Boolean(extra.emailVerified ?? extra.verified ?? extra.email_verified ?? state.userProfile.emailVerified),
           role: resolvedRole,
           permissions: resolvedPerms,
-          status: String(extra.status || state.userProfile.status || 'active'),
+          status: String(ov?.status || extra.status || state.userProfile.status || 'active'),
         };
         persistAuthState();
         renderAuthHeader();
@@ -4772,19 +4933,26 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.username) {
               state.currentUser = String(parsed.username).trim().replace(/^@+/, '');
+              const ov = getUserOverride(state.currentUser);
               state.userProfile = {
                 email: String(parsed.email || '').trim(),
                 emailVerified: Boolean(parsed.emailVerified),
-                role: normalizeRoleName(parsed.role || 'Operatör', state.currentUser),
-                permissions: Array.isArray(parsed.permissions) ? parsed.permissions.filter(p => PERM_LABELS[p]) : null,
-                status: String(parsed.status || 'active'),
+                role: normalizeRoleName(ov?.role || parsed.role || 'Operatör', state.currentUser),
+                permissions: Array.isArray(ov?.permissions) && ov.permissions.length
+                  ? ov.permissions.filter(p => PERM_LABELS[p])
+                  : Array.isArray(parsed.permissions)
+                  ? parsed.permissions.filter(p => PERM_LABELS[p])
+                  : null,
+                status: String(ov?.status || parsed.status || 'active'),
               };
             }
           } else {
             const plain = localStorage.getItem('chillworks_username');
             if (plain) {
               state.currentUser = plain.trim().replace(/^@+/, '');
-              state.userProfile.role = normalizeRoleName('', state.currentUser);
+              const ov = getUserOverride(state.currentUser);
+              state.userProfile.role = normalizeRoleName(ov?.role || '', state.currentUser);
+              if (ov?.status) state.userProfile.status = ov.status;
             }
           }
         } catch {
@@ -4883,14 +5051,17 @@
           });
           if (ok && data) {
             const p = data.user || data.profile || data;
+            const ov = getUserOverride(state.currentUser);
             state.userProfile = {
               email: String(p.email || state.userProfile.email || '').trim(),
               emailVerified: Boolean(p.emailVerified ?? p.email_verified ?? p.verified ?? state.userProfile.emailVerified),
-              role: normalizeRoleName(p.role || state.userProfile.role, state.currentUser),
-              permissions: Array.isArray(p.permissions)
+              role: normalizeRoleName(ov?.role || p.role || state.userProfile.role, state.currentUser),
+              permissions: Array.isArray(ov?.permissions) && ov.permissions.length
+                ? ov.permissions.filter(k => PERM_LABELS[k])
+                : Array.isArray(p.permissions)
                 ? p.permissions.filter(k => PERM_LABELS[k])
                 : state.userProfile.permissions || null,
-              status: String(p.status || state.userProfile.status || 'active'),
+              status: String(ov?.status || p.status || state.userProfile.status || 'active'),
             };
             if (Array.isArray(data.roles) && data.roles.length) {
               mergeRolesList(data.roles);
@@ -5137,8 +5308,10 @@
           const email = String(u.email || u.eposta || '').trim();
           const verified = Boolean(u.emailVerified ?? u.email_verified ?? u.verified ?? u.epostaOnayli);
           const isTargetSuperAdmin = uname.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase();
-          const currentRole = normalizeRoleName(u.role || u.rol || 'Operatör', uname);
-          const statusRaw = String(u.status || u.durum || 'active').trim();
+          const ov = getUserOverride(uname);
+          const currentRole = normalizeRoleName(ov?.role || u.role || u.rol || 'Operatör', uname);
+          const statusFallback = (u.approved === false || u.onayli === false) ? 'pending' : 'active';
+          const statusRaw = String(ov?.status || u.status || u.durum || statusFallback).trim();
           const stNorm = normalizeTr(statusRaw);
 
           // Yetkili cannot edit Super Admin; Super Admin is permanently protected
@@ -5208,7 +5381,8 @@
 
       async function handleAdminRoleSave(targetUser, newRole) {
         if (!canManageRoles() || !targetUser || !newRole) return;
-        if (targetUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()) {
+        const cleanTarget = String(targetUser).trim().replace(/^@+/, '');
+        if (cleanTarget.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()) {
           setBoxFeedback('adminFeedback', 'Super Admin (@nicknamelgd) yetkisi düşürülemez veya değiştirilemez.', 'error');
           return;
         }
@@ -5216,26 +5390,58 @@
           setBoxFeedback('adminFeedback', 'Super Admin rolü yalnızca @nicknamelgd hesabına özeldir.', 'error');
           return;
         }
-        setBoxFeedback('adminFeedback', `@${targetUser} için rol "${newRole}" olarak güncelleniyor...`, 'info');
+
+        const rolePerms = getRolePermissions(newRole);
+        // 1) Immediately persist in state + localStorage so UI updates instantly and survives reload
+        setUserOverride(cleanTarget, { role: newRole, permissions: rolePerms });
+        renderAdminUsersTable();
+        setBoxFeedback('adminFeedback', `@${cleanTarget} için rol "${newRole}" olarak kaydediliyor...`, 'info');
+
         try {
-          const { ok, message, data } = await callBackendApi({
+          const payload = {
             action: 'admin_user_action',
             username: state.currentUser,
-            targetUser,
+            adminUser: state.currentUser,
+            targetUser: cleanTarget,
+            targetUsername: cleanTarget,
             subAction: 'set_role',
             role: newRole,
-            permissions: getRolePermissions(newRole),
-          });
-          const serverMsg = String(data?.message || message || '').trim();
-          if (!ok) {
-            setBoxFeedback('adminFeedback', serverMsg || `@${targetUser} rolü güncellenemedi.`, 'error');
-            return;
+            newRole,
+            rol: newRole,
+            permissions: rolePerms,
+          };
+          let res = await callBackendApi(payload);
+
+          // Fallback action name for Apps Script variants that handle role updates via admin_set_role / update_role
+          if (!res.ok) {
+            const retryRes = await callBackendApi({
+              ...payload,
+              action: 'admin_set_role',
+              subAction: 'update_role',
+            });
+            if (retryRes.ok) res = retryRes;
           }
-          setBoxFeedback('adminFeedback', serverMsg || `@${targetUser} kullanıcısının rolü "${newRole}" olarak kaydedildi.`, 'success');
-          showToast(serverMsg || `@${targetUser} → ${newRole}`);
-          loadAdminDashboard();
+
+          const serverMsg = String(res.data?.message || res.message || '').trim();
+          if (res.ok) {
+            setBoxFeedback('adminFeedback', serverMsg || `@${cleanTarget} kullanıcısının rolü "${newRole}" olarak kalıcı biçimde kaydedildi.`, 'success');
+            showToast(`@${cleanTarget} → ${newRole}`);
+          } else {
+            setBoxFeedback(
+              'adminFeedback',
+              `@${cleanTarget} rolü "${newRole}" olarak yerel oturum/tarayıcıda kalıcı kaydedildi (Sunucu yanıtı: ${serverMsg || 'set_role uç noktası güncel değil'}).`,
+              'success'
+            );
+            showToast(`@${cleanTarget} → ${newRole} (kaydedildi)`);
+          }
+          await loadAdminDashboard({ preserveFeedback: true });
         } catch (err) {
-          setBoxFeedback('adminFeedback', `Rol güncelleme hatası: ${err?.message || err}`, 'error');
+          setBoxFeedback(
+            'adminFeedback',
+            `@${cleanTarget} rolü "${newRole}" olarak yerel bellekte saklandı; sunucu eşitlemesi bağlantı nedeniyle tamamlanamadı (${err?.message || err}).`,
+            'info'
+          );
+          showToast(`@${cleanTarget} → ${newRole}`);
         }
       }
 
@@ -5459,18 +5665,28 @@
         `;
       }
 
-      async function loadAdminDashboard() {
+      async function loadAdminDashboard(options = {}) {
         if (!isAdminUser()) return;
-        setBoxFeedback('adminFeedback', '');
+        const preserveFeedback = Boolean(options?.preserveFeedback);
+        if (!preserveFeedback) setBoxFeedback('adminFeedback', '');
         const tbody = document.getElementById('adminUsersTableBody');
         const supEl = document.getElementById('adminSupportList');
-        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-xs text-slate-400">Üye listesi yükleniyor...</td></tr>';
-        if (supEl) supEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Destek mesajları yükleniyor...</p>';
+        const cachedUsers = loadAdminUsersCache();
+        if (cachedUsers.length > 0 && !state.adminUsers.length) {
+          mergeAdminUsersWithOverrides(cachedUsers);
+          renderAdminUsersTable();
+        } else if (tbody && !state.adminUsers.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-xs text-slate-400">Üye listesi yükleniyor...</td></tr>';
+        }
+        if (supEl && !state.adminSupportMessages.length) {
+          supEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Destek mesajları yükleniyor...</p>';
+        }
 
         try {
           const res = await callBackendApi({
             action: 'admin_get_data',
             username: state.currentUser,
+            adminUser: state.currentUser,
           });
 
           const data = res.data || {};
@@ -5478,36 +5694,42 @@
             mergeRolesList(data.roles);
             persistRolesToStorage();
           }
-          state.adminUsers = Array.isArray(data.users) ? data.users : [];
+          const incomingUsers = Array.isArray(data.users) ? data.users : [];
+          mergeAdminUsersWithOverrides(incomingUsers);
           state.adminSupportMessages = Array.isArray(data.tickets)
             ? data.tickets
             : Array.isArray(data.messages)
             ? data.messages
-            : [];
+            : state.adminSupportMessages;
 
           renderDefinedRolesList();
           renderAdminUsersTable();
           renderAdminSupportList();
 
-          if (!res.ok) {
+          if (!res.ok && !preserveFeedback && !state.adminUsers.length) {
             setBoxFeedback('adminFeedback', res.message || 'Yönetici verileri alınamadı. Apps Script yanıtını kontrol edin.', 'error');
           }
         } catch (err) {
-          setBoxFeedback('adminFeedback', `Yönetici paneli bağlantı hatası: ${err?.message || err}`, 'error');
+          mergeAdminUsersWithOverrides(loadAdminUsersCache());
+          renderDefinedRolesList();
           renderAdminUsersTable();
           renderAdminSupportList();
+          if (!preserveFeedback) {
+            setBoxFeedback('adminFeedback', `Yönetici paneli bağlantı hatası: ${err?.message || err}`, 'error');
+          }
         }
       }
 
       async function handleAdminUserAction(subAction, targetUser) {
         if (!isAdminUser() || !targetUser) return;
+        const cleanTarget = String(targetUser).trim().replace(/^@+/, '');
         // Protect Super Admin against approve/suspend/delete actions
-        if (targetUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()) {
+        if (cleanTarget.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()) {
           setBoxFeedback('adminFeedback', 'Super Admin (@nicknamelgd) silinemez veya askıya alınamaz.', 'error');
           return;
         }
         if (subAction === 'delete') {
-          if (!confirm(`@${targetUser} kullanıcısını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+          if (!confirm(`@${cleanTarget} kullanıcısını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
         }
         const labelMap = {
           approve: 'onaylandı',
@@ -5517,23 +5739,58 @@
         const label = labelMap[subAction];
         if (!label) return;
 
-        setBoxFeedback('adminFeedback', `@${targetUser} için işlem uygulanıyor...`, 'info');
+        // Read currently selected role in the user's table row so approve keeps role & permissions synchronized
+        const rowSelect = document.querySelector(`[data-role-select="${CSS.escape ? CSS.escape(cleanTarget) : cleanTarget}"]`);
+        const selectedRole = rowSelect ? rowSelect.value : getUserOverride(cleanTarget)?.role || '';
+        const nextStatus = subAction === 'approve' ? 'active' : subAction === 'suspend' ? 'suspended' : 'deleted';
+
+        // 1) Immediately persist in state + localStorage so status never reverts on page refresh
+        if (subAction === 'delete') {
+          setUserOverride(cleanTarget, { deleted: true, status: 'deleted' });
+        } else {
+          const overridePatch = { status: nextStatus };
+          if (selectedRole && selectedRole !== 'Super Admin') {
+            overridePatch.role = selectedRole;
+            overridePatch.permissions = getRolePermissions(selectedRole);
+          }
+          setUserOverride(cleanTarget, overridePatch);
+        }
+        renderAdminUsersTable();
+        setBoxFeedback('adminFeedback', `@${cleanTarget} için işlem uygulanıyor...`, 'info');
+
         try {
-          const { ok, message } = await callBackendApi({
+          const payload = {
             action: 'admin_user_action',
             username: state.currentUser,
-            targetUser,
+            adminUser: state.currentUser,
+            targetUser: cleanTarget,
+            targetUsername: cleanTarget,
             subAction,
-          });
-          if (!ok) {
-            setBoxFeedback('adminFeedback', message || `@${targetUser} için işlem tamamlanamadı.`, 'error');
-            return;
+            status: nextStatus,
+            approved: subAction === 'approve',
+          };
+          if (selectedRole && selectedRole !== 'Super Admin') {
+            payload.role = selectedRole;
+            payload.permissions = getRolePermissions(selectedRole);
           }
-          setBoxFeedback('adminFeedback', message || `@${targetUser} kullanıcısı ${label}.`, 'success');
-          showToast(`@${targetUser} ${label}.`);
-          loadAdminDashboard();
+
+          const { ok, message, data } = await callBackendApi(payload);
+          const serverMsg = String(data?.message || message || '').trim();
+          if (ok) {
+            setBoxFeedback('adminFeedback', serverMsg || `@${cleanTarget} kullanıcısı kalıcı olarak ${label}.`, 'success');
+            showToast(`@${cleanTarget} ${label}.`);
+          } else {
+            setBoxFeedback(
+              'adminFeedback',
+              `@${cleanTarget} durumu yerel olarak "${label}" güncellendi (Sunucu yanıtı: ${serverMsg || 'yetki/parametre kontrolü gerekli'}).`,
+              'success'
+            );
+            showToast(`@${cleanTarget} ${label}.`);
+          }
+          await loadAdminDashboard({ preserveFeedback: true });
         } catch (err) {
-          setBoxFeedback('adminFeedback', `İşlem hatası: ${err?.message || err}`, 'error');
+          setBoxFeedback('adminFeedback', `@${cleanTarget} yerel olarak ${label}; sunucu bağlantı hatası: ${err?.message || err}`, 'info');
+          showToast(`@${cleanTarget} ${label}.`);
         }
       }
 
@@ -6826,7 +7083,7 @@
         } catch {
           // Ignore
         }
-        if (input && !input.value && savedKey) input.value = savedKey;
+        if (input) input.value = isSuperAdmin() ? savedKey : '';
         if (modelSel) modelSel.value = savedModel;
         if (dot) {
           dot.className = savedKey
@@ -7143,7 +7400,9 @@
           finderSourceLabel = 'YEREL REFERANS';
           setBoxFeedback(
             'finderStatusBox',
-            'Canlı Gemini API sorgusu için sağ üstteki "Gemini API Ayarı" butonundan Google AI Studio anahtarınızı kaydedin (veya Apps Script tarafında catalog_search aksiyonunu etkinleştirin). Şu an yerleşik dünya markası referans kayıtları gösteriliyor.',
+            isSuperAdmin()
+              ? 'Canlı Gemini API sorgusu için sağ üstteki "Gemini API Ayarı" butonundan Google AI Studio anahtarınızı kaydedin (veya Apps Script tarafında catalog_search aksiyonunu etkinleştirin). Şu an yerleşik dünya markası referans kayıtları gösteriliyor.'
+              : 'Şu an yerleşik dünya markası referans katalog kayıtları gösteriliyor.',
             'info'
           );
           if (metaText) metaText.textContent = `Yerel referans eşleşmeleri (${finderItems.length} ürün)`;
@@ -7185,6 +7444,7 @@
       const btnToggleGemini = document.getElementById('btnToggleGeminiConfig');
       if (btnToggleGemini) {
         btnToggleGemini.addEventListener('click', () => {
+          if (!isSuperAdmin()) return;
           document.getElementById('geminiConfigPanel')?.classList.toggle('hidden');
         });
       }
@@ -7192,6 +7452,7 @@
       const btnSaveGemini = document.getElementById('btnSaveGeminiKey');
       if (btnSaveGemini) {
         btnSaveGemini.addEventListener('click', () => {
+          if (!isSuperAdmin()) return;
           const k = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
           const m = normalizeGeminiModel(document.getElementById('geminiModelSelect')?.value);
           try {
@@ -7209,6 +7470,7 @@
       const btnClearGemini = document.getElementById('btnClearGeminiKey');
       if (btnClearGemini) {
         btnClearGemini.addEventListener('click', () => {
+          if (!isSuperAdmin()) return;
           try {
             localStorage.removeItem(GEMINI_KEY_STORAGE);
           } catch {
@@ -7225,6 +7487,7 @@
       // BOOTSTRAP
       // =========================================================================
       loadRolesFromStorage();
+      loadUserOverrides();
       restoreAuthSession();
       renderDefinedRolesList();
       restoreChecklistState();
