@@ -489,7 +489,7 @@
           </div>
         </div>
 
-        <!-- 2. Aktif Vardiya -->
+        <!-- 2. Aktif Vardiya (Sadece 1. Vardiya 08:00-18:00 & 2. Vardiya 18:00-08:00) -->
         <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
           <div id="liveShiftIconBox" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -498,8 +498,8 @@
           </div>
           <div class="min-w-0">
             <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktif Vardiya</div>
-            <div id="liveShiftLabel" class="text-xs sm:text-sm font-bold text-amber-300 truncate">Hesaplanıyor...</div>
-            <div id="liveShiftWindow" class="font-mono text-[11px] text-slate-300">08:00-16:00</div>
+            <div id="liveShiftLabel" class="text-xs sm:text-sm font-bold text-amber-300 truncate">1. Vardiya (08:00-18:00)</div>
+            <div id="liveShiftWindow" class="font-mono text-[10px] text-slate-400 truncate">1. Vardiya (08:00-18:00) • 2. Vardiya (18:00-08:00)</div>
           </div>
         </div>
 
@@ -1081,6 +1081,31 @@
             </label>
           </div>
         </div>
+      </div>
+
+      <!-- Tool 4: Dedicated Copyable Suggested Tool & Holder Catalog Numbers Panel -->
+      <div id="catalogCodesPanel" class="glass-panel rounded-2xl border border-cyan-500/30 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300 mb-1">
+              Sipariş &amp; Katalog Kodları
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-white">Önerilen Takım &amp; Tutucu Katalog Numaraları</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Canlı arşiv kayıtlarından ve standart referanslardan derlenen, tek tıkla kopyalanabilir katalog / sipariş kodları</p>
+          </div>
+          <button
+            id="btnCopyAllCatalogCodes"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition active:scale-95"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+            <span>Tüm Kodları Kopyala</span>
+          </button>
+        </div>
+
+        <div id="catalogCodesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
@@ -3703,6 +3728,7 @@
       function renderAll() {
         updateCountersAndKPIs();
         renderWorkshopBriefing();
+        renderCatalogCodesPanel();
 
         const meta = TAB_META[state.activeTab];
         document.getElementById('activeTabHeading').textContent = meta.title;
@@ -3900,6 +3926,8 @@
               </div>
             </div>
           ` : ''}
+
+          ${renderModalCatalogCodesStrip(rec)}
 
           ${rec.tags?.length ? `<div><h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Etiketler</h4>${renderTags(rec.tags)}</div>` : ''}
         `;
@@ -5379,25 +5407,15 @@
         }
 
         const hour = now.getHours();
-        let shiftTitle = '1. Vardiya (Gündüz)';
-        let shiftRange = '08:00-16:00';
-        let labelClass = 'text-xs sm:text-sm font-bold text-amber-300 truncate';
-        let boxClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300';
-
-        if (hour >= 8 && hour < 16) {
-          shiftTitle = '1. Vardiya (Gündüz)';
-          shiftRange = '08:00-16:00';
-        } else if (hour >= 16 && hour < 24) {
-          shiftTitle = '2. Vardiya (Akşam)';
-          shiftRange = '16:00-24:00';
-          labelClass = 'text-xs sm:text-sm font-bold text-cyan-300 truncate';
-          boxClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300';
-        } else {
-          shiftTitle = '3. Vardiya (Gece)';
-          shiftRange = '24:00-08:00';
-          labelClass = 'text-xs sm:text-sm font-bold text-indigo-300 truncate';
-          boxClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300';
-        }
+        const isFirstShift = hour >= 8 && hour < 18;
+        const shiftTitle = isFirstShift ? '1. Vardiya (08:00-18:00)' : '2. Vardiya (18:00-08:00)';
+        const shiftRange = isFirstShift ? 'Aktif • Gündüz Vardiyası' : 'Aktif • Gece Vardiyası';
+        const labelClass = isFirstShift
+          ? 'text-xs sm:text-sm font-bold text-amber-300 truncate'
+          : 'text-xs sm:text-sm font-bold text-cyan-300 truncate';
+        const boxClass = isFirstShift
+          ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300'
+          : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300';
 
         if (shiftLabelEl) {
           shiftLabelEl.textContent = shiftTitle;
@@ -5630,11 +5648,175 @@
       }
 
       // =========================================================================
+      // SUGGESTED TOOL & HOLDER CATALOG NUMBERS (COPYABLE PANEL + MODAL STRIP)
+      // =========================================================================
+      const DEFAULT_CATALOG_CODES = [
+        { code: 'HSK-A63-SF-D12-90', category: 'Tutucu', desc: 'HSK-A63 4.5° İnce Profil Shrink-Fit Tutucu (G2.5 @ 25.000 RPM)' },
+        { code: 'HSK-A63-TENDO-D12-85', category: 'Tutucu', desc: 'HSK-A63 Hidrolik Hassas Tutucu (≤ 3 µm @ 3xD)' },
+        { code: 'BT40-PC20-105', category: 'Tutucu', desc: 'BT40 Ağır Tip İğneli Rulmanlı Power Chuck (Ø20 mm)' },
+        { code: 'HM90-E90A-D20-3-C20', category: 'Kesici', desc: 'Ø20 mm 90° Dik Açı Takma Uçlu Köşe Freze Gövdesi' },
+        { code: 'R390-11T308M-PM', category: 'Kesici', desc: 'ISO P/M Takma Uç (Köşe Frezeleme, R0.8)' },
+        { code: 'APKT-1003PDR-HM', category: 'Kesici', desc: 'Helisel Köşe Freze Karbür Uç (Agresif Kaba Talaş)' },
+      ];
+
+      function extractCatalogCodesFromRecord(rec) {
+        const found = [];
+        const seen = new Set();
+        const add = (code, category, desc) => {
+          const clean = String(code || '').trim();
+          if (!clean || clean.length < 3 || seen.has(clean.toLowerCase())) return;
+          seen.add(clean.toLowerCase());
+          found.push({ code: clean, category, desc: String(desc || '').trim() });
+        };
+
+        const catLabel = rec.category === 'tutucu' ? 'Tutucu' : rec.category === 'kesici' ? 'Kesici' : 'Arşiv';
+
+        // 1) Explicit catalog code fields on raw object or detail rows
+        const explicitFields = ['katalogNo', 'katalogKodu', 'siparisKodu', 'catalogCode', 'orderCode', 'partNumber', 'kod', 'code'];
+        if (rec.raw && typeof rec.raw === 'object') {
+          for (const f of explicitFields) {
+            if (rec.raw[f]) add(rec.raw[f], catLabel, rec.title);
+          }
+        }
+        [...(rec.tutucuDetay || []), ...(rec.takimDetay || [])].forEach(row => {
+          if (!row || typeof row !== 'object') return;
+          const rowCode = pickField(row, ['katalog', 'siparis', 'catalog', 'partnumber', 'kod', 'code', 'model']);
+          if (rowCode) {
+            const rowDesc = pickField(row, ['marka', 'ad', 'isim', 'aciklama', 'ozellik']) || rec.title;
+            add(rowCode, catLabel, rowDesc);
+          }
+        });
+
+        // 2) Known tooling/holder series & ISO code patterns inside title/summary/winner
+        const scanText = `${rec.title || ''} ${rec.winner || ''} ${rec.summary || ''}`;
+        const pattern = /\b(?:HSK-A\d+|BT\d{2}|SK\d{2}|ER\d{2}|HM90(?:-[A-Z0-9-]+)?|CoroMill\s?\d+|R390(?:-[A-Z0-9-]+)?|APKT[\s-]?[A-Z0-9-]+|CNMG[\s-]?[A-Z0-9-]+|WNMG[\s-]?[A-Z0-9-]+|TENDO\s?Hydro|ATORN\s?Hydro|Xtra-tec|DIN\s?69893)\b/gi;
+        const matches = scanText.match(pattern) || [];
+        matches.forEach(m => add(m.replace(/\s+/g, ' ').trim(), catLabel, rec.title));
+
+        return found;
+      }
+
+      function collectAllCatalogCodes() {
+        const merged = [];
+        const seen = new Set();
+        const pushUnique = item => {
+          const key = item.code.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          merged.push(item);
+        };
+
+        state.records.forEach(rec => {
+          extractCatalogCodesFromRecord(rec).forEach(pushUnique);
+        });
+        DEFAULT_CATALOG_CODES.forEach(pushUnique);
+        return merged;
+      }
+
+      function renderCatalogCodesPanel() {
+        const listEl = document.getElementById('catalogCodesList');
+        if (!listEl) return;
+        const items = collectAllCatalogCodes();
+
+        listEl.innerHTML = items.map(item => {
+          const badgeCls =
+            item.category === 'Tutucu'
+              ? 'border-cyan-500/35 bg-cyan-500/10 text-cyan-300'
+              : item.category === 'Kesici'
+              ? 'border-sky-500/35 bg-sky-500/10 text-sky-300'
+              : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300';
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/85 hover:border-cyan-500/35 p-3.5 flex flex-col justify-between gap-2.5 transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded border ${badgeCls} px-2 py-0.5 font-mono text-[10px] font-bold uppercase">${escapeHtml(item.category)}</span>
+                  <button
+                    type="button"
+                    data-copy-code="${escapeHtml(item.code)}"
+                    class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-cyan-500/40 px-2.5 py-1 font-mono text-[10px] font-semibold text-cyan-300 transition active:scale-95"
+                  >
+                    Kopyala
+                  </button>
+                </div>
+                <div class="font-mono text-xs sm:text-sm font-bold text-white select-all break-all">${escapeHtml(item.code)}</div>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug line-clamp-3">${escapeHtml(item.desc)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderModalCatalogCodesStrip(rec) {
+        const codes = extractCatalogCodesFromRecord(rec);
+        if (!codes.length) return '';
+        return `
+          <div class="rounded-xl border border-cyan-500/25 bg-cyan-950/15 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-mono uppercase tracking-wider text-cyan-300">Önerilen Katalog / Seri Kodları (Kopyalanabilir)</h4>
+              <span class="font-mono text-[10px] text-slate-400">${codes.length} kod</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${codes.map(c => `
+                <button
+                  type="button"
+                  data-copy-code="${escapeHtml(c.code)}"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-obsidian-950/90 hover:bg-cyan-500/15 px-2.5 py-1.5 font-mono text-xs font-semibold text-cyan-200 transition active:scale-95"
+                  title="Kopyalamak için tıklayın"
+                >
+                  <span>${escapeHtml(c.code)}</span>
+                  <span class="text-[10px] text-cyan-400">⧉</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      async function copyCatalogCodeToClipboard(code, btnEl) {
+        try {
+          await navigator.clipboard.writeText(code);
+          if (btnEl) {
+            const orig = btnEl.innerHTML;
+            btnEl.innerHTML = '<span class="text-emerald-300">✓ Kopyalandı</span>';
+            setTimeout(() => { btnEl.innerHTML = orig; }, 1400);
+          }
+          showToast(`Katalog kodu kopyalandı: ${code}`);
+        } catch {
+          showToast(`Kod: ${code}`);
+        }
+      }
+
+      // Delegate copy clicks in both Atölye catalog panel and Detail Modal
+      document.addEventListener('click', e => {
+        const copyBtn = e.target.closest('[data-copy-code]');
+        if (copyBtn) {
+          copyCatalogCodeToClipboard(copyBtn.dataset.copyCode, copyBtn);
+        }
+      });
+
+      const btnCopyAllCatalog = document.getElementById('btnCopyAllCatalogCodes');
+      if (btnCopyAllCatalog) {
+        btnCopyAllCatalog.addEventListener('click', async () => {
+          const allText = collectAllCatalogCodes()
+            .map(item => `[${item.category}] ${item.code} — ${item.desc}`)
+            .join('\n');
+          try {
+            await navigator.clipboard.writeText(allText);
+            showToast('Tüm önerilen katalog numaraları panoya kopyalandı.');
+          } catch {
+            showToast('Kopyalama için tarayıcı izni gerekiyor.', 'error');
+          }
+        });
+      }
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       restoreAuthSession();
       restoreChecklistState();
       recalcCuttingParams();
+      renderCatalogCodesPanel();
       applySidebarState();
       bindEvents();
       registerServiceWorker();
