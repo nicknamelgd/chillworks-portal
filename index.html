@@ -274,6 +274,21 @@
 
       <button
         type="button"
+        data-view="finder"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>
+          </svg>
+          <span class="truncate">Katalog Bulucu</span>
+        </span>
+        <span class="rounded bg-violet-500/15 border border-violet-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-violet-300">AI</span>
+      </button>
+
+      <button
+        type="button"
         data-view="account"
         data-active="false"
         class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
@@ -1174,6 +1189,140 @@
       </div>
 
       <div id="catalogDedicatedList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== VIEW 1D: KATALOG BULUCU (GEMINI AI) ==================== -->
+    <section id="view-finder" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Katalog Bulucu — Yapay Zeka Destekli Ürün Karşılaştırma</h2>
+            <span class="rounded-full border border-violet-500/40 bg-violet-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-violet-300">GEMINI AI</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            HAIMER, SCHUNK, ATORN, Walter, Nachreiner, ISCAR, Sandvik Coromant, Kennametal, Seco ve Guhring kataloglarından doğal dille gerçek ürün &amp; saf sipariş kodu bulun
+          </p>
+        </div>
+        <button
+          id="btnToggleGeminiConfig"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
+        >
+          <span id="geminiKeyDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span>Gemini API Ayarı</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Gemini API Key Bar (stored only in user's localStorage) -->
+      <div id="geminiConfigPanel" class="hidden glass-panel rounded-2xl border border-violet-500/35 p-4 space-y-3 animate-fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-white">Gemini API Bağlantı Ayarı</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Anahtarınız yalnızca tarayıcınızın <span class="font-mono text-slate-300">localStorage</span> alanında saklanır (GitHub'a yazılmaz). Boş bırakırsanız Apps Script sunucusu veya yerleşik katalog denenir.</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="geminiApiKeyInput"
+            type="password"
+            autocomplete="off"
+            placeholder="AIzaSy... (Google AI Studio Gemini API Key)"
+            class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-violet-500/70 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+          />
+          <select id="geminiModelSelect" aria-label="Gemini modeli" class="rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-200 focus:border-violet-500/70 focus:outline-none">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+          <button id="btnSaveGeminiKey" type="button" class="rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs px-4 py-2 transition">Kaydet</button>
+          <button id="btnClearGeminiKey" type="button" class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 transition">Temizle</button>
+        </div>
+      </div>
+
+      <!-- Natural-Language Search & Category Filter Box -->
+      <div class="glass-panel rounded-2xl border border-violet-500/30 p-4 sm:p-5 space-y-4 shadow-glow-cyan">
+        <form id="finderSearchForm" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-violet-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+            <input
+              id="finderQueryInput"
+              type="text"
+              autocomplete="off"
+              placeholder='Örn: "HSK-A63 Ø12 shrink-fit tutucu" veya "Alüminyum Ø16 kaba freze"...'
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 pl-10 pr-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:border-violet-500/70 focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition"
+            />
+          </div>
+          <button
+            id="btnFinderSearch"
+            type="submit"
+            class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 disabled:opacity-60 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 shadow-glow-cyan transition active:scale-95"
+          >
+            <svg id="finderSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+              <path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"></path>
+            </svg>
+            <span id="finderBtnText">Katalogda Ara</span>
+          </button>
+        </form>
+
+        <!-- Quick Category Filters -->
+        <div class="space-y-2">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Hızlı Kategori Filtreleri</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-finder-cat="Tümü" class="finder-cat-btn rounded-lg border border-violet-500/45 bg-violet-500/20 px-3 py-1.5 text-xs font-semibold text-violet-200 transition">Tümü</button>
+            <button type="button" data-finder-cat="Tutucular" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Tutucular</button>
+            <button type="button" data-finder-cat="Parmak Frezeler" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Parmak Frezeler</button>
+            <button type="button" data-finder-cat="Tarama/Kenar Frezeler" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Tarama/Kenar Frezeler</button>
+            <button type="button" data-finder-cat="Matkaplar" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Matkaplar</button>
+            <button type="button" data-finder-cat="Sıfır Nokta / Bağlama" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Sıfır Nokta / Bağlama</button>
+            <button type="button" data-finder-cat="Torx Plus Vidalar" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Torx Plus Vidalar</button>
+          </div>
+        </div>
+
+        <!-- Example Prompts -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/70">
+          <span class="text-[10px] font-mono uppercase text-slate-500 mr-1">Örnek Sorgular:</span>
+          <button type="button" data-finder-example="HSK-A63 Ø12 shrink-fit tutucu" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">HSK-A63 Ø12 shrink-fit tutucu</button>
+          <button type="button" data-finder-example="Alüminyum Ø16 kaba freze" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">Alüminyum Ø16 kaba freze</button>
+          <button type="button" data-finder-example="Paslanmaz çelik Ø10 5xD içten soğutmalı karbür matkap" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">Paslanmaz Ø10 5xD matkap</button>
+          <button type="button" data-finder-example="VERO-S sıfır nokta çekme pimi ve bağlama" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">VERO-S sıfır nokta pimi</button>
+        </div>
+      </div>
+
+      <!-- Finder Status / Feedback -->
+      <div id="finderStatusBox" class="hidden rounded-xl border px-4 py-3 text-xs leading-relaxed"></div>
+
+      <!-- Results Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white">Karşılaştırmalı Ürün Sonuçları</h3>
+          <p id="finderMetaText" class="text-xs text-slate-400 mt-0.5">Referans dünya markaları yüklendi — dilediğiniz teknik kriteri yazıp Gemini AI ile arayabilirsiniz</p>
+        </div>
+        <span id="finderSourcePill" class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-slate-300">REFERANS KATALOG</span>
+      </div>
+
+      <!-- Comparative Table -->
+      <div id="finderTableWrap" class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/90">
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Marka &amp; Seri</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Saf Katalog / Sipariş Kodu</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Teknik Özellikler</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">Kalite / Performans Sınıfı &amp; Yorum</th>
+              </tr>
+            </thead>
+            <tbody id="finderTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed Product Cards Grid -->
+      <div id="finderCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
     <!-- ==================== VIEW 2: HESAP AYRINTILARI & E-POSTA ONAYI ==================== -->
@@ -4196,7 +4345,7 @@
       }
 
       function setActiveView(viewName) {
-        const allowed = ['archive', 'workshop', 'catalog', 'account', 'help', 'download', 'admin'];
+        const allowed = ['archive', 'workshop', 'catalog', 'finder', 'account', 'help', 'download', 'admin'];
         let target = allowed.includes(viewName) ? viewName : 'archive';
         if (target === 'admin' && !isAdminUser()) {
           target = isOperatorUser() ? 'workshop' : 'archive';
@@ -4207,7 +4356,7 @@
         }
         state.activeView = target;
 
-        ['archive', 'workshop', 'catalog', 'account', 'help', 'download', 'admin'].forEach(v => {
+        ['archive', 'workshop', 'catalog', 'finder', 'account', 'help', 'download', 'admin'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.classList.toggle('hidden', v !== target);
         });
@@ -4222,6 +4371,8 @@
           renderCatalogCodesPanel();
         } else if (target === 'catalog') {
           renderCatalogCodesPanel();
+        } else if (target === 'finder') {
+          renderFinderResults();
         } else if (target === 'account') {
           renderAccountView();
           if (state.currentUser) loadUserProfile();
@@ -5995,12 +6146,560 @@
       });
 
       // =========================================================================
+      // KATALOG BULUCU (GEMINI AI + APPS SCRIPT PROXY + CURATED WORLD BRANDS)
+      // =========================================================================
+      const GEMINI_KEY_STORAGE = 'chillworks_gemini_api_key';
+      const GEMINI_MODEL_STORAGE = 'chillworks_gemini_model';
+
+      const CURATED_FINDER_CATALOG = [
+        {
+          brand: 'HAIMER',
+          series: 'Power Clamp Shrink-Fit (HSK-A63)',
+          category: 'Tutucular',
+          catalogCode: 'A63.144.06.3',
+          specs: {
+            cap: 'Ø6 mm (HSK-A63)',
+            l2: 'L = 80 mm (İnce 4.5° profil)',
+            balans: 'G2.5 @ 25.000 RPM',
+            salgi: '≤ 0.003 mm (3 µm @ 3xD)',
+            kaplama: 'Sertleştirilmiş takım çeliği (54-56 HRC)',
+            sogutma: 'Cool Jet / İçten soğutma kanallı',
+          },
+          performanceClass: 'Yüksek Hız / Finiş',
+          usageNote: 'Dar ceplerde ve 5 eksen yüksek devirli finiş frezelemede maksimum erişim ve ultra düşük salgı sunar.',
+        },
+        {
+          brand: 'SCHUNK',
+          series: 'TENDO E compact Hidrolik Tutucu (HSK-A63)',
+          category: 'Tutucular',
+          catalogCode: '0471153',
+          specs: {
+            cap: 'Ø12 mm (HSK-A63)',
+            l2: 'L = 85 mm',
+            balans: 'G2.5 @ 25.000 RPM',
+            salgi: '≤ 0.003 mm (3 µm @ 3xD)',
+            kaplama: 'Korozyon korumalı hassas taşlanmış gövde',
+            sogutma: 'İçten soğutma uyumlu (80 bar)',
+          },
+          performanceClass: 'Titreşim Sönümleme / Finiş',
+          usageNote: 'Hidrolik yağ yastıklaması mikro titreşimleri sönümleyerek yüzey pürüzlülüğünü (Ra) düşürür ve takım ömrünü uzatır.',
+        },
+        {
+          brand: 'ATORN',
+          series: 'Hydro-Dehnspannfutter (HSK-A63)',
+          category: 'Tutucular',
+          catalogCode: '23733320',
+          specs: {
+            cap: 'Ø20 mm (HSK-A63)',
+            l2: 'L = 90 mm',
+            balans: 'G2.5 @ 25.000 RPM',
+            salgi: '≤ 0.005 mm (5 µm @ 3xD)',
+            kaplama: 'Yüksek rijitlikli alaşımlı gövde',
+            sogutma: 'İçten soğutma (50 bar)',
+          },
+          performanceClass: 'Yarı-Finiş / Titreşim Sönümleme',
+          usageNote: 'Hızlı alyan anahtarla takım değişimi ve fiyat/performans odaklı yarı-finiş & finiş operasyonları için idealdir.',
+        },
+        {
+          brand: 'Nachreiner',
+          series: 'VHM HPC Değişken Helis Parmak Freze',
+          category: 'Parmak Frezeler',
+          catalogCode: 'E.7750.1.1200',
+          specs: {
+            cap: 'Ø12 mm (z=5)',
+            l2: 'l2 = 26 mm (L = 83 mm)',
+            balans: 'DIN 6535 HA / G2.5 uyumlu',
+            salgi: 'h6 şaft hassasiyeti',
+            kaplama: 'AlTiN Nano HPC',
+            sogutma: 'Emülsiyon / MQL',
+          },
+          performanceClass: 'Kaba / Yarı-Finiş',
+          usageNote: 'ISO P ve ISO M çelik/paslanmaz çeliklerde trokoidal ve dinamik frezelemede yüksek talaş hacmi ve harmonik bastırma sağlar.',
+        },
+        {
+          brand: 'Guhring',
+          series: 'RF 100 A Alüminyum HPC Parmak Freze',
+          category: 'Parmak Frezeler',
+          catalogCode: '3737 16.000',
+          specs: {
+            cap: 'Ø16 mm (z=3)',
+            l2: 'l2 = 36 mm (L = 92 mm)',
+            balans: '20.000+ RPM yüksek devir',
+            salgi: 'h6 silindirik şaft',
+            kaplama: 'Parlatılmış / DLC (Düşük sürtünme)',
+            sogutma: 'Emülsiyon / MQL / Hava',
+          },
+          performanceClass: 'Kaba / Yüksek Hız',
+          usageNote: '6000/7000 serisi alüminyumlarda yığma ağız (BUE) oluşumunu engeller, geniş kanalıyla kesintisiz talaş tahliyesi verir.',
+        },
+        {
+          brand: 'ISCAR',
+          series: 'HeliMill HM90 90° Köşe Freze Gövdesi',
+          category: 'Tarama/Kenar Frezeler',
+          catalogCode: 'HM90 EAL-D16-C16-L100',
+          specs: {
+            cap: 'Ø16 mm (z=2)',
+            l2: 'ap maks. 10 mm (L = 100 mm)',
+            balans: 'Standart kaba/yarı-finiş',
+            salgi: 'Silindirik şaft C16',
+            kaplama: 'Sertleştirilmiş çelik gövde (APKT/HM90 uç)',
+            sogutma: 'İçten soğutma kanallı',
+          },
+          performanceClass: 'Kaba / Yarı-Finiş',
+          usageNote: '90° dik omuz ve agresif dalma/cep boşaltma operasyonlarında yüksek gövde ve vida dayanımı sunar.',
+        },
+        {
+          brand: 'Walter',
+          series: 'Xtra·tec XT M5008 Köşe Freze',
+          category: 'Tarama/Kenar Frezeler',
+          catalogCode: 'M5008-032-A32-05-01',
+          specs: {
+            cap: 'Ø32 mm (z=5)',
+            l2: 'ap maks. 10 mm',
+            balans: 'Yüksek ilerleme dengeli',
+            salgi: 'Hassas taşlanmış uç yuvaları',
+            kaplama: 'Tiger·tec Gold uç uyumlu',
+            sogutma: 'İçten soğutma (Her ağızda nozul)',
+          },
+          performanceClass: 'Kaba / Yarı-Finiş',
+          usageNote: 'Yumuşak kesme geometrisiyle düşük fener mili gücü tüketir, universal çelik ve paslanmaz geçişlerinde kararlıdır.',
+        },
+        {
+          brand: 'Sandvik Coromant',
+          series: 'CoroDrill 860 -MM Karbür Matkap (5xD)',
+          category: 'Matkaplar',
+          catalogCode: '860.1-1000-050A1-MM',
+          specs: {
+            cap: 'Ø10.0 mm (5xD)',
+            l2: 'l2 = 50 mm (Delme derinliği)',
+            balans: 'Yüksek devir dengeli',
+            salgi: 'h6 şaft / IT8-IT9 delik',
+            kaplama: 'PVD TiAlSiN (ISO M)',
+            sogutma: 'İçten soğutma (TSC ≥ 20 bar)',
+          },
+          performanceClass: 'Yüksek Hız / Finiş',
+          usageNote: 'Paslanmaz çelik ve ısıya dayanıklı alaşımlarda kılavuzsuz yüksek hızlı delik delme ve tutarlı talaş kırma sağlar.',
+        },
+        {
+          brand: 'SCHUNK',
+          series: 'VERO-S SPA-40 Sıfır Nokta Çekme Pimi',
+          category: 'Sıfır Nokta / Bağlama',
+          catalogCode: '0432370',
+          specs: {
+            cap: 'Ø40 mm SPA-40 Standardı',
+            l2: 'M12 / M16 bağlama vidası',
+            balans: 'Sabit sıfır nokta modülü',
+            salgi: '≤ 0.005 mm tekrarlanabilirlik',
+            kaplama: 'Korozyona dayanıklı sertleştirilmiş paslanmaz',
+            sogutma: '6 bar pnömatik açma / yaylı kilitleme',
+          },
+          performanceClass: 'Finiş / Titreşim Sönümleme',
+          usageNote: 'Tezgah değişim ve palet kurulum süresini saniyelere indirir; yüksek çekme kuvveti ile sıfır nokta hassasiyeti sağlar.',
+        },
+        {
+          brand: 'Walter',
+          series: 'Torx Plus 8IP Takma Uç Sıkma Vidası',
+          category: 'Torx Plus Vidalar',
+          catalogCode: 'FS2003',
+          specs: {
+            cap: 'M2.5 / 8IP Torx Plus',
+            l2: 'Sıkma Torku: 1.2 Nm',
+            balans: 'Standart uç bağlantı vidası',
+            salgi: 'Hassas konik oturma başı',
+            kaplama: 'Yüksek mukavemetli 12.9 alaşımlı çelik',
+            sogutma: 'Tüm soğutma sıvılarına dayanıklı',
+          },
+          performanceClass: 'Kaba / Yarı-Finiş',
+          usageNote: '8IP kalibreli tork tornavidası ile 1.2 Nm torkta sıkılmalı, montaj pastası ile kaynama önlenmelidir.',
+        },
+        {
+          brand: 'Walter',
+          series: 'Torx Plus 6IP Mikro Uç Sıkma Vidası',
+          category: 'Torx Plus Vidalar',
+          catalogCode: 'FS2001',
+          specs: {
+            cap: 'M1.8 - M2.0 / 6IP Torx Plus',
+            l2: 'Sıkma Torku: 0.6 Nm',
+            balans: 'Hassas mikro uç vidası',
+            salgi: 'Konik kendinden merkezlemeli',
+            kaplama: 'Sertleştirilmiş alaşımlı çelik',
+            sogutma: 'Emülsiyon / MQL uyumlu',
+          },
+          performanceClass: 'Finiş / Yüksek Hız',
+          usageNote: 'Küçük çaplı takma uçlu frezelerde 0.6 Nm aşılmadan sıkılmalıdır.',
+        },
+      ];
+
+      let finderActiveCategory = 'Tümü';
+      let finderItems = [...CURATED_FINDER_CATALOG];
+      let finderSourceLabel = 'REFERANS KATALOG';
+
+      function updateGeminiKeyIndicator() {
+        const dot = document.getElementById('geminiKeyDot');
+        const input = document.getElementById('geminiApiKeyInput');
+        const modelSel = document.getElementById('geminiModelSelect');
+        let savedKey = '';
+        let savedModel = 'gemini-2.5-flash';
+        try {
+          savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+          savedModel = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+        } catch {
+          // Ignore
+        }
+        if (input && !input.value && savedKey) input.value = savedKey;
+        if (modelSel) modelSel.value = savedModel;
+        if (dot) {
+          dot.className = savedKey
+            ? 'h-2 w-2 rounded-full bg-emerald-400'
+            : 'h-2 w-2 rounded-full bg-amber-400';
+        }
+      }
+
+      function renderFinderResults() {
+        const tbody = document.getElementById('finderTableBody');
+        const grid = document.getElementById('finderCardsGrid');
+        const pill = document.getElementById('finderSourcePill');
+        if (!tbody || !grid) return;
+
+        if (pill) {
+          pill.textContent = finderSourceLabel;
+          pill.className = finderSourceLabel.includes('GEMINI')
+            ? 'rounded-full border border-violet-500/45 bg-violet-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase text-violet-200'
+            : 'rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-slate-300';
+        }
+
+        const list = finderItems.filter(item => {
+          if (finderActiveCategory !== 'Tümü' && item.category && normalizeTr(item.category) !== normalizeTr(finderActiveCategory)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-xs text-slate-500">Seçili filtreye uygun ürün bulunamadı. Farklı bir sorgu veya kategori deneyin.</td></tr>';
+          grid.innerHTML = '';
+          return;
+        }
+
+        // 1) Comparative Table
+        tbody.innerHTML = list.map((item, idx) => {
+          const pureCode = stripBrandPrefix(item.catalogCode || item.code || '');
+          const sp = item.specs || {};
+          const specLine = [
+            sp.cap ? `Çap: ${sp.cap}` : '',
+            sp.l2 ? `Boy/l2: ${sp.l2}` : '',
+            sp.balans ? `Balans: ${sp.balans}` : '',
+            sp.salgi ? `Salgı: ${sp.salgi}` : '',
+            sp.kaplama ? `Kaplama: ${sp.kaplama}` : '',
+            sp.sogutma ? `Soğutma: ${sp.sogutma}` : '',
+          ].filter(Boolean).join('\n');
+
+          return `
+            <tr class="${idx % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
+              <td class="px-4 py-3.5 align-top">
+                <div class="font-bold text-white">${escapeHtml(item.brand || '—')}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.series || '')}</div>
+                ${item.category ? `<span class="mt-1.5 inline-block rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">${escapeHtml(item.category)}</span>` : ''}
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                <div class="inline-flex flex-col items-start gap-1.5">
+                  <span class="font-mono text-xs sm:text-sm font-extrabold text-cyan-200 select-all">${escapeHtml(pureCode || '—')}</span>
+                  ${pureCode ? `
+                    <button
+                      type="button"
+                      data-copy-code="${escapeHtml(pureCode)}"
+                      class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2.5 py-1 font-mono text-[10px] font-bold text-cyan-200 transition active:scale-95"
+                    >
+                      ⧉ Copy
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+              <td class="px-4 py-3.5 align-top text-xs text-slate-300 whitespace-pre-line leading-relaxed min-w-[220px]">
+                ${escapeHtml(specLine || (typeof item.specs === 'string' ? item.specs : '—'))}
+              </td>
+              <td class="px-4 py-3.5 align-top min-w-[220px]">
+                <span class="inline-flex items-center rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200 mb-1.5">
+                  ${escapeHtml(item.performanceClass || 'Genel Performans')}
+                </span>
+                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.usageNote || '')}</p>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // 2) Product Comparison Cards
+        grid.innerHTML = list.map(item => {
+          const pureCode = stripBrandPrefix(item.catalogCode || item.code || '');
+          const sp = item.specs && typeof item.specs === 'object' ? item.specs : {};
+          const specBoxes = [
+            ['Çap', sp.cap],
+            ['l2 / Boy', sp.l2],
+            ['Balans (G2.5)', sp.balans],
+            ['Salgı', sp.salgi],
+            ['Kaplama', sp.kaplama],
+            ['Soğutma', sp.sogutma],
+          ].filter(([, v]) => v);
+
+          return `
+            <article class="glass-panel card-hover rounded-2xl border border-slate-800/90 p-5 flex flex-col justify-between gap-4 animate-fade-in">
+              <div class="space-y-3.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-extrabold text-white">${escapeHtml(item.brand || '—')}</span>
+                      ${item.category ? `<span class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-400">${escapeHtml(item.category)}</span>` : ''}
+                    </div>
+                    <h4 class="text-xs sm:text-sm font-semibold text-slate-300 mt-0.5">${escapeHtml(item.series || '')}</h4>
+                  </div>
+                  <span class="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200">
+                    ${escapeHtml(item.performanceClass || 'Performans')}
+                  </span>
+                </div>
+
+                <!-- Pure Manufacturer ERP / Order Code Box -->
+                <div class="rounded-xl border border-cyan-500/30 bg-cyan-950/20 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/80">Saf Katalog / Sipariş Kodu</div>
+                    <div class="font-mono text-sm font-extrabold text-white select-all truncate mt-0.5">${escapeHtml(pureCode || '—')}</div>
+                  </div>
+                  ${pureCode ? `
+                    <button
+                      type="button"
+                      data-copy-code="${escapeHtml(pureCode)}"
+                      class="shrink-0 inline-flex items-center gap-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 transition active:scale-95"
+                    >
+                      ⧉ Copy
+                    </button>
+                  ` : ''}
+                </div>
+
+                <!-- Technical Specs Grid -->
+                ${specBoxes.length ? `
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${specBoxes.map(([k, v]) => `
+                      <div class="rounded-lg border border-slate-800 bg-obsidian-950/80 px-2.5 py-2">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-500">${escapeHtml(k)}</div>
+                        <div class="font-mono text-[11px] font-semibold text-slate-200 mt-0.5 break-words">${escapeHtml(v)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                <!-- Usage Comment -->
+                <p class="text-xs text-slate-300 bg-obsidian-950/70 border border-slate-800/80 rounded-xl p-3 leading-relaxed">
+                  ${escapeHtml(item.usageNote || '')}
+                </p>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function queryGeminiDirect(apiKey, model, userQuery, category) {
+        const prompt =
+          `Sen uzman bir CNC talaşlı imalat ve kesici takım / takım tutucu katalog mühendisisin.\n` +
+          `Kullanıcının doğal dil sorgusu: "${userQuery}"\n` +
+          `Kategori filtresi: "${category}"\n\n` +
+          `HAIMER, SCHUNK, ATORN, Walter, Nachreiner, ISCAR, Sandvik Coromant, Kennametal, Seco ve Guhring gibi önde gelen dünya markalarından bu kritere en uygun 4 ila 6 gerçek endüstriyel ürünü karşılaştırmalı olarak üret.\n` +
+          `KURALLAR:\n` +
+          `- "catalogCode" alanında MARKA İSMİ OLMADAN yalnızca üreticinin saf ERP / sipariş parça kodunu yaz (örnek: "A63.144.06.3", "0471153", "FS2003", "E.7750.1.1200", "M5008-032-A32-05-01").\n` +
+          `- Tüm açıklamalar Türkçe olsun.\n` +
+          `- Sadece geçerli bir JSON dizisi döndür, markdown kodu veya ek metin yazma.\n` +
+          `JSON Şeması:\n` +
+          `[{"brand":"Marka","series":"Seri Adı","category":"${category === 'Tümü' ? 'Tutucular|Parmak Frezeler|Tarama/Kenar Frezeler|Matkaplar|Sıfır Nokta / Bağlama|Torx Plus Vidalar' : category}","catalogCode":"SAF_SIPARIS_KODU","specs":{"cap":"...","l2":"...","balans":"...","salgi":"...","kaplama":"...","sogutma":"..."},"performanceClass":"Kaba / Yarı-Finiş / Finiş / Yüksek Hız / Titreşim Sönümleme","usageNote":"Kısa teknik kullanım yorumu"}]`;
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+
+        const raw = await res.json();
+        if (!res.ok) {
+          throw new Error(raw?.error?.message || `Gemini API HTTP ${res.status}`);
+        }
+        const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = tryParseJsonString(text);
+        const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.products) ? parsed.products : Array.isArray(parsed?.items) ? parsed.items : null;
+        if (!arr || !arr.length) {
+          throw new Error('Gemini API geçerli ürün listesi döndürmedi.');
+        }
+        return arr;
+      }
+
+      async function handleFinderSearch(e) {
+        if (e) e.preventDefault();
+        const query = (document.getElementById('finderQueryInput')?.value || '').trim();
+        const btn = document.getElementById('btnFinderSearch');
+        const spinner = document.getElementById('finderSpinner');
+        const btnText = document.getElementById('finderBtnText');
+        const metaText = document.getElementById('finderMetaText');
+
+        if (!query && finderActiveCategory === 'Tümü') {
+          finderItems = [...CURATED_FINDER_CATALOG];
+          finderSourceLabel = 'REFERANS KATALOG';
+          setBoxFeedback('finderStatusBox', '');
+          if (metaText) metaText.textContent = 'Tüm referans dünya markası ürünleri listeleniyor.';
+          renderFinderResults();
+          return;
+        }
+
+        const effectiveQuery = query || `${finderActiveCategory} için önde gelen dünya markaları karşılaştırması`;
+        let apiKey = '';
+        let model = 'gemini-2.5-flash';
+        try {
+          apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+          model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+        } catch {
+          // Ignore
+        }
+
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnText.textContent = 'Gemini Aranıyor...';
+        setBoxFeedback('finderStatusBox', `"${effectiveQuery}" için dünya markalarının katalog verileri sorgulanıyor...`, 'info');
+
+        try {
+          // 1) Direct Gemini API if user configured local API key
+          if (apiKey) {
+            const results = await queryGeminiDirect(apiKey, model, effectiveQuery, finderActiveCategory);
+            finderItems = results;
+            finderSourceLabel = `GEMINI AI (${model})`;
+            setBoxFeedback('finderStatusBox', `Gemini API üzerinden "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü listelendi.`, 'success');
+            if (metaText) metaText.textContent = `Sorgu: "${effectiveQuery}" • ${results.length} karşılaştırmalı sonuç`;
+            renderFinderResults();
+            return;
+          }
+
+          // 2) Try Apps Script backend Gemini proxy (action: catalog_search)
+          try {
+            const backendRes = await callBackendApi({
+              action: 'catalog_search',
+              username: state.currentUser || 'misafir',
+              query: effectiveQuery,
+              category: finderActiveCategory,
+            });
+            const bList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items;
+            if (backendRes.ok && Array.isArray(bList) && bList.length > 0) {
+              finderItems = bList;
+              finderSourceLabel = 'GEMINI AI (BACKEND)';
+              setBoxFeedback('finderStatusBox', backendRes.message || `Gemini AI sunucusundan ${bList.length} ürün getirildi.`, 'success');
+              if (metaText) metaText.textContent = `Sorgu: "${effectiveQuery}" • ${bList.length} sonuç`;
+              renderFinderResults();
+              return;
+            }
+          } catch {
+            // Fall through to local reference filter
+          }
+
+          // 3) Smart local reference catalog filter + clear Gemini API key guide
+          const tokens = normalizeTr(query).split(/\s+/).filter(Boolean);
+          const localMatches = CURATED_FINDER_CATALOG.filter(item => {
+            if (finderActiveCategory !== 'Tümü' && normalizeTr(item.category) !== normalizeTr(finderActiveCategory)) return false;
+            if (!tokens.length) return true;
+            const hay = normalizeTr(`${item.brand} ${item.series} ${item.category} ${item.catalogCode} ${JSON.stringify(item.specs)} ${item.performanceClass} ${item.usageNote}`);
+            return tokens.some(t => hay.includes(t));
+          });
+
+          finderItems = localMatches.length ? localMatches : CURATED_FINDER_CATALOG;
+          finderSourceLabel = 'YEREL REFERANS';
+          setBoxFeedback(
+            'finderStatusBox',
+            'Canlı Gemini API sorgusu için sağ üstteki "Gemini API Ayarı" butonundan Google AI Studio anahtarınızı kaydedin (veya Apps Script tarafında catalog_search aksiyonunu etkinleştirin). Şu an yerleşik dünya markası referans kayıtları gösteriliyor.',
+            'info'
+          );
+          if (metaText) metaText.textContent = `Yerel referans eşleşmeleri (${finderItems.length} ürün)`;
+          renderFinderResults();
+        } catch (err) {
+          setBoxFeedback('finderStatusBox', `Gemini API arama hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+          btnText.textContent = 'Katalogda Ara';
+        }
+      }
+
+      // Bind Katalog Bulucu Events
+      const finderForm = document.getElementById('finderSearchForm');
+      if (finderForm) finderForm.addEventListener('submit', handleFinderSearch);
+
+      document.querySelectorAll('.finder-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          finderActiveCategory = btn.dataset.finderCat || 'Tümü';
+          document.querySelectorAll('.finder-cat-btn').forEach(b => {
+            const active = b.dataset.finderCat === finderActiveCategory;
+            b.className = active
+              ? 'finder-cat-btn rounded-lg border border-violet-500/45 bg-violet-500/20 px-3 py-1.5 text-xs font-semibold text-violet-200 transition'
+              : 'finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition';
+          });
+          renderFinderResults();
+        });
+      });
+
+      document.querySelectorAll('[data-finder-example]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('finderQueryInput');
+          if (inp) inp.value = btn.dataset.finderExample;
+          handleFinderSearch();
+        });
+      });
+
+      const btnToggleGemini = document.getElementById('btnToggleGeminiConfig');
+      if (btnToggleGemini) {
+        btnToggleGemini.addEventListener('click', () => {
+          document.getElementById('geminiConfigPanel')?.classList.toggle('hidden');
+        });
+      }
+
+      const btnSaveGemini = document.getElementById('btnSaveGeminiKey');
+      if (btnSaveGemini) {
+        btnSaveGemini.addEventListener('click', () => {
+          const k = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+          const m = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+          try {
+            if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k);
+            localStorage.setItem(GEMINI_MODEL_STORAGE, m);
+          } catch {
+            // Ignore
+          }
+          updateGeminiKeyIndicator();
+          document.getElementById('geminiConfigPanel')?.classList.add('hidden');
+          showToast(k ? `Gemini API anahtarı kaydedildi (${m}).` : 'Gemini model tercihi kaydedildi.');
+        });
+      }
+
+      const btnClearGemini = document.getElementById('btnClearGeminiKey');
+      if (btnClearGemini) {
+        btnClearGemini.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(GEMINI_KEY_STORAGE);
+          } catch {
+            // Ignore
+          }
+          const inp = document.getElementById('geminiApiKeyInput');
+          if (inp) inp.value = '';
+          updateGeminiKeyIndicator();
+          showToast('Gemini API anahtarı temizlendi.');
+        });
+      }
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       restoreAuthSession();
       restoreChecklistState();
       recalcCuttingParams();
       renderCatalogCodesPanel();
+      updateGeminiKeyIndicator();
+      renderFinderResults();
       applySidebarState();
       bindEvents();
       registerServiceWorker();
