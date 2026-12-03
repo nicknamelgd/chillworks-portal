@@ -244,6 +244,21 @@
 
       <button
         type="button"
+        data-view="workshop"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <span class="truncate">Atölye</span>
+        </span>
+        <span class="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">CNC</span>
+      </button>
+
+      <button
+        type="button"
         data-view="account"
         data-active="false"
         class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
@@ -835,6 +850,240 @@
     </section>
     </div><!-- /view-archive -->
 
+    <!-- ==================== VIEW 1B: ATÖLYE (CNC HESAPLAYICI & REHBERLER) ==================== -->
+    <section id="view-workshop" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Atölye — CNC Tezgah Araçları</h2>
+            <span class="rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">SAHA MODÜLÜ</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Kesme parametreleri hesaplayıcı, Torx Plus tork tablosu ve Shrink-Fit / Balans / Zero-Point kontrol listesi</p>
+        </div>
+      </div>
+
+      <!-- Operator Daily Shift Summary Card (Auto-populated from live Arsiv) -->
+      <div id="workshopShiftBriefCard" class="glass-panel rounded-2xl border border-emerald-500/30 p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-glow-emerald"></span>
+            <h3 class="text-sm font-bold text-white">Günlük Vardiya Özeti</h3>
+            <span id="workshopBriefDate" class="font-mono text-[11px] text-emerald-300">—</span>
+          </div>
+          <span id="workshopRoleNote" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">Canlı Vardiya Brifingi</span>
+        </div>
+        <div id="workshopBriefBody" class="rounded-xl border border-slate-800/80 bg-obsidian-950/75 p-4 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto">
+          Günlük vardiya brifingi yükleniyor...
+        </div>
+      </div>
+
+      <!-- Tool 1: Cutting Parameters Calculator -->
+      <div class="glass-panel rounded-2xl border border-cyan-500/30 p-5 sm:p-6 space-y-5 shadow-glow-cyan">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300 mb-1">
+              Hesaplayıcı 01
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-white">Kesme Parametreleri Hesaplayıcı</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Takım çapı (D), kesme hızı (Vc), diş sayısı (z) ve diş başı ilerleme (fz) ile anlık devir ve tabla ilerlemesi</p>
+          </div>
+          <!-- Quick ISO Presets -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-calc-preset="12,160,4,0.07" class="rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 px-2.5 py-1 font-mono text-[11px] font-semibold text-sky-300 transition">ISO P Çelik</button>
+            <button type="button" data-calc-preset="12,110,5,0.055" class="rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300 transition">ISO M Paslanmaz</button>
+            <button type="button" data-calc-preset="10,450,3,0.08" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-300 transition">ISO N Alüminyum</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Inputs -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="space-y-1.5">
+              <label for="calcD" class="flex items-center justify-between text-xs font-medium text-slate-300">
+                <span>Takım Çapı (D)</span>
+                <span class="font-mono text-[11px] text-cyan-400">mm</span>
+              </label>
+              <input id="calcD" type="number" step="0.1" min="0.1" value="12" class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-sm font-semibold text-white focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="calcVc" class="flex items-center justify-between text-xs font-medium text-slate-300">
+                <span>Kesme Hızı (V<sub>c</sub>)</span>
+                <span class="font-mono text-[11px] text-cyan-400">m/dk</span>
+              </label>
+              <input id="calcVc" type="number" step="1" min="1" value="120" class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-sm font-semibold text-white focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="calcZ" class="flex items-center justify-between text-xs font-medium text-slate-300">
+                <span>Diş / Ağız Sayısı (z)</span>
+                <span class="font-mono text-[11px] text-cyan-400">adet</span>
+              </label>
+              <input id="calcZ" type="number" step="1" min="1" value="4" class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-sm font-semibold text-white focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="calcFz" class="flex items-center justify-between text-xs font-medium text-slate-300">
+                <span>Diş Başına İlerleme (f<sub>z</sub>)</span>
+                <span class="font-mono text-[11px] text-cyan-400">mm/diş</span>
+              </label>
+              <input id="calcFz" type="number" step="0.005" min="0.001" value="0.06" class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-sm font-semibold text-white focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
+            </div>
+          </div>
+
+          <!-- Instant Live Results -->
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div class="rounded-2xl border border-cyan-500/35 bg-gradient-to-br from-cyan-500/15 via-obsidian-950 to-obsidian-950 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300">Fener Mili Devri (n)</span>
+                <span class="font-mono text-[10px] text-slate-400">n = (1000·Vc)/(π·D)</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="calcResultN" class="font-mono text-2xl sm:text-3xl font-extrabold text-white">3.183</span>
+                <span class="font-mono text-xs font-semibold text-cyan-300">dev/dk (RPM)</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-emerald-500/15 via-obsidian-950 to-obsidian-950 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-300">Tabla İlerlemesi (V<sub>f</sub>)</span>
+                <span class="font-mono text-[10px] text-slate-400">Vf = n · z · fz</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="calcResultVf" class="font-mono text-2xl sm:text-3xl font-extrabold text-white">764</span>
+                <span class="font-mono text-xs font-semibold text-emerald-300">mm/dk</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs text-slate-400">
+          <span class="font-mono text-[11px]">Formüller: <span class="text-slate-300">n = (1000 × Vc) / (π × D)</span> • <span class="text-slate-300">Vf = n × z × fz</span></span>
+          <button id="btnCopyCalc" type="button" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition">
+            Sonuçları Kopyala
+          </button>
+        </div>
+      </div>
+
+      <!-- Tool 2 & Tool 3 Side-by-Side -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Tool 2: Torque & Torx Plus Quick Table -->
+        <div class="xl:col-span-6 glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-sky-300 mb-1">
+                Referans 02
+              </span>
+              <h3 class="text-base font-bold text-white">Tork &amp; Torx Plus Hızlı Tablo</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Takma uç sıkma vidaları için standart sıkma torku ve anahtar kodları</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-obsidian-950/90">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/90">
+                  <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Anahtar Kodu</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Tork Değeri</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Vida Ölçüsü</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase text-slate-300">Kullanım Alanı</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                <tr class="hover:bg-slate-900/50">
+                  <td class="px-3.5 py-3"><span class="rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-1 font-mono text-xs font-bold text-cyan-200">6IP</span></td>
+                  <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">0.6 Nm</td>
+                  <td class="px-3.5 py-3 font-mono text-slate-200">M1.8 / M2.0</td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Mikro &amp; hassas küçük uçlar</td>
+                </tr>
+                <tr class="bg-slate-900/30 hover:bg-slate-900/50">
+                  <td class="px-3.5 py-3"><span class="rounded-lg border border-sky-500/35 bg-sky-500/15 px-2.5 py-1 font-mono text-xs font-bold text-sky-200">8IP</span></td>
+                  <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">1.2 Nm</td>
+                  <td class="px-3.5 py-3 font-mono text-slate-200">M2.5</td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Küçük köşe freze &amp; tornalama</td>
+                </tr>
+                <tr class="hover:bg-slate-900/50">
+                  <td class="px-3.5 py-3"><span class="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-200">15IP</span></td>
+                  <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">3.0 Nm</td>
+                  <td class="px-3.5 py-3 font-mono text-slate-200">M3.5 / M4</td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Standart köşe &amp; kaba frezeler</td>
+                </tr>
+                <tr class="bg-slate-900/30 hover:bg-slate-900/50">
+                  <td class="px-3.5 py-3"><span class="rounded-lg border border-rose-500/35 bg-rose-500/15 px-2.5 py-1 font-mono text-xs font-bold text-rose-200">20IP</span></td>
+                  <td class="px-3.5 py-3 font-mono font-bold text-emerald-300">5.0 Nm</td>
+                  <td class="px-3.5 py-3 font-mono text-slate-200">M5</td>
+                  <td class="px-3.5 py-3 text-xs text-slate-400">Ağır talaş &amp; tarama kafaları</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-xl border border-amber-500/25 bg-amber-950/20 px-3.5 py-2.5 text-xs text-amber-200/85 leading-relaxed">
+            <strong>Saha Notu:</strong> Kalibreli tork tornavidası "klik" uyarısı verdikten sonra zorlama yapmayın. Aşınmış veya kaynamış uç vidalarını her 2-3 uç değişiminde yenileyin ve yüksek ısı montaj pastası kullanın.
+          </div>
+        </div>
+
+        <!-- Tool 3: Shrink-Fit & Balance Interactive Checklist -->
+        <div class="xl:col-span-6 glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300 mb-1">
+                Kontrol Listesi 03
+              </span>
+              <h3 class="text-base font-bold text-white">Shrink-Fit &amp; Balans Kontrol Listesi</h3>
+              <p class="text-xs text-slate-400 mt-0.5">HSK-A63 / BT40 G2.5 balans, indüksiyon ısıtma/soğutma ve zero-point bağlama pimi</p>
+            </div>
+            <button id="btnResetChecklist" type="button" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition">
+              Sıfırla
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Vardiya Hazırlık Durumu</span>
+              <span id="checklistProgressText" class="font-bold text-emerald-300">0 / 7 tamamlandı</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+              <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Checkboxes -->
+          <div id="workshopChecklist" class="space-y-2.5">
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="balans_g25" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">HSK-A63 / BT40 Balans Limiti (G2.5 @ 25.000 RPM):</strong> Tutucu + kesici takım grubu balans tezgahında G2.5 25.000 rpm limitinde doğrulandı.</span>
+            </label>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="konik_temizlik" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Konik &amp; Şaft Temizliği:</strong> HSK-A63 / BT40 konik yüzeyi, alın teması ve karbür şaft yağsız tiftiksiz bezle temizlendi.</span>
+            </label>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="induksiyon_isitma" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">İndüksiyon Isıtma Süresi &amp; Ferit Halka:</strong> Çapa uygun ferit halka takıldı; yalnızca önerilen 4–7 sn ısıtma süresi uygulanıp aşırı kızartmadan kaçınıldı.</span>
+            </label>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="sogutma_isg" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Soğutma Süresi &amp; İSG Uyarısı:</strong> Sıcak shrink tutucu çıplak elle tutulmadı; aktif soğutma istasyonunda 30–60 sn tam soğuma döngüsü tamamlandı.</span>
+            </label>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="salgi_kontrol" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">3xD Salgı Ölçümü:</strong> Takım ön ayar (presetter) cihazında salgı ≤ 0.003–0.005 mm ve takım boyu telafisi doğrulandı.</span>
+            </label>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="zeropoint_pim" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Zero-Point Bağlama Pimi &amp; O-Ring:</strong> Sıfır nokta (zero-point) çekme pimi yüzeyinde ezilme/çizik yok, O-ring sağlam ve katalog torkunda sıkılı.</span>
+            </label>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950/75 hover:border-cyan-500/35 p-3 cursor-pointer transition">
+              <input type="checkbox" data-check-id="zeropoint_kilit" class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500/40" />
+              <span class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Zero-Point Modül Basınç &amp; Oturma:</strong> Alıcı modül hava ile temizlendi, kilit basıncı (≥ 6 bar) ve palet tam oturma kontrolü yapıldı.</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 2: HESAP AYRINTILARI & E-POSTA ONAYI ==================== -->
     <section id="view-account" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1385,14 +1634,14 @@
       <!-- Admin Global Feedback -->
       <div id="adminFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
 
-      <!-- Registered Users Table -->
+      <!-- Registered Users & Role Management Table -->
       <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4 bg-obsidian-950/60">
           <div class="flex items-center gap-2.5">
-            <h3 class="text-sm font-bold text-white">Kayıtlı Üyeler</h3>
+            <h3 class="text-sm font-bold text-white">Kullanıcı &amp; Rol Yönetimi</h3>
             <span id="adminUserCount" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">0</span>
           </div>
-          <span class="text-[11px] text-slate-500">Onayla • Askıya Al • Sil</span>
+          <span class="text-[11px] text-slate-500">Rol Ata (Operatör / Takımhane / Admin) • Onayla • Askıya Al • Sil</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -1401,7 +1650,7 @@
               <tr class="border-b border-slate-800 bg-slate-900/70">
                 <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kullanıcı</th>
                 <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">E-Posta</th>
-                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Rol</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Rol Atama</th>
                 <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Durum</th>
                 <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-right">İşlemler</th>
               </tr>
@@ -3453,6 +3702,7 @@
 
       function renderAll() {
         updateCountersAndKPIs();
+        renderWorkshopBriefing();
 
         const meta = TAB_META[state.activeTab];
         document.getElementById('activeTabHeading').textContent = meta.title;
@@ -3728,13 +3978,32 @@
       }
 
       // =========================================================================
-      // BACKEND APPS SCRIPT CLIENT, SIDEBAR & AUTH SYSTEM
+      // BACKEND APPS SCRIPT CLIENT, RBAC (Admin / Takımhane / Operatör), SIDEBAR & AUTH
       // =========================================================================
+      function normalizeRoleName(rawRole, username = '') {
+        const u = String(username || '').trim().toLowerCase();
+        if (u && u === CONFIG.ADMIN_USERNAME.toLowerCase()) return 'Admin';
+        const n = normalizeTr(rawRole || '');
+        if (/(admin|yonetici)/.test(n)) return 'Admin';
+        if (/(operator)/.test(n)) return 'Operatör';
+        if (/(takimhane|toolroom|muhendis|engineer|member|uye)/.test(n)) return 'Takımhane';
+        return 'Operatör';
+      }
+
+      function getUserRole() {
+        if (!state.currentUser) return 'Misafir';
+        return normalizeRoleName(state.userProfile.role, state.currentUser);
+      }
+
       function isAdminUser() {
         return Boolean(
           state.currentUser &&
-          state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()
+          (state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase() || getUserRole() === 'Admin')
         );
+      }
+
+      function isOperatorUser() {
+        return Boolean(state.currentUser && getUserRole() === 'Operatör');
       }
 
       async function callBackendApi(payload) {
@@ -3828,15 +4097,15 @@
       }
 
       function setActiveView(viewName) {
-        const allowed = ['archive', 'account', 'help', 'download', 'admin'];
+        const allowed = ['archive', 'workshop', 'account', 'help', 'download', 'admin'];
         let target = allowed.includes(viewName) ? viewName : 'archive';
         if (target === 'admin' && !isAdminUser()) {
-          target = 'archive';
+          target = isOperatorUser() ? 'workshop' : 'archive';
           showToast('Yönetici Paneli yalnızca yetkili yönetici (@nicknamelgd) içindir.', 'error');
         }
         state.activeView = target;
 
-        ['archive', 'account', 'help', 'download', 'admin'].forEach(v => {
+        ['archive', 'workshop', 'account', 'help', 'download', 'admin'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.classList.toggle('hidden', v !== target);
         });
@@ -3845,7 +4114,10 @@
           btn.dataset.active = btn.dataset.view === target ? 'true' : 'false';
         });
 
-        if (target === 'account') {
+        if (target === 'workshop') {
+          recalcCuttingParams();
+          renderWorkshopBriefing();
+        } else if (target === 'account') {
           renderAccountView();
           if (state.currentUser) loadUserProfile();
         } else if (target === 'help') {
@@ -3879,20 +4151,41 @@
         }, 3800);
       }
 
+      function applyRbacUI() {
+        const role = getUserRole();
+        const admin = isAdminUser();
+        const operator = isOperatorUser();
+
+        const navAdminSection = document.getElementById('navAdminSection');
+        if (navAdminSection) navAdminSection.classList.toggle('hidden', !admin);
+
+        // Hide admin diagnostics & archive editing/upload controls for Operator (simplified shop-floor UI)
+        const connBtn = document.getElementById('btnConnectionModal');
+        if (connBtn) connBtn.classList.toggle('hidden', operator);
+
+        const localUploadLabels = document.querySelectorAll('label[for="localFileInput"], #btnToggleDemo');
+        localUploadLabels.forEach(el => el.classList.toggle('hidden', operator));
+
+        const workshopRoleNote = document.getElementById('workshopRoleNote');
+        if (workshopRoleNote) {
+          workshopRoleNote.textContent = operator ? 'Operatör Sade Modu • Günlük Vardiya Özeti' : `Aktif Rol: ${role}`;
+        }
+      }
+
       function renderAuthHeader() {
         const guestEl = document.getElementById('authGuestControls');
         const userEl = document.getElementById('authUserControls');
         const handleEl = document.getElementById('userBadgeHandle');
         const lockBanner = document.getElementById('guestLockBanner');
-        const navAdminSection = document.getElementById('navAdminSection');
         const sbName = document.getElementById('sidebarUserName');
         const sbSub = document.getElementById('sidebarUserSub');
         const sbRole = document.getElementById('sidebarRoleBadge');
 
+        const role = getUserRole();
         const admin = isAdminUser();
-        if (navAdminSection) {
-          navAdminSection.classList.toggle('hidden', !admin);
-        }
+        const operator = isOperatorUser();
+
+        applyRbacUI();
 
         if (state.currentUser) {
           guestEl.classList.add('hidden');
@@ -3904,9 +4197,11 @@
           if (sbName) sbName.textContent = `@${state.currentUser}`;
           if (sbSub) sbSub.textContent = state.userProfile.email || (state.userProfile.emailVerified ? 'E-posta onaylı' : 'Oturum açık');
           if (sbRole) {
-            sbRole.textContent = admin ? 'YÖNETİCİ' : 'ÜYE';
+            sbRole.textContent = role.toLocaleUpperCase('tr-TR');
             sbRole.className = admin
               ? 'shrink-0 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300'
+              : operator
+              ? 'shrink-0 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300'
               : 'shrink-0 rounded-md border border-cyan-500/35 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300';
           }
         } else {
@@ -3936,7 +4231,7 @@
               username: state.currentUser,
               email: state.userProfile.email || '',
               emailVerified: Boolean(state.userProfile.emailVerified),
-              role: isAdminUser() ? 'admin' : (state.userProfile.role || 'member'),
+              role: getUserRole(),
               status: state.userProfile.status || 'active',
               loggedInAt: new Date().toISOString(),
             })
@@ -3951,16 +4246,22 @@
         const clean = String(username || '').trim().replace(/^@+/, '');
         if (!clean) return;
         state.currentUser = clean;
+        const resolvedRole = normalizeRoleName(extra.role || state.userProfile.role || 'Operatör', clean);
         state.userProfile = {
           email: String(extra.email ?? state.userProfile.email ?? '').trim(),
           emailVerified: Boolean(extra.emailVerified ?? extra.verified ?? extra.email_verified ?? state.userProfile.emailVerified),
-          role: clean.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase() ? 'admin' : String(extra.role || state.userProfile.role || 'member'),
+          role: resolvedRole,
           status: String(extra.status || state.userProfile.status || 'active'),
         };
         persistAuthState();
         renderAuthHeader();
         renderAccountView();
         renderAll();
+
+        // Operator role lands directly on simplified Atölye & Daily Shift Summary view
+        if (resolvedRole === 'Operatör' && !state.pendingDetailItemId) {
+          setActiveView('workshop');
+        }
       }
 
       function restoreAuthSession() {
@@ -3973,18 +4274,24 @@
               state.userProfile = {
                 email: String(parsed.email || '').trim(),
                 emailVerified: Boolean(parsed.emailVerified),
-                role: state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase() ? 'admin' : String(parsed.role || 'member'),
+                role: normalizeRoleName(parsed.role || 'Operatör', state.currentUser),
                 status: String(parsed.status || 'active'),
               };
             }
           } else {
             const plain = localStorage.getItem('chillworks_username');
-            if (plain) state.currentUser = plain.trim().replace(/^@+/, '');
+            if (plain) {
+              state.currentUser = plain.trim().replace(/^@+/, '');
+              state.userProfile.role = normalizeRoleName('', state.currentUser);
+            }
           }
         } catch {
           state.currentUser = null;
         }
         renderAuthHeader();
+        if (isOperatorUser()) {
+          setActiveView('workshop');
+        }
       }
 
       function logoutUser() {
@@ -4039,10 +4346,13 @@
         const emailInput = document.getElementById('accEmailInput');
         if (emailInput && !emailInput.value && email) emailInput.value = email;
 
+        const role = getUserRole();
         const roleBadge = document.getElementById('accRoleBadge');
-        roleBadge.textContent = admin ? 'YÖNETİCİ (ADMIN)' : 'ÜYE';
-        roleBadge.className = admin
+        roleBadge.textContent = role === 'Admin' ? 'ADMİN' : role.toLocaleUpperCase('tr-TR');
+        roleBadge.className = role === 'Admin'
           ? 'rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300'
+          : role === 'Operatör'
+          ? 'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300'
           : 'rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300';
 
         const emailBadge = document.getElementById('accEmailStatusBadge');
@@ -4068,7 +4378,7 @@
             state.userProfile = {
               email: String(p.email || state.userProfile.email || '').trim(),
               emailVerified: Boolean(p.emailVerified ?? p.email_verified ?? p.verified ?? state.userProfile.emailVerified),
-              role: isAdminUser() ? 'admin' : String(p.role || state.userProfile.role || 'member'),
+              role: normalizeRoleName(p.role || state.userProfile.role, state.currentUser),
               status: String(p.status || state.userProfile.status || 'active'),
             };
             persistAuthState();
@@ -4310,7 +4620,7 @@
           const email = String(u.email || u.eposta || '').trim();
           const verified = Boolean(u.emailVerified ?? u.email_verified ?? u.verified ?? u.epostaOnayli);
           const isTargetAdmin = uname.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase();
-          const role = isTargetAdmin ? 'YÖNETİCİ' : String(u.role || u.rol || 'ÜYE').toUpperCase();
+          const currentRole = normalizeRoleName(u.role || u.rol || 'Operatör', uname);
           const statusRaw = String(u.status || u.durum || 'active').trim();
           const stNorm = normalizeTr(statusRaw);
 
@@ -4336,9 +4646,19 @@
                 ${email ? `<span class="text-[10px] font-mono ${verified ? 'text-emerald-400' : 'text-amber-400'}">${verified ? '✓ Onaylı' : 'Onay bekliyor'}</span>` : ''}
               </td>
               <td class="px-4 py-3 whitespace-nowrap">
-                <span class="rounded-md border ${isTargetAdmin ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-slate-700 bg-slate-900 text-slate-300'} px-2 py-0.5 font-mono text-[10px] font-bold">
-                  ${escapeHtml(role)}
-                </span>
+                ${isTargetAdmin
+                  ? '<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-300">ADMİN</span>'
+                  : `
+                    <div class="inline-flex items-center gap-1.5">
+                      <select data-role-select="${escapeHtml(uname)}" aria-label="@${escapeHtml(uname)} rolü" class="rounded-lg border border-slate-700 bg-obsidian-950 px-2.5 py-1 font-mono text-[11px] text-slate-200 focus:border-cyan-500/70 focus:outline-none">
+                        <option value="Operatör" ${currentRole === 'Operatör' ? 'selected' : ''}>Operatör</option>
+                        <option value="Takımhane" ${currentRole === 'Takımhane' ? 'selected' : ''}>Takımhane</option>
+                        <option value="Admin" ${currentRole === 'Admin' ? 'selected' : ''}>Admin</option>
+                      </select>
+                      <button type="button" data-admin-role-save="${escapeHtml(uname)}" class="rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition">Kaydet</button>
+                    </div>
+                  `
+                }
               </td>
               <td class="px-4 py-3 whitespace-nowrap">
                 <span class="rounded-md border ${statusCls} px-2 py-0.5 font-mono text-[10px] font-semibold">
@@ -4360,6 +4680,30 @@
             </tr>
           `;
         }).join('');
+      }
+
+      async function handleAdminRoleSave(targetUser, newRole) {
+        if (!isAdminUser() || !targetUser || !newRole) return;
+        setBoxFeedback('adminFeedback', `@${targetUser} için rol "${newRole}" olarak güncelleniyor...`, 'info');
+        try {
+          const { ok, message, data } = await callBackendApi({
+            action: 'admin_user_action',
+            username: state.currentUser,
+            targetUser,
+            subAction: 'set_role',
+            role: newRole,
+          });
+          const serverMsg = String(data?.message || message || '').trim();
+          if (!ok) {
+            setBoxFeedback('adminFeedback', serverMsg || `@${targetUser} rolü güncellenemedi.`, 'error');
+            return;
+          }
+          setBoxFeedback('adminFeedback', serverMsg || `@${targetUser} kullanıcısının rolü "${newRole}" olarak kaydedildi.`, 'success');
+          showToast(serverMsg || `@${targetUser} → ${newRole}`);
+          loadAdminDashboard();
+        } catch (err) {
+          setBoxFeedback('adminFeedback', `Rol güncelleme hatası: ${err?.message || err}`, 'error');
+        }
       }
 
       function renderAdminSupportList() {
@@ -4926,10 +5270,68 @@
         document.getElementById('btnAdminRefreshAll').addEventListener('click', loadAdminDashboard);
         document.getElementById('btnTriggerBriefing').addEventListener('click', handleTriggerBriefing);
         document.getElementById('adminUsersTableBody').addEventListener('click', e => {
+          const roleSaveBtn = e.target.closest('[data-admin-role-save]');
+          if (roleSaveBtn) {
+            const targetUser = roleSaveBtn.dataset.adminRoleSave;
+            const row = roleSaveBtn.closest('tr');
+            const selectEl = row ? row.querySelector('[data-role-select]') : null;
+            if (selectEl) handleAdminRoleSave(targetUser, selectEl.value);
+            return;
+          }
           const btn = e.target.closest('[data-admin-action]');
           if (!btn) return;
           handleAdminUserAction(btn.dataset.adminAction, btn.dataset.targetUser);
         });
+
+        // Atölye (Workshop) tools events
+        ['calcD', 'calcVc', 'calcZ', 'calcFz'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', recalcCuttingParams);
+        });
+        document.querySelectorAll('[data-calc-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const parts = btn.dataset.calcPreset.split(',');
+            if (parts.length === 4) {
+              document.getElementById('calcD').value = parts[0];
+              document.getElementById('calcVc').value = parts[1];
+              document.getElementById('calcZ').value = parts[2];
+              document.getElementById('calcFz').value = parts[3];
+              recalcCuttingParams();
+            }
+          });
+        });
+        const btnCopyCalc = document.getElementById('btnCopyCalc');
+        if (btnCopyCalc) {
+          btnCopyCalc.addEventListener('click', async () => {
+            const d = document.getElementById('calcD').value;
+            const vc = document.getElementById('calcVc').value;
+            const z = document.getElementById('calcZ').value;
+            const fz = document.getElementById('calcFz').value;
+            const n = document.getElementById('calcResultN').textContent;
+            const vf = document.getElementById('calcResultVf').textContent;
+            const txt = `Chillworks Atölye Kesme Parametreleri\nD=${d} mm | Vc=${vc} m/dk | z=${z} | fz=${fz} mm/diş\nDevir (n): ${n} dev/dk | Tabla İlerlemesi (Vf): ${vf} mm/dk`;
+            try {
+              await navigator.clipboard.writeText(txt);
+              showToast('Kesme parametreleri panoya kopyalandı.');
+            } catch {
+              // Ignore
+            }
+          });
+        }
+        const checklistContainer = document.getElementById('workshopChecklist');
+        if (checklistContainer) {
+          checklistContainer.addEventListener('change', saveChecklistState);
+        }
+        const btnResetChecklist = document.getElementById('btnResetChecklist');
+        if (btnResetChecklist) {
+          btnResetChecklist.addEventListener('click', () => {
+            document.querySelectorAll('#workshopChecklist input[type="checkbox"]').forEach(cb => {
+              cb.checked = false;
+            });
+            saveChecklistState();
+            showToast('Shrink-Fit & Balans kontrol listesi sıfırlandı.');
+          });
+        }
         // PWA Install prompt handler
         let deferredInstallPrompt = null;
         window.addEventListener('beforeinstallprompt', e => {
@@ -5139,9 +5541,100 @@
       }
 
       // =========================================================================
+      // ATÖLYE (WORKSHOP) TOOLS: CALCULATOR, CHECKLIST & DAILY SHIFT BRIEFING
+      // =========================================================================
+      const CHECKLIST_STORAGE_KEY = 'chillworks_workshop_checklist';
+
+      function recalcCuttingParams() {
+        const D = parseFloat(document.getElementById('calcD')?.value || '0');
+        const Vc = parseFloat(document.getElementById('calcVc')?.value || '0');
+        const z = parseFloat(document.getElementById('calcZ')?.value || '0');
+        const fz = parseFloat(document.getElementById('calcFz')?.value || '0');
+
+        const nEl = document.getElementById('calcResultN');
+        const vfEl = document.getElementById('calcResultVf');
+        if (!nEl || !vfEl) return;
+
+        if (D > 0 && Vc > 0) {
+          const n = (1000 * Vc) / (Math.PI * D);
+          nEl.textContent = Math.round(n).toLocaleString('tr-TR');
+          if (z > 0 && fz > 0) {
+            const vf = n * z * fz;
+            vfEl.textContent = Math.round(vf).toLocaleString('tr-TR');
+          } else {
+            vfEl.textContent = '—';
+          }
+        } else {
+          nEl.textContent = '—';
+          vfEl.textContent = '—';
+        }
+      }
+
+      function updateChecklistProgress() {
+        const boxes = Array.from(document.querySelectorAll('#workshopChecklist input[type="checkbox"]'));
+        const checked = boxes.filter(b => b.checked).length;
+        const pct = boxes.length ? Math.round((checked / boxes.length) * 100) : 0;
+        const txt = document.getElementById('checklistProgressText');
+        const bar = document.getElementById('checklistProgressBar');
+        if (txt) txt.textContent = `${checked} / ${boxes.length} tamamlandı (%${pct})`;
+        if (bar) bar.style.width = `${pct}%`;
+      }
+
+      function saveChecklistState() {
+        const stateMap = {};
+        document.querySelectorAll('#workshopChecklist input[type="checkbox"]').forEach(cb => {
+          stateMap[cb.dataset.checkId] = cb.checked;
+        });
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(stateMap));
+        } catch {
+          // Ignore
+        }
+        updateChecklistProgress();
+      }
+
+      function restoreChecklistState() {
+        try {
+          const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+          if (raw) {
+            const map = JSON.parse(raw);
+            document.querySelectorAll('#workshopChecklist input[type="checkbox"]').forEach(cb => {
+              if (Object.prototype.hasOwnProperty.call(map, cb.dataset.checkId)) {
+                cb.checked = Boolean(map[cb.dataset.checkId]);
+              }
+            });
+          }
+        } catch {
+          // Ignore
+        }
+        updateChecklistProgress();
+      }
+
+      function renderWorkshopBriefing() {
+        const bodyEl = document.getElementById('workshopBriefBody');
+        const dateEl = document.getElementById('workshopBriefDate');
+        if (!bodyEl) return;
+
+        const briefings = sortRecords(state.records.filter(r => r.category === 'brifing'));
+        const latest = briefings[0] || sortRecords(state.records)[0];
+
+        if (!latest) {
+          if (dateEl) dateEl.textContent = '—';
+          bodyEl.textContent = 'Henüz yayınlanmış günlük vardiya özeti bulunmuyor.';
+          return;
+        }
+
+        if (dateEl) dateEl.textContent = formatDateTr(latest.date);
+        const text = latest.tamBrifing || latest.content || latest.summary || '';
+        bodyEl.innerHTML = formatRichTextHtml(text);
+      }
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       restoreAuthSession();
+      restoreChecklistState();
+      recalcCuttingParams();
       applySidebarState();
       bindEvents();
       registerServiceWorker();
