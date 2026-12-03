@@ -1230,8 +1230,9 @@
             class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-violet-500/70 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           />
           <select id="geminiModelSelect" aria-label="Gemini modeli" class="rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-200 focus:border-violet-500/70 focus:outline-none">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Yedek)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
           </select>
           <button id="btnSaveGeminiKey" type="button" class="rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs px-4 py-2 transition">Kaydet</button>
           <button id="btnClearGeminiKey" type="button" class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 transition">Temizle</button>
@@ -6801,15 +6802,28 @@
       let finderItems = [...CURATED_FINDER_CATALOG];
       let finderSourceLabel = 'REFERANS KATALOG';
 
+      const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+      const GEMINI_FALLBACK_MODEL = 'gemini-3.8-flash';
+
+      function normalizeGeminiModel(rawModel) {
+        const m = String(rawModel || '').trim();
+        if (!m || /^gemini-2\.0-/i.test(m)) return GEMINI_DEFAULT_MODEL;
+        return m;
+      }
+
       function updateGeminiKeyIndicator() {
         const dot = document.getElementById('geminiKeyDot');
         const input = document.getElementById('geminiApiKeyInput');
         const modelSel = document.getElementById('geminiModelSelect');
         let savedKey = '';
-        let savedModel = 'gemini-2.5-flash';
+        let savedModel = GEMINI_DEFAULT_MODEL;
         try {
           savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-          savedModel = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+          const storedModel = localStorage.getItem(GEMINI_MODEL_STORAGE);
+          savedModel = normalizeGeminiModel(storedModel);
+          if (storedModel && /^gemini-2\.0-/i.test(storedModel)) {
+            localStorage.setItem(GEMINI_MODEL_STORAGE, GEMINI_DEFAULT_MODEL);
+          }
         } catch {
           // Ignore
         }
@@ -6963,6 +6977,29 @@
         }).join('');
       }
 
+      async function requestGeminiModel(apiKey, modelName, prompt) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+
+        let raw = null;
+        try {
+          raw = await res.json();
+        } catch {
+          raw = null;
+        }
+        return { res, raw };
+      }
+
       async function queryGeminiDirect(apiKey, model, userQuery, category) {
         const prompt =
           `Sen uzman bir CNC talaşlı imalat ve kesici takım / takım tutucu katalog mühendisisin.\n` +
@@ -6976,22 +7013,21 @@
           `JSON Şeması:\n` +
           `[{"brand":"Marka","series":"Seri Adı","category":"${category === 'Tümü' ? 'Tutucular|Parmak Frezeler|Tarama/Kenar Frezeler|Matkaplar|Sıfır Nokta / Bağlama|Torx Plus Vidalar' : category}","catalogCode":"SAF_SIPARIS_KODU","specs":{"cap":"...","l2":"...","balans":"...","salgi":"...","kaplama":"...","sogutma":"..."},"performanceClass":"Kaba / Yarı-Finiş / Finiş / Yüksek Hız / Titreşim Sönümleme","usageNote":"Kısa teknik kullanım yorumu"}]`;
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.2,
-              responseMimeType: 'application/json',
-            },
-          }),
-        });
+        const primaryModel = normalizeGeminiModel(model);
+        let usedModel = primaryModel;
+        let usedFallback = false;
 
-        const raw = await res.json();
+        let { res, raw } = await requestGeminiModel(apiKey, primaryModel, prompt);
+
+        // If primary model returns HTTP 404 or 503, automatically fallback to gemini-3.8-flash
+        if ((res.status === 404 || res.status === 503) && primaryModel !== GEMINI_FALLBACK_MODEL) {
+          usedModel = GEMINI_FALLBACK_MODEL;
+          usedFallback = true;
+          ({ res, raw } = await requestGeminiModel(apiKey, GEMINI_FALLBACK_MODEL, prompt));
+        }
+
         if (!res.ok) {
-          throw new Error(raw?.error?.message || `Gemini API HTTP ${res.status}`);
+          throw new Error(raw?.error?.message || `Gemini API HTTP ${res.status} (${usedModel})`);
         }
         const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const parsed = tryParseJsonString(text);
@@ -6999,7 +7035,7 @@
         if (!arr || !arr.length) {
           throw new Error('Gemini API geçerli ürün listesi döndürmedi.');
         }
-        return arr;
+        return { items: arr, usedModel, usedFallback };
       }
 
       async function handleFinderSearch(e) {
@@ -7021,10 +7057,10 @@
 
         const effectiveQuery = query || `${finderActiveCategory} için önde gelen dünya markaları karşılaştırması`;
         let apiKey = '';
-        let model = 'gemini-2.5-flash';
+        let model = GEMINI_DEFAULT_MODEL;
         try {
           apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-          model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+          model = normalizeGeminiModel(localStorage.getItem(GEMINI_MODEL_STORAGE));
         } catch {
           // Ignore
         }
@@ -7037,10 +7073,16 @@
         try {
           // 1) Direct Gemini API if user configured local API key
           if (apiKey) {
-            const results = await queryGeminiDirect(apiKey, model, effectiveQuery, finderActiveCategory);
+            const { items: results, usedModel, usedFallback } = await queryGeminiDirect(apiKey, model, effectiveQuery, finderActiveCategory);
             finderItems = results;
-            finderSourceLabel = `GEMINI AI (${model})`;
-            setBoxFeedback('finderStatusBox', `Gemini API üzerinden "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü listelendi.`, 'success');
+            finderSourceLabel = usedFallback ? `GEMINI AI (${usedModel} • YEDEK)` : `GEMINI AI (${usedModel})`;
+            setBoxFeedback(
+              'finderStatusBox',
+              usedFallback
+                ? `Birincil model yanıt vermediği için yedek "${usedModel}" ile "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü listelendi.`
+                : `Gemini API (${usedModel}) üzerinden "${effectiveQuery}" sorgusuna uygun ${results.length} gerçek katalog ürünü listelendi.`,
+              'success'
+            );
             if (metaText) metaText.textContent = `Sorgu: "${effectiveQuery}" • ${results.length} karşılaştırmalı sonuç`;
             renderFinderResults();
             return;
@@ -7053,6 +7095,8 @@
               username: state.currentUser || 'misafir',
               query: effectiveQuery,
               category: finderActiveCategory,
+              model,
+              fallbackModel: GEMINI_FALLBACK_MODEL,
             });
             const bList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items;
             if (backendRes.ok && Array.isArray(bList) && bList.length > 0) {
@@ -7130,7 +7174,7 @@
       if (btnSaveGemini) {
         btnSaveGemini.addEventListener('click', () => {
           const k = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
-          const m = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+          const m = normalizeGeminiModel(document.getElementById('geminiModelSelect')?.value);
           try {
             if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k);
             localStorage.setItem(GEMINI_MODEL_STORAGE, m);
