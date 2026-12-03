@@ -24,6 +24,8 @@
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PDF.js CDN (Client-side transient RAM rendering for multi-page technical drawing PDFs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -303,6 +305,22 @@
       </button>
 
       <button
+        id="navItemToolroom"
+        type="button"
+        data-view="toolroom"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span class="truncate">Takımhane Bildirimleri</span>
+        </span>
+        <span id="sidebarToolroomBadge" class="hidden min-w-[20px] text-center rounded-full bg-rose-500 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-white shadow-sm">0</span>
+      </button>
+
+      <button
         type="button"
         data-view="account"
         data-active="false"
@@ -430,6 +448,20 @@
 
         <!-- Right Controls -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Takımhane Bildirimleri Top Header Button + Live Red Counter Badge -->
+          <button
+            id="btnHeaderToolroomAlerts"
+            type="button"
+            class="relative inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200 transition active:scale-95"
+            title="Takımhane Hazırlık Bildirimlerini Aç"
+          >
+            <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            <span class="hidden md:inline">Takımhane Bildirimleri</span>
+            <span id="headerToolroomBadge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-rose-500 px-1.5 font-mono text-[10px] font-extrabold text-white">0</span>
+          </button>
+
           <!-- Connection Status Pill -->
           <button
             id="btnConnectionModal"
@@ -1383,7 +1415,7 @@
               <input
                 id="drawingFileInput"
                 type="file"
-                accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+                accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf"
                 class="hidden"
               />
               <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 group-hover:scale-105 transition">
@@ -1392,12 +1424,25 @@
                 </svg>
               </div>
               <div class="space-y-1">
-                <p class="text-sm font-bold text-white">Teknik Resmi Sürükleyip Bırakın</p>
-                <p class="text-xs text-slate-400">veya dosya seçmek için tıklayın (<span class="font-mono text-cyan-300">PNG, JPG, WEBP</span>)</p>
+                <p class="text-sm font-bold text-white">Teknik Resmi veya PDF'i Sürükleyip Bırakın</p>
+                <p class="text-xs text-slate-400">veya dosya seçmek için tıklayın (<span class="font-mono text-cyan-300">PNG, JPG, WEBP, PDF</span>)</p>
               </div>
               <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] text-slate-300">
-                Dosya Seç / Panodan Yapıştır (Ctrl+V)
+                Dosya Seç / PDF Sayfa Seçici / Ctrl+V
               </span>
+            </div>
+
+            <!-- PDF.js Multi-Page Selector (Appears automatically for PDF drawings) -->
+            <div id="drawingPdfControls" class="hidden rounded-xl border border-violet-500/35 bg-violet-950/20 px-3.5 py-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-violet-300">PDF.js Sayfa Seçici</span>
+                <span id="drawingPdfPageTotal" class="font-mono text-[10px] text-slate-400">1 / 1 sayfa</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnPdfPrevPage" type="button" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 transition">‹ Önceki</button>
+                <select id="drawingPdfPageSelect" aria-label="PDF Sayfası Seç" class="flex-1 rounded-lg border border-violet-500/35 bg-obsidian-950 px-2.5 py-1 font-mono text-xs text-violet-200 focus:border-violet-400 focus:outline-none"></select>
+                <button id="btnPdfNextPage" type="button" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 transition">Sonraki ›</button>
+              </div>
             </div>
 
             <!-- Selected File Metadata -->
@@ -1553,28 +1598,111 @@
           </div>
         </div>
 
-        <!-- TABLO 4: Önerilen Kesici Takım, Matkap ve Tutucu Listesi (Saf Katalog Kodlarıyla) -->
+        <!-- TABLO 4: Operasyon Bazlı Ayrıntılı Takım ve Tutucu Reçetesi -->
         <div class="glass-panel rounded-2xl border border-emerald-500/35 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-obsidian-950/75 px-5 py-3.5">
             <div class="flex items-center gap-2">
               <span class="rounded bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">TABLO 4</span>
-              <h3 class="text-xs sm:text-sm font-bold text-white">Önerilen Kesici Takım, Matkap ve Tutucu Listesi (Saf Katalog Kodları)</h3>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Operasyon Bazlı Takım &amp; Tutucu Reçetesi (Saf Katalog Kodları &amp; Sıkma Torku)</h3>
             </div>
-            <span id="drawingT4Count" class="font-mono text-[11px] text-emerald-300">0 öneri</span>
+            <span id="drawingT4Count" class="font-mono text-[11px] text-emerald-300">0 operasyon</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/80">
-                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Operasyon</th>
-                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Marka &amp; Takım / Tutucu</th>
-                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Saf Katalog Kodu</th>
-                  <th class="px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Uygulama &amp; Parametre Notu</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Operasyon Adı</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">İlgili Ölçü</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200">Kesici Takım / Matkap / Kılavuz Tipi</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">Çap &amp; l2 Boyu</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">Önerilen Tutucu Tipi</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Saf Üretici Katalog Kodu</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">Sıkma Torku</th>
                 </tr>
               </thead>
               <tbody id="drawingTable4Body" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Takımhaneye Hazırlık Bildirimi Gönder Kartı -->
+        <div class="glass-panel rounded-2xl border border-rose-500/35 bg-gradient-to-r from-rose-950/25 via-obsidian-900 to-obsidian-950 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200">TAKIMHANE HAZIRLIK TALEBİ</span>
+                <span class="font-mono text-[10px] text-emerald-300">🔒 Görsel Gönderilmez — Yalnızca Takım Listesi</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white mt-1">Takımhaneye Hazırlık Bildirimi Gönder</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Tezgah ve parça kodunu girerek yukarıdaki takım/tutucu reçetesini anında Takımhane ekranına bildirim olarak iletin.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="drawingMachinePartInput"
+              type="text"
+              autocomplete="off"
+              placeholder='Tezgah / Parça Kodu (Örn: DMU-50 / Gövde-4140-RevB)'
+              class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+            />
+            <button
+              id="btnSendToolroomAlert"
+              type="button"
+              class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 transition active:scale-95"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span id="btnSendToolroomAlertText">Takımhaneye Hazırlık Bildirimi Gönder</span>
+            </button>
+          </div>
+
+          <div id="drawingToolroomFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1F: TAKIMHANE BİLDİRİMLERİ PANELİ ==================== -->
+    <section id="view-toolroom" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Takımhane Bildirimleri &amp; Hazırlık Kuyruğu</h2>
+            <span id="toolroomPendingSummary" class="rounded-full border border-rose-500/45 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200">0 BEKLEYEN</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Operatör ve mühendislerden gelen takım/tutucu hazırlık talepleri — Takımhane, Yetkili ve Super Admin rolleri durumu <span class="font-mono text-slate-200">Bekliyor → Hazırlanıyor → Teslim Edildi</span> olarak güncelleyebilir
+          </p>
+        </div>
+        <button
+          id="btnRefreshToolroomAlerts"
+          type="button"
+          class="self-start sm:self-center inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition active:scale-95"
+        >
+          Talepleri Yenile
+        </button>
+      </div>
+
+      <!-- Status Filters -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-toolroom-filter="Tümü" class="toolroom-filter-btn rounded-lg border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition">Tümü</button>
+          <button type="button" data-toolroom-filter="Bekliyor" class="toolroom-filter-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-rose-300 transition">Bekliyor</button>
+          <button type="button" data-toolroom-filter="Hazırlanıyor" class="toolroom-filter-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-amber-300 transition">Hazırlanıyor</button>
+          <button type="button" data-toolroom-filter="Teslim Edildi" class="toolroom-filter-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition">Teslim Edildi</button>
+        </div>
+        <span id="toolroomRolePermissionHint" class="font-mono text-[10px] text-slate-400">Canlı Senkronizasyon Aktif</span>
+      </div>
+
+      <div id="toolroomPanelFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+      <!-- Alerts List -->
+      <div id="toolroomAlertsList" class="space-y-4">
+        <div class="glass-panel rounded-2xl border border-slate-800 p-10 text-center text-xs text-slate-500">
+          Henüz takımhane hazırlık bildirimi bulunmuyor. Teknik Resim sekmesinden analiz yapıp ilk talebi gönderebilirsiniz.
         </div>
       </div>
     </section>
@@ -4886,6 +5014,13 @@
         return canManageRoles();
       }
 
+      function canManageToolroomAlerts() {
+        if (!state.currentUser) return false;
+        if (isSuperAdmin()) return true;
+        const r = getUserRole();
+        return r === 'Yetkili' || r === 'Takımhane';
+      }
+
       function isOperatorUser() {
         return Boolean(state.currentUser && getUserRole() === 'Operatör');
       }
@@ -5010,7 +5145,7 @@
       }
 
       function setActiveView(viewName) {
-        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'account', 'help', 'download', 'admin'];
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'toolroom', 'account', 'help', 'download', 'admin'];
         let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
 
         if (target === 'admin' && !canManageRoles()) {
@@ -5045,6 +5180,9 @@
           renderCatalogCodesPanel();
         } else if (target === 'finder') {
           renderFinderResults();
+        } else if (target === 'toolroom') {
+          renderToolroomAlertsPanel();
+          loadSharedAppsScriptState();
         } else if (target === 'account') {
           renderAccountView();
           if (state.currentUser) loadUserProfile();
@@ -5138,6 +5276,17 @@
         const workshopRoleNote = document.getElementById('workshopRoleNote');
         if (workshopRoleNote) {
           workshopRoleNote.textContent = state.currentUser ? `Aktif Rol: ${role}` : 'Canlı Vardiya Brifingi';
+        }
+
+        // Toolroom alerts visibility: header button & sidebar link visible for logged-in staff; status updates restricted to Super Admin / Yetkili / Takımhane
+        const navToolroom = document.getElementById('navItemToolroom');
+        const headerToolroomBtn = document.getElementById('btnHeaderToolroomAlerts');
+        const showToolroomUi = Boolean(state.currentUser);
+        if (navToolroom) navToolroom.classList.toggle('hidden', !showToolroomUi);
+        if (headerToolroomBtn) headerToolroomBtn.classList.toggle('hidden', !showToolroomUi);
+        if (typeof updateToolroomBadges === 'function') updateToolroomBadges();
+        if (state.activeView === 'toolroom' && typeof renderToolroomAlertsPanel === 'function') {
+          renderToolroomAlertsPanel();
         }
 
         // Redirect away if current view is no longer permitted
@@ -6800,6 +6949,20 @@
             }
           }
         }
+
+        // 3) Merge Takımhane Bildirimleri (toolroomAlerts) from Apps Script GET response
+        const incomingAlerts =
+          parsed.toolroomAlerts ??
+          parsed.takimhaneBildirimleri ??
+          parsed.toolroom_alerts ??
+          parsed.alerts;
+        if (incomingAlerts && typeof mergeToolroomAlerts === 'function') {
+          mergeToolroomAlerts(incomingAlerts);
+          updateToolroomBadges();
+          if (state.activeView === 'toolroom') {
+            renderToolroomAlertsPanel();
+          }
+        }
       }
 
       async function fetchSilentFromAppsScript() {
@@ -8131,22 +8294,32 @@
       }
 
       // =========================================================================
-      // TEKNİK RESİM ANALİZİ (TRANSIENT IN-MEMORY ONLY — ZERO STORAGE / SHEETS)
+      // TEKNİK RESİM ANALİZİ (PDF.JS + GEMINI VISION — TRANSIENT RAM ONLY)
       // =========================================================================
       const DRAWING_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
       let drawingImageBase64 = '';
       let drawingImageMime = '';
       let drawingFileName = '';
+      let drawingPdfDoc = null;
+      let drawingPdfCurrentPage = 1;
       let lastDrawingAnalysis = null;
+
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
 
       function clearDrawingMemory() {
         drawingImageBase64 = '';
         drawingImageMime = '';
         drawingFileName = '';
+        drawingPdfDoc = null;
+        drawingPdfCurrentPage = 1;
         lastDrawingAnalysis = null;
 
         const fileInput = document.getElementById('drawingFileInput');
         const metaBox = document.getElementById('drawingFileMeta');
+        const pdfControls = document.getElementById('drawingPdfControls');
         const prevWrap = document.getElementById('drawingPreviewWrap');
         const prevEmpty = document.getElementById('drawingPreviewEmpty');
         const prevImg = document.getElementById('drawingPreviewImg');
@@ -8157,6 +8330,7 @@
 
         if (fileInput) fileInput.value = '';
         if (metaBox) metaBox.classList.add('hidden');
+        if (pdfControls) pdfControls.classList.add('hidden');
         if (prevWrap) prevWrap.classList.add('hidden');
         if (prevEmpty) prevEmpty.classList.remove('hidden');
         if (prevImg) prevImg.src = '';
@@ -8165,20 +8339,112 @@
         if (resultsBox) resultsBox.classList.add('hidden');
         if (pill) pill.textContent = 'HAZIR • GEMİNİ VİSİON';
         setBoxFeedback('drawingStatusBox', '');
+        setBoxFeedback('drawingToolroomFeedback', '');
+      }
+
+      async function renderPdfPageToMemory(pageNum) {
+        if (!drawingPdfDoc) return;
+        const total = drawingPdfDoc.numPages || 1;
+        const clamped = Math.max(1, Math.min(total, Number(pageNum) || 1));
+        drawingPdfCurrentPage = clamped;
+
+        const pageSel = document.getElementById('drawingPdfPageSelect');
+        const pageTotalEl = document.getElementById('drawingPdfPageTotal');
+        const prevBtn = document.getElementById('btnPdfPrevPage');
+        const nextBtn = document.getElementById('btnPdfNextPage');
+        if (pageSel) pageSel.value = String(clamped);
+        if (pageTotalEl) pageTotalEl.textContent = `${clamped} / ${total} sayfa`;
+        if (prevBtn) prevBtn.disabled = clamped <= 1;
+        if (nextBtn) nextBtn.disabled = clamped >= total;
+
+        setBoxFeedback('drawingStatusBox', `PDF Sayfa ${clamped} yüksek çözünürlükte anlık belleğe işleniyor...`, 'info');
+        try {
+          const page = await drawingPdfDoc.getPage(clamped);
+          const viewport = page.getViewport({ scale: 2.0 });
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const dataUrl = canvas.toDataURL('image/png');
+          const commaIdx = dataUrl.indexOf(',');
+          drawingImageBase64 = dataUrl.slice(commaIdx + 1);
+          drawingImageMime = 'image/png';
+
+          const prevWrap = document.getElementById('drawingPreviewWrap');
+          const prevEmpty = document.getElementById('drawingPreviewEmpty');
+          const prevImg = document.getElementById('drawingPreviewImg');
+          const dimBadge = document.getElementById('drawingDimBadge');
+          const analyzeBtn = document.getElementById('btnAnalyzeDrawing');
+
+          if (prevImg) prevImg.src = dataUrl;
+          if (dimBadge) dimBadge.textContent = `PDF Sayfa ${clamped}/${total} • ${canvas.width} × ${canvas.height} px`;
+          if (prevEmpty) prevEmpty.classList.add('hidden');
+          if (prevWrap) prevWrap.classList.remove('hidden');
+          if (analyzeBtn) analyzeBtn.disabled = false;
+          setBoxFeedback('drawingStatusBox', `PDF Sayfa ${clamped} önizlemeye yüklendi (yalnızca anlık bellekte). "Tüm Ölçüleri Detaylı Çıkar" butonuna tıklayın.`, 'info');
+        } catch (err) {
+          setBoxFeedback('drawingStatusBox', `PDF sayfası işlenemedi: ${err?.message || err}`, 'error');
+        }
+      }
+
+      async function loadPdfDrawingFile(file) {
+        if (!window.pdfjsLib) {
+          setBoxFeedback('drawingStatusBox', 'PDF.js kütüphanesi henüz yüklenmedi. Lütfen internet bağlantınızı kontrol edin veya teknik resmi PNG/JPG olarak yükleyin.', 'error');
+          return;
+        }
+        try {
+          const arrayBuf = await file.arrayBuffer();
+          drawingPdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
+          drawingFileName = file.name || 'teknik-resim.pdf';
+
+          const metaBox = document.getElementById('drawingFileMeta');
+          const nameEl = document.getElementById('drawingFileNameText');
+          const sizeEl = document.getElementById('drawingFileSizeText');
+          const pdfControls = document.getElementById('drawingPdfControls');
+          const pageSel = document.getElementById('drawingPdfPageSelect');
+
+          const total = drawingPdfDoc.numPages || 1;
+          if (nameEl) nameEl.textContent = drawingFileName;
+          if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB • PDF (${total} sayfa) • Yalnızca anlık bellek`;
+          if (metaBox) metaBox.classList.remove('hidden');
+
+          if (pageSel) {
+            pageSel.innerHTML = Array.from({ length: total }, (_, idx) => `<option value="${idx + 1}">Sayfa ${idx + 1}</option>`).join('');
+          }
+          if (pdfControls) pdfControls.classList.remove('hidden');
+          await renderPdfPageToMemory(1);
+        } catch (err) {
+          setBoxFeedback('drawingStatusBox', `PDF dosyası açılamadı: ${err?.message || err}`, 'error');
+        }
       }
 
       function handleDrawingFileSelect(file) {
         if (!file) return;
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (isPdf) {
+          if (file.size > 25 * 1024 * 1024) {
+            setBoxFeedback('drawingStatusBox', 'PDF boyutu 25 MB sınırını aşıyor.', 'error');
+            return;
+          }
+          loadPdfDrawingFile(file);
+          return;
+        }
+
         const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
         const extOk = /\.(png|jpe?g|webp)$/i.test(file.name || '');
         if (!validTypes.includes(file.type) && !extOk) {
-          setBoxFeedback('drawingStatusBox', 'Lütfen yalnızca PNG, JPG veya WEBP formatında teknik resim görseli seçin.', 'error');
+          setBoxFeedback('drawingStatusBox', 'Lütfen yalnızca PNG, JPG, WEBP veya PDF formatında teknik resim dosyası seçin.', 'error');
           return;
         }
         if (file.size > 18 * 1024 * 1024) {
-          setBoxFeedback('drawingStatusBox', 'Görsel boyutu 18 MB sınırını aşıyor. Daha küçük bir PNG/JPG/WEBP dosyası seçin.', 'error');
+          setBoxFeedback('drawingStatusBox', 'Görsel boyutu 18 MB sınırını aşıyor. Daha küçük bir dosya seçin.', 'error');
           return;
         }
+
+        drawingPdfDoc = null;
+        document.getElementById('drawingPdfControls')?.classList.add('hidden');
 
         const mime = validTypes.includes(file.type)
           ? file.type
@@ -8265,29 +8531,90 @@
         return { res, raw };
       }
 
+      function normalizeToolRecipeRow(r) {
+        if (!r || typeof r !== 'object') return null;
+        const pureCode = stripBrandPrefix(r.katalogKodu || r.catalogCode || r.kod || '');
+        return {
+          operasyon: String(r.operasyon || r.operation || 'İşleme').trim(),
+          ilgiliOlcu: String(r.ilgiliOlcu || r.olcu || r.dimension || '—').trim(),
+          takimTipi: String(r.takimTipi || r.markaTakim || r.tool || '—').trim(),
+          capL2: String(r.capL2 || r.capVeL2 || r.capBoy || '—').trim(),
+          tutucuTipi: String(r.tutucuTipi || r.tutucu || r.holder || '—').trim(),
+          katalogKodu: pureCode,
+          sikmaTorku: String(r.sikmaTorku || r.tork || r.torque || 'Standart').trim(),
+          not: String(r.not || r.parametre || r.note || '').trim(),
+        };
+      }
+
+      function buildToolRecipeTableRowsHtml(rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          return '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-slate-500">Operasyon bazlı takım/tutucu reçetesi bulunamadı.</td></tr>';
+        }
+        return rows.map((raw, i) => {
+          const r = normalizeToolRecipeRow(raw);
+          if (!r) return '';
+          return `
+            <tr class="${i % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
+              <td class="px-3.5 py-3 font-semibold text-emerald-200 whitespace-nowrap">${escapeHtml(r.operasyon)}</td>
+              <td class="px-3.5 py-3 font-mono text-xs text-sky-200 whitespace-nowrap">${escapeHtml(r.ilgiliOlcu)}</td>
+              <td class="px-3.5 py-3">
+                <div class="font-bold text-white">${escapeHtml(r.takimTipi)}</div>
+                ${r.not ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(r.not)}</div>` : ''}
+              </td>
+              <td class="px-3.5 py-3 font-mono text-xs text-slate-200 whitespace-nowrap">${escapeHtml(r.capL2)}</td>
+              <td class="px-3.5 py-3 text-xs text-violet-200">${escapeHtml(r.tutucuTipi)}</td>
+              <td class="px-3.5 py-3 whitespace-nowrap">
+                ${r.katalogKodu
+                  ? `
+                    <div class="inline-flex items-center gap-1.5">
+                      <span class="font-mono text-xs font-extrabold text-cyan-200 select-all">${escapeHtml(r.katalogKodu)}</span>
+                      <button
+                        type="button"
+                        data-copy-code="${escapeHtml(r.katalogKodu)}"
+                        class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 transition active:scale-95"
+                      >
+                        ⧉ Copy
+                      </button>
+                    </div>
+                  `
+                  : '<span class="text-slate-500">—</span>'
+                }
+              </td>
+              <td class="px-3.5 py-3 font-mono text-xs font-semibold text-amber-200 whitespace-nowrap">${escapeHtml(r.sikmaTorku)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
       function renderDrawingAnalysisTables(result, usedModel, usedFallback) {
-        lastDrawingAnalysis = result;
+        const normalizedTools = (Array.isArray(result.takimOnerileri) ? result.takimOnerileri : [])
+          .map(normalizeToolRecipeRow)
+          .filter(Boolean);
+        lastDrawingAnalysis = { ...result, takimOnerileri: normalizedTools };
+
         const container = document.getElementById('drawingResultsContainer');
         const partTitle = document.getElementById('drawingPartTitle');
         const partSummary = document.getElementById('drawingPartSummary');
         const pill = document.getElementById('drawingModelPill');
+        const machinePartInput = document.getElementById('drawingMachinePartInput');
 
         if (pill) {
           pill.textContent = usedFallback ? `GEMINI VISION (${usedModel} • YEDEK)` : `GEMINI VISION (${usedModel})`;
           pill.className = 'self-start sm:self-center rounded-full border border-emerald-500/45 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase text-emerald-200';
         }
-        if (partTitle) {
-          partTitle.textContent = result.parcaAdi || result.partName || drawingFileName || 'Teknik Resim Analizi';
+        const resolvedPartTitle = result.parcaAdi || result.partName || drawingFileName || 'Teknik Resim Analizi';
+        if (partTitle) partTitle.textContent = resolvedPartTitle;
+        if (machinePartInput && !machinePartInput.value.trim() && result.parcaAdi) {
+          machinePartInput.value = result.parcaAdi;
         }
         if (partSummary) {
           const mat = result.malzeme || result.material ? `Malzeme: ${result.malzeme || result.material} • ` : '';
-          partSummary.textContent = `${mat}${result.ozet || result.summary || 'Tüm ölçüler, toleranslar ve takım önerileri aşağıda listelenmiştir.'}`;
+          partSummary.textContent = `${mat}${result.ozet || result.summary || 'Tüm ölçüler, toleranslar ve operasyon bazlı takım/tutucu reçetesi aşağıda listelenmiştir.'}`;
         }
 
         const t1 = Array.isArray(result.anaOlculer) ? result.anaOlculer : [];
         const t2 = Array.isArray(result.delikDisler) ? result.delikDisler : [];
         const t3 = Array.isArray(result.toleranslar) ? result.toleranslar : [];
-        const t4 = Array.isArray(result.takimOnerileri) ? result.takimOnerileri : [];
 
         const emptyRow = msg => `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-slate-500">${escapeHtml(msg)}</td></tr>`;
 
@@ -8344,51 +8671,21 @@
             : emptyRow('Görselde özel GD&T, sıkı geçme veya Ra belirtimi tespit edilemedi.');
         }
 
-        // Tablo 4 (with pure ERP / catalog copy badges)
+        // Tablo 4 (7-column detailed tool & holder recipe)
         const t4El = document.getElementById('drawingTable4Body');
         const t4Count = document.getElementById('drawingT4Count');
-        if (t4Count) t4Count.textContent = `${t4.length} öneri`;
+        if (t4Count) t4Count.textContent = `${normalizedTools.length} operasyon`;
         if (t4El) {
-          t4El.innerHTML = t4.length
-            ? t4.map((r, i) => {
-                const pureCode = stripBrandPrefix(r.katalogKodu || r.catalogCode || r.kod || '');
-                return `
-                  <tr class="${i % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/40 transition-colors">
-                    <td class="px-4 py-3 font-semibold text-emerald-200 whitespace-nowrap">${escapeHtml(r.operasyon || r.operation || 'İşleme')}</td>
-                    <td class="px-4 py-3">
-                      <div class="font-bold text-white">${escapeHtml(r.markaTakim || r.tool || '—')}</div>
-                      ${r.tutucu ? `<div class="text-[11px] text-slate-400 mt-0.5">Tutucu: ${escapeHtml(r.tutucu)}</div>` : ''}
-                    </td>
-                    <td class="px-4 py-3 whitespace-nowrap">
-                      ${pureCode
-                        ? `
-                          <div class="inline-flex items-center gap-1.5">
-                            <span class="font-mono text-xs font-extrabold text-cyan-200 select-all">${escapeHtml(pureCode)}</span>
-                            <button
-                              type="button"
-                              data-copy-code="${escapeHtml(pureCode)}"
-                              class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 transition active:scale-95"
-                            >
-                              ⧉ Copy
-                            </button>
-                          </div>
-                        `
-                        : '<span class="text-slate-500">—</span>'
-                      }
-                    </td>
-                    <td class="px-4 py-3 text-slate-300 leading-relaxed">${escapeHtml(r.not || r.parametre || r.note || '—')}</td>
-                  </tr>
-                `;
-              }).join('')
-            : emptyRow('Takım/tutucu önerisi üretilemedi.');
+          t4El.innerHTML = buildToolRecipeTableRowsHtml(normalizedTools);
         }
 
+        setBoxFeedback('drawingToolroomFeedback', '');
         if (container) container.classList.remove('hidden');
       }
 
       async function handleAnalyzeDrawing() {
         if (!drawingImageBase64 || !drawingImageMime) {
-          setBoxFeedback('drawingStatusBox', 'Lütfen önce bir teknik resim (PNG, JPG veya WEBP) yükleyin.', 'error');
+          setBoxFeedback('drawingStatusBox', 'Lütfen önce bir teknik resim (PNG, JPG, WEBP veya PDF) yükleyin.', 'error');
           return;
         }
 
@@ -8418,19 +8715,21 @@
         btn.disabled = true;
         spinner.classList.remove('hidden');
         btnText.textContent = 'Teknik Resim Analiz Ediliyor...';
-        setBoxFeedback('drawingStatusBox', 'Görsel anlık bellekte Gemini Vision (gemini-3.5-flash-lite) ile okunuyor. Tüm ölçüler, delikler, GD&T toleransları ve takım önerileri çıkarılıyor...', 'info');
+        setBoxFeedback('drawingStatusBox', 'Görsel anlık bellekte Gemini Vision (gemini-3.5-flash-lite) ile okunuyor. Tüm ölçüler, kanal genişlikleri, delikler, GD&T, Ra ve operasyon bazlı takım/tutucu reçetesi hazırlanıyor...', 'info');
 
         const visionPrompt =
-          `Sen 20 yıllık deneyimli bir CNC talaşlı imalat ve teknik resim okuma (GD&T / ISO 2768) mühendisisin.\n` +
-          `Sana gönderilen teknik resim görselindeki TÜM ölçüleri, toleransları ve üretim gereksinimlerini eksiksiz, dikkatlice oku.\n` +
+          `Sen 20 yıllık deneyimli bir CNC talaşlı imalat, CAM süreç planlama ve teknik resim okuma (GD&T / ISO 2768) baş mühendisisin.\n` +
+          `Sana gönderilen teknik resim görselindeki veya seçili PDF sayfasındaki TÜM ölçüleri eksiksiz oku: çaplar (Ø), boylar (L), kanal genişlikleri, cep/kademe derinlikleri, köşe radyüsleri (R), pahlar (C), tüm delikler, metrik dişler (M), sıkı geçmeler (H7/g6 vb.), GD&T geometrik toleransları ve Ra yüzey kalitesi değerleri.\n` +
+          `Ardından bu parçanın baştan sona işlenmesi için HER OPERASYON adına ayrıntılı bir TAKIM VE TUTUCU REÇETESİ oluştur.\n` +
           (matHint ? `Kullanıcının ek malzeme/operasyon notu: "${matHint}"\n` : '') +
           `\nKURALLAR:\n` +
           `- Tüm metinler Türkçe olsun.\n` +
-          `- Görselde net görünen değerleri eksiksiz yaz; görünmeyen bir değeri uydurma, "Belirtilmemiş" veya "ISO 2768-mK" olarak belirt.\n` +
-          `- Tablo 4 (takimOnerileri) için HAIMER, SCHUNK, Walter, Nachreiner, ISCAR, Sandvik Coromant, Guhring, ATORN, Seco, Kennametal gibi dünya markalarından bu parçayı işlemek için uygun gerçek kesici takım, matkap, kılavuz ve tutucu öner. "katalogKodu" alanında MARKA İSMİ OLMADAN yalnızca üreticinin saf katalog/sipariş kodunu yaz (örn: "A63.144.06.3", "0471153", "E.7750.1.1200", "M5008-032-A32-05-01").\n` +
-          `- Yalnızca geçerli tek bir JSON nesnesi döndür, markdown veya açıklama ekleme.\n` +
+          `- Görselde net görünen tüm ölçüleri eksiksiz çıkar; kanal genişliği, radyüs, pah, delik, diş, GD&T ve Ra değerlerini atlama.\n` +
+          `- Tablo 4 (takimOnerileri) dizisinde HER operasyon için mutlaka şu 7 alanı doldur: "operasyon" (Operasyon Adı), "ilgiliOlcu" (İlgili Ölçü, örn: Ø24 H7 / M8x1.25 / Kanal 12 mm / R3), "takimTipi" (Marka + Kesici Takım / Matkap / Kılavuz Tipi), "capL2" (Çap ve l2 Kesme Boyu, örn: Ø12 mm • l2=26 mm), "tutucuTipi" (Önerilen Tutucu Tipi, örn: HSK-A63 Shrink-Fit G2.5 25.000 RPM / TENDO Hidrolik), "katalogKodu" (MARKA İSMİ OLMADAN yalnızca üreticinin saf ERP/sipariş katalog kodu, örn: "A63.144.06.3", "0471153", "E.7750.1.1200", "M5008-032-A32-05-01", "FS2003"), "sikmaTorku" (Örn: "8IP • 1.2 Nm", "15IP • 3.0 Nm", "Shrink-Fit 25.000 RPM", "Hidrolik 4.5 Nm").\n` +
+          `- HAIMER, SCHUNK, ATORN, Walter, Nachreiner, ISCAR, Sandvik Coromant, Kennametal, Seco ve Guhring markalarının gerçek endüstriyel ürünlerini tercih et.\n` +
+          `- Yalnızca geçerli tek bir JSON nesnesi döndür, markdown veya ek metin yazma.\n` +
           `JSON Şeması:\n` +
-          `{"parcaAdi":"Antetteki parça adı/no veya tanım","malzeme":"Malzeme bilgisi","ozet":"Kısa genel üretim özeti","anaOlculer":[{"tip":"Çap (Ø)|Boy (L)|Radyüs (R)|Pah (C)|Genişlik|Derinlik","deger":"Örn: Ø42.0","tolerans":"Örn: ±0.05 veya +0.025/0","konum":"Konum veya açıklama"}],"delikDisler":[{"unsur":"Örn: M8x1.25 veya Ø10.5 Delik","adetDerinlik":"Örn: 4x • Derinlik 18 mm","matkapCapi":"Örn: Ø6.8 mm ön delik","not":"Kılavuz / havşa / boydan notu"}],"toleranslar":[{"kategori":"GD&T|Sıkı Geçme|Yüzey Pürüzlülüğü","sembol":"Örn: ⌖ Konum / H7 / Ra 0.8","degerDatum":"Örn: Ø0.02 | A | B","not":"Kritik ölçüm/işleme notu"}],"takimOnerileri":[{"operasyon":"Örn: Kaba Frezeleme / Finiş Cep / Ø6.8 Delik / M8 Kılavuz / Tutucu","markaTakim":"Marka ve takım/seri adı","tutucu":"Önerilen tutucu (örn: HSK-A63 Shrink-Fit)","katalogKodu":"SAF_SIPARIS_KODU","not":"Önerilen kesme yaklaşımı / balans / salgı notu"}]}`;
+          `{"parcaAdi":"Antetteki parça adı/no","malzeme":"Malzeme bilgisi","ozet":"Kısa genel üretim özeti","anaOlculer":[{"tip":"Çap (Ø)|Boy (L)|Kanal Genişliği|Radyüs (R)|Pah (C)|Derinlik","deger":"Örn: Ø42.0 veya Kanal 12.0","tolerans":"Örn: ±0.05 veya ISO 2768-mK","konum":"Konum / açıklama"}],"delikDisler":[{"unsur":"Örn: M8x1.25 veya Ø10.5 Delik","adetDerinlik":"Örn: 4x • Derinlik 18 mm","matkapCapi":"Örn: Ø6.8 mm ön delik","not":"Kılavuz / havşa / boydan notu"}],"toleranslar":[{"kategori":"GD&T|Sıkı Geçme|Yüzey Pürüzlülüğü","sembol":"Örn: ⌖ Konum / H7 / Ra 0.8","degerDatum":"Örn: Ø0.02 | A | B","not":"Kritik ölçüm/işleme notu"}],"takimOnerileri":[{"operasyon":"Örn: Yüzey Tarama / Kaba Cep / Kanal Açma / Finiş Kontur / Ø6.8 Ön Delik / M8 Kılavuz","ilgiliOlcu":"Örn: Kanal 12 mm / Ø20 H7 / M8","takimTipi":"Marka & Kesici Takım / Matkap / Kılavuz Tipi","capL2":"Örn: Ø10 mm • l2=22 mm","tutucuTipi":"Örn: HSK-A63 Shrink-Fit (G2.5)","katalogKodu":"SAF_SIPARIS_KODU","sikmaTorku":"Örn: 8IP • 1.2 Nm veya Shrink-Fit","not":"Kısa kesme/balans notu"}]}`;
 
         try {
           let lastRes = null;
@@ -8466,7 +8765,7 @@
                   : `Teknik resim analizi "${usedModel}" ile başarıyla tamamlandı (görsel yalnızca anlık bellekte işlendi).`,
                 'success'
               );
-              showToast('Teknik resim ölçü ve takım analizi tamamlandı.');
+              showToast('Teknik resim ölçü ve takım reçetesi hazır!');
               return;
             }
 
@@ -8486,7 +8785,7 @@
         }
       }
 
-      // Bind Teknik Resim Events
+      // Bind Teknik Resim & PDF.js Events
       const drawingDropZone = document.getElementById('drawingDropZone');
       const drawingFileInput = document.getElementById('drawingFileInput');
       if (drawingDropZone && drawingFileInput) {
@@ -8519,6 +8818,19 @@
           const f = e.dataTransfer?.files?.[0];
           if (f) handleDrawingFileSelect(f);
         });
+      }
+
+      const pdfPageSel = document.getElementById('drawingPdfPageSelect');
+      if (pdfPageSel) {
+        pdfPageSel.addEventListener('change', e => renderPdfPageToMemory(e.target.value));
+      }
+      const btnPdfPrev = document.getElementById('btnPdfPrevPage');
+      if (btnPdfPrev) {
+        btnPdfPrev.addEventListener('click', () => renderPdfPageToMemory(drawingPdfCurrentPage - 1));
+      }
+      const btnPdfNext = document.getElementById('btnPdfNextPage');
+      if (btnPdfNext) {
+        btnPdfNext.addEventListener('click', () => renderPdfPageToMemory(drawingPdfCurrentPage + 1));
       }
 
       // Support Ctrl+V image paste when Teknik Resim view is active
@@ -8561,8 +8873,8 @@
             '--- TABLO 3: GD&T / GEÇMELER / Ra ---',
             ...(r.toleranslar || []).map(x => `• [${x.kategori || ''}] ${x.sembol || ''}: ${x.degerDatum || ''} — ${x.not || ''}`),
             '',
-            '--- TABLO 4: ÖNERİLEN TAKIM & TUTUCULAR ---',
-            ...(r.takimOnerileri || []).map(x => `• ${x.operasyon || ''}: ${x.markaTakim || ''} | Kod: ${stripBrandPrefix(x.katalogKodu || '')} — ${x.not || ''}`),
+            '--- TABLO 4: OPERASYON BAZLI TAKIM & TUTUCU REÇETESİ ---',
+            ...(r.takimOnerileri || []).map(x => `• ${x.operasyon || ''} (${x.ilgiliOlcu || ''}): ${x.takimTipi || ''} [${x.capL2 || ''}] | Tutucu: ${x.tutucuTipi || ''} | Kod: ${stripBrandPrefix(x.katalogKodu || '')} | Tork: ${x.sikmaTorku || ''}`),
           ].join('\n');
           try {
             await navigator.clipboard.writeText(lines);
@@ -8574,11 +8886,419 @@
       }
 
       // =========================================================================
+      // TAKIMHANE HAZIRLIK BİLDİRİMLERİ (NO IMAGES SENT — TOOL LIST ONLY)
+      // =========================================================================
+      const TOOLROOM_ALERTS_STORAGE_KEY = 'chillworks_toolroom_alerts_v1';
+      let toolroomAlerts = [];
+      let toolroomActiveFilter = 'Tümü';
+      const expandedToolroomIds = new Set();
+
+      function normalizeAlertStatus(raw) {
+        const n = normalizeTr(raw || '');
+        if (/teslim|delivered|tamam|done/.test(n)) return 'Teslim Edildi';
+        if (/hazir|prepar|progress/.test(n)) return 'Hazırlanıyor';
+        return 'Bekliyor';
+      }
+
+      function normalizeToolroomAlert(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        let rawTools = raw.takimlar ?? raw.tools ?? raw.list ?? [];
+        if (typeof rawTools === 'string') {
+          rawTools = tryParseJsonString(rawTools) || [];
+        }
+        const takimlar = (Array.isArray(rawTools) ? rawTools : [])
+          .map(normalizeToolRecipeRow)
+          .filter(Boolean);
+        const tezgahParca = String(raw.tezgahParca || raw.tezgah || raw.parca || raw.machinePart || '').trim();
+        if (!tezgahParca && !takimlar.length) return null;
+        return {
+          id: String(raw.id || raw.alertId || `TR-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+          gonderen: String(raw.gonderen || raw.sender || raw.username || 'operatör').trim().replace(/^@+/, ''),
+          tezgahParca: tezgahParca || 'Belirtilmedi',
+          parcaAdi: String(raw.parcaAdi || '').trim(),
+          malzeme: String(raw.malzeme || '').trim(),
+          durum: normalizeAlertStatus(raw.durum || raw.status || 'Bekliyor'),
+          tarih: String(raw.tarih || raw.date || raw.createdAt || new Date().toISOString()),
+          guncelleyen: String(raw.guncelleyen || raw.updatedBy || '').trim().replace(/^@+/, ''),
+          takimlar,
+        };
+      }
+
+      function loadToolroomAlertsFromStorage() {
+        try {
+          const raw = localStorage.getItem(TOOLROOM_ALERTS_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            toolroomAlerts = parsed.map(normalizeToolroomAlert).filter(Boolean);
+          }
+        } catch {
+          toolroomAlerts = [];
+        }
+      }
+
+      function persistToolroomAlertsToStorage() {
+        try {
+          localStorage.setItem(TOOLROOM_ALERTS_STORAGE_KEY, JSON.stringify(toolroomAlerts.slice(0, 100)));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function mergeToolroomAlerts(incoming) {
+        let data = incoming;
+        if (typeof data === 'string') data = tryParseJsonString(data);
+        if (!Array.isArray(data) || !data.length) return false;
+
+        const byId = new Map();
+        toolroomAlerts.forEach(a => byId.set(a.id, a));
+
+        let changed = false;
+        data.forEach(item => {
+          const norm = normalizeToolroomAlert(item);
+          if (!norm) return;
+          const existing = byId.get(norm.id);
+          if (!existing) {
+            byId.set(norm.id, norm);
+            changed = true;
+          } else {
+            // Keep newer status if backend progressed it or local already updated
+            const rank = { Bekliyor: 1, 'Hazırlanıyor': 2, 'Teslim Edildi': 3 };
+            const bestStatus = (rank[norm.durum] || 1) >= (rank[existing.durum] || 1) ? norm.durum : existing.durum;
+            byId.set(norm.id, {
+              ...existing,
+              ...norm,
+              durum: bestStatus,
+              takimlar: norm.takimlar.length ? norm.takimlar : existing.takimlar,
+            });
+            changed = true;
+          }
+        });
+
+        toolroomAlerts = Array.from(byId.values()).sort((a, b) => String(b.tarih).localeCompare(String(a.tarih)));
+        persistToolroomAlertsToStorage();
+        return changed;
+      }
+
+      function updateToolroomBadges() {
+        const pendingCount = toolroomAlerts.filter(a => a.durum === 'Bekliyor').length;
+        const activeCount = toolroomAlerts.filter(a => a.durum !== 'Teslim Edildi').length;
+        const badgeCount = pendingCount > 0 ? pendingCount : activeCount;
+
+        const headerBadge = document.getElementById('headerToolroomBadge');
+        const sidebarBadge = document.getElementById('sidebarToolroomBadge');
+        const summaryPill = document.getElementById('toolroomPendingSummary');
+
+        [headerBadge, sidebarBadge].forEach(el => {
+          if (!el) return;
+          el.textContent = String(badgeCount);
+          el.classList.toggle('hidden', badgeCount <= 0);
+        });
+        if (summaryPill) {
+          summaryPill.textContent = `${pendingCount} BEKLEYEN • ${toolroomAlerts.length} TOPLAM`;
+          summaryPill.className = pendingCount > 0
+            ? 'rounded-full border border-rose-500/45 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200'
+            : 'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-200';
+        }
+      }
+
+      function formatAlertDateTr(rawDate) {
+        if (!rawDate) return '—';
+        const d = new Date(rawDate);
+        if (isNaN(d.getTime())) return String(rawDate);
+        return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function renderToolroomAlertsPanel() {
+        updateToolroomBadges();
+        const container = document.getElementById('toolroomAlertsList');
+        const permHint = document.getElementById('toolroomRolePermissionHint');
+        if (!container) return;
+
+        const canEdit = canManageToolroomAlerts();
+        if (permHint) {
+          permHint.textContent = canEdit
+            ? `Yetkili Durum Yönetimi Aktif (${getUserRole()})`
+            : `Salt Okunur Görünüm (${getUserRole()}) • Durum güncelleme: Takımhane / Yetkili / Super Admin`;
+        }
+
+        const filtered = toolroomAlerts.filter(a => {
+          if (toolroomActiveFilter === 'Tümü') return true;
+          return a.durum === toolroomActiveFilter;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="glass-panel rounded-2xl border border-slate-800 p-10 text-center text-xs text-slate-500">
+              ${toolroomActiveFilter === 'Tümü'
+                ? 'Henüz takımhane hazırlık bildirimi bulunmuyor. Teknik Resim sekmesinden analiz yapıp takım listesini gönderebilirsiniz.'
+                : `"${escapeHtml(toolroomActiveFilter)}" durumunda talep bulunmuyor.`
+              }
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(alert => {
+          const isOpen = expandedToolroomIds.has(alert.id) || alert.durum === 'Bekliyor';
+          const statusBadgeCls =
+            alert.durum === 'Teslim Edildi'
+              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+              : alert.durum === 'Hazırlanıyor'
+              ? 'border-amber-500/45 bg-amber-500/15 text-amber-200'
+              : 'border-rose-500/50 bg-rose-500/20 text-rose-200';
+          const cardBorderCls =
+            alert.durum === 'Bekliyor'
+              ? 'border-rose-500/40'
+              : alert.durum === 'Hazırlanıyor'
+              ? 'border-amber-500/35'
+              : 'border-emerald-500/30';
+
+          const statusBtns = canEdit
+            ? `
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${['Bekliyor', 'Hazırlanıyor', 'Teslim Edildi'].map(st => {
+                  const active = alert.durum === st;
+                  const cls = active
+                    ? st === 'Teslim Edildi'
+                      ? 'border-emerald-400 bg-emerald-500 text-slate-950 font-extrabold'
+                      : st === 'Hazırlanıyor'
+                      ? 'border-amber-400 bg-amber-400 text-slate-950 font-extrabold'
+                      : 'border-rose-400 bg-rose-500 text-white font-extrabold'
+                    : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold';
+                  return `<button type="button" data-toolroom-status="${escapeHtml(st)}" data-alert-id="${escapeHtml(alert.id)}" class="rounded-lg border ${cls} px-2.5 py-1 text-[11px] transition active:scale-95">${escapeHtml(st)}</button>`;
+                }).join('')}
+              </div>
+            `
+            : '';
+
+          return `
+            <article class="glass-panel rounded-2xl border ${cardBorderCls} overflow-hidden">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-obsidian-950/75 px-5 py-4 border-b border-slate-800/80">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full border ${statusBadgeCls} px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase">${escapeHtml(alert.durum)}</span>
+                    <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(alert.tezgahParca)}</h3>
+                    <span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">${alert.takimlar.length} takım</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400">
+                    <span>Gönderen: <strong class="text-slate-200">@${escapeHtml(alert.gonderen)}</strong></span>
+                    <span>•</span>
+                    <span>${escapeHtml(formatAlertDateTr(alert.tarih))}</span>
+                    ${alert.malzeme ? `<span>•</span><span class="text-cyan-300">${escapeHtml(alert.malzeme)}</span>` : ''}
+                    ${alert.guncelleyen ? `<span>•</span><span class="text-emerald-300">Güncelleyen: @${escapeHtml(alert.guncelleyen)}</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  ${statusBtns}
+                  <button
+                    type="button"
+                    data-toolroom-toggle="${escapeHtml(alert.id)}"
+                    class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1 text-[11px] font-semibold text-slate-200 transition"
+                  >
+                    ${isOpen ? 'Listeyi Gizle ▲' : 'Takım Listesini Aç ▼'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="${isOpen ? '' : 'hidden'} overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-800 bg-slate-900/75">
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Operasyon</th>
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">İlgili Ölçü</th>
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200">Takım / Matkap / Kılavuz</th>
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">Çap &amp; l2</th>
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">Tutucu Tipi</th>
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Saf Katalog Kodu</th>
+                      <th class="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">Sıkma Torku</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/70">
+                    ${buildToolRecipeTableRowsHtml(alert.takimlar)}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function handleSendToolroomAlert() {
+        if (!lastDrawingAnalysis || !Array.isArray(lastDrawingAnalysis.takimOnerileri) || !lastDrawingAnalysis.takimOnerileri.length) {
+          setBoxFeedback('drawingToolroomFeedback', 'Önce bir teknik resmi analiz ederek takım/tutucu listesi oluşturun.', 'error');
+          return;
+        }
+        const machineInput = document.getElementById('drawingMachinePartInput');
+        const tezgahParca = (machineInput?.value || '').trim();
+        if (tezgahParca.length < 2) {
+          setBoxFeedback('drawingToolroomFeedback', 'Lütfen geçerli bir "Tezgah / Parça Kodu" girin (örn. DMU-50 / Gövde-4140).', 'error');
+          machineInput?.focus();
+          return;
+        }
+
+        const btn = document.getElementById('btnSendToolroomAlert');
+        const btnText = document.getElementById('btnSendToolroomAlertText');
+        btn.disabled = true;
+        if (btnText) btnText.textContent = 'Takımhaneye Gönderiliyor...';
+
+        // STRICT PRIVACY: Send ONLY the extracted tool/holder list — NEVER send drawingImageBase64 or PDF data!
+        const cleanTools = lastDrawingAnalysis.takimOnerileri.map(normalizeToolRecipeRow).filter(Boolean);
+        const newAlert = {
+          id: `TR-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          gonderen: state.currentUser || 'operatör',
+          tezgahParca,
+          parcaAdi: String(lastDrawingAnalysis.parcaAdi || '').trim(),
+          malzeme: String(lastDrawingAnalysis.malzeme || '').trim(),
+          durum: 'Bekliyor',
+          tarih: new Date().toISOString(),
+          guncelleyen: '',
+          takimlar: cleanTools,
+        };
+
+        // 1) Immediately add to local notifications list & update live red badges
+        toolroomAlerts.unshift(newAlert);
+        expandedToolroomIds.add(newAlert.id);
+        persistToolroomAlertsToStorage();
+        updateToolroomBadges();
+        renderToolroomAlertsPanel();
+        setBoxFeedback('drawingToolroomFeedback', `"${tezgahParca}" için ${cleanTools.length} takımlık hazırlık bildirimi Takımhane kuyruğuna iletiliyor...`, 'info');
+
+        try {
+          const res = await callBackendApi({
+            action: 'sendToolroomAlert',
+            id: newAlert.id,
+            gonderen: newAlert.gonderen,
+            tezgahParca: newAlert.tezgahParca,
+            parcaAdi: newAlert.parcaAdi,
+            malzeme: newAlert.malzeme,
+            durum: 'Bekliyor',
+            tarih: newAlert.tarih,
+            takimlar: cleanTools,
+          });
+          if (res.data?.id && String(res.data.id) !== newAlert.id) {
+            newAlert.id = String(res.data.id);
+            persistToolroomAlertsToStorage();
+          }
+          setBoxFeedback(
+            'drawingToolroomFeedback',
+            res.ok
+              ? `✓ "${tezgahParca}" için ${cleanTools.length} takımlık hazırlık bildirimi Takımhaneye gönderildi (görsel iletilmedi).`
+              : `✓ "${tezgahParca}" bildirimi yerel Takımhane listesine eklendi (Apps Script sendToolroomAlert yanıtı bekleniyor).`,
+            'success'
+          );
+          showToast(`Takımhaneye hazırlık bildirimi gönderildi: ${tezgahParca}`);
+        } catch (err) {
+          setBoxFeedback(
+            'drawingToolroomFeedback',
+            `"${tezgahParca}" yerel Takımhane bildirim listesine eklendi; sunucu bağlantı hatası: ${err?.message || err}`,
+            'info'
+          );
+          showToast(`Yerel Takımhane bildirimi eklendi: ${tezgahParca}`);
+        } finally {
+          btn.disabled = false;
+          if (btnText) btnText.textContent = 'Takımhaneye Hazırlık Bildirimi Gönder';
+        }
+      }
+
+      async function handleUpdateToolroomAlertStatus(alertId, nextStatus) {
+        if (!canManageToolroomAlerts()) {
+          showToast('Durum güncelleme yalnızca Takımhane, Yetkili ve Super Admin rolleri içindir.', 'error');
+          return;
+        }
+        const target = toolroomAlerts.find(a => a.id === alertId);
+        if (!target) return;
+        const normalizedStatus = normalizeAlertStatus(nextStatus);
+
+        target.durum = normalizedStatus;
+        target.guncelleyen = state.currentUser || '';
+        persistToolroomAlertsToStorage();
+        updateToolroomBadges();
+        renderToolroomAlertsPanel();
+        setBoxFeedback('toolroomPanelFeedback', `"${target.tezgahParca}" talebi "${normalizedStatus}" olarak güncelleniyor...`, 'info');
+
+        try {
+          const res = await callBackendApi({
+            action: 'updateToolroomAlert',
+            id: target.id,
+            alertId: target.id,
+            durum: normalizedStatus,
+            status: normalizedStatus,
+            guncelleyen: state.currentUser,
+            username: state.currentUser,
+          });
+          setBoxFeedback(
+            'toolroomPanelFeedback',
+            res.ok
+              ? `✓ "${target.tezgahParca}" talebinin durumu "${normalizedStatus}" olarak kaydedildi.`
+              : `✓ "${target.tezgahParca}" durumu yerel olarak "${normalizedStatus}" güncellendi.`,
+            'success'
+          );
+          showToast(`${target.tezgahParca} → ${normalizedStatus}`);
+        } catch (err) {
+          setBoxFeedback('toolroomPanelFeedback', `Durum yerel olarak "${normalizedStatus}" güncellendi; sunucu hatası: ${err?.message || err}`, 'info');
+        }
+      }
+
+      // Bind Toolroom Alerts Events
+      const btnHeaderToolroom = document.getElementById('btnHeaderToolroomAlerts');
+      if (btnHeaderToolroom) {
+        btnHeaderToolroom.addEventListener('click', () => setActiveView('toolroom'));
+      }
+      const btnSendToolroom = document.getElementById('btnSendToolroomAlert');
+      if (btnSendToolroom) {
+        btnSendToolroom.addEventListener('click', handleSendToolroomAlert);
+      }
+      const btnRefreshToolroom = document.getElementById('btnRefreshToolroomAlerts');
+      if (btnRefreshToolroom) {
+        btnRefreshToolroom.addEventListener('click', async () => {
+          setBoxFeedback('toolroomPanelFeedback', 'Takımhane talepleri sunucudan yenileniyor...', 'info');
+          await loadSharedAppsScriptState();
+          renderToolroomAlertsPanel();
+          setBoxFeedback('toolroomPanelFeedback', 'Takımhane bildirim listesi güncellendi.', 'success');
+        });
+      }
+      document.querySelectorAll('.toolroom-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toolroomActiveFilter = btn.dataset.toolroomFilter || 'Tümü';
+          document.querySelectorAll('.toolroom-filter-btn').forEach(b => {
+            const active = b.dataset.toolroomFilter === toolroomActiveFilter;
+            b.className = active
+              ? 'toolroom-filter-btn rounded-lg border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition'
+              : 'toolroom-filter-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition';
+          });
+          renderToolroomAlertsPanel();
+        });
+      });
+      const toolroomListEl = document.getElementById('toolroomAlertsList');
+      if (toolroomListEl) {
+        toolroomListEl.addEventListener('click', e => {
+          const statusBtn = e.target.closest('[data-toolroom-status]');
+          if (statusBtn) {
+            handleUpdateToolroomAlertStatus(statusBtn.dataset.alertId, statusBtn.dataset.toolroomStatus);
+            return;
+          }
+          const toggleBtn = e.target.closest('[data-toolroom-toggle]');
+          if (toggleBtn) {
+            const id = toggleBtn.dataset.toolroomToggle;
+            if (expandedToolroomIds.has(id)) {
+              expandedToolroomIds.delete(id);
+            } else {
+              expandedToolroomIds.add(id);
+            }
+            renderToolroomAlertsPanel();
+          }
+        });
+      }
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       loadRolesFromStorage();
       loadUserOverrides();
       loadCatalogCacheFromStorage();
+      loadToolroomAlertsFromStorage();
       finderItems = getMergedFinderCatalog();
       if (sharedCatalogCache.length) finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
       restoreAuthSession();
@@ -8588,6 +9308,8 @@
       renderCatalogCodesPanel();
       updateGeminiKeyIndicator();
       renderFinderResults();
+      updateToolroomBadges();
+      renderToolroomAlertsPanel();
       applySidebarState();
       bindEvents();
       registerServiceWorker();
