@@ -1231,8 +1231,8 @@
           />
           <select id="geminiModelSelect" aria-label="Gemini modeli" class="rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-200 focus:border-violet-500/70 focus:outline-none">
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Yedek)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Yedek 1)</option>
+            <option value="gemini-3.7-flash">gemini-3.7-flash (Yedek 2)</option>
           </select>
           <button id="btnSaveGeminiKey" type="button" class="rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs px-4 py-2 transition">Kaydet</button>
           <button id="btnClearGeminiKey" type="button" class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 transition">Temizle</button>
@@ -6802,13 +6802,12 @@
       let finderItems = [...CURATED_FINDER_CATALOG];
       let finderSourceLabel = 'REFERANS KATALOG';
 
-      const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-      const GEMINI_FALLBACK_MODEL = 'gemini-3.8-flash';
+      const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash'];
+      const GEMINI_DEFAULT_MODEL = GEMINI_FALLBACK_MODELS[0];
 
       function normalizeGeminiModel(rawModel) {
         const m = String(rawModel || '').trim();
-        if (!m || /^gemini-2\.0-/i.test(m)) return GEMINI_DEFAULT_MODEL;
-        return m;
+        return GEMINI_FALLBACK_MODELS.includes(m) ? m : GEMINI_DEFAULT_MODEL;
       }
 
       function updateGeminiKeyIndicator() {
@@ -6821,8 +6820,8 @@
           savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
           const storedModel = localStorage.getItem(GEMINI_MODEL_STORAGE);
           savedModel = normalizeGeminiModel(storedModel);
-          if (storedModel && /^gemini-2\.0-/i.test(storedModel)) {
-            localStorage.setItem(GEMINI_MODEL_STORAGE, GEMINI_DEFAULT_MODEL);
+          if (storedModel && storedModel !== savedModel) {
+            localStorage.setItem(GEMINI_MODEL_STORAGE, savedModel);
           }
         } catch {
           // Ignore
@@ -7014,28 +7013,48 @@
           `[{"brand":"Marka","series":"Seri Adı","category":"${category === 'Tümü' ? 'Tutucular|Parmak Frezeler|Tarama/Kenar Frezeler|Matkaplar|Sıfır Nokta / Bağlama|Torx Plus Vidalar' : category}","catalogCode":"SAF_SIPARIS_KODU","specs":{"cap":"...","l2":"...","balans":"...","salgi":"...","kaplama":"...","sogutma":"..."},"performanceClass":"Kaba / Yarı-Finiş / Finiş / Yüksek Hız / Titreşim Sönümleme","usageNote":"Kısa teknik kullanım yorumu"}]`;
 
         const primaryModel = normalizeGeminiModel(model);
+        const candidateModels = [
+          primaryModel,
+          ...GEMINI_FALLBACK_MODELS.filter(m => m !== primaryModel),
+        ];
+
+        let lastRes = null;
+        let lastRaw = null;
         let usedModel = primaryModel;
         let usedFallback = false;
 
-        let { res, raw } = await requestGeminiModel(apiKey, primaryModel, prompt);
+        for (let i = 0; i < candidateModels.length; i++) {
+          const candidate = candidateModels[i];
+          usedModel = candidate;
+          usedFallback = i > 0;
+          const { res, raw } = await requestGeminiModel(apiKey, candidate, prompt);
+          lastRes = res;
+          lastRaw = raw;
 
-        // If primary model returns HTTP 404 or 503, automatically fallback to gemini-3.8-flash
-        if ((res.status === 404 || res.status === 503) && primaryModel !== GEMINI_FALLBACK_MODEL) {
-          usedModel = GEMINI_FALLBACK_MODEL;
-          usedFallback = true;
-          ({ res, raw } = await requestGeminiModel(apiKey, GEMINI_FALLBACK_MODEL, prompt));
+          if (res.ok) {
+            const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = tryParseJsonString(text);
+            const arr = Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed?.products)
+              ? parsed.products
+              : Array.isArray(parsed?.items)
+              ? parsed.items
+              : null;
+            if (!arr || !arr.length) {
+              throw new Error('Gemini API geçerli ürün listesi döndürmedi.');
+            }
+            return { items: arr, usedModel, usedFallback };
+          }
+
+          // Fallback to next model in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"] on HTTP 404 or 503
+          if ((res.status === 404 || res.status === 503) && i < candidateModels.length - 1) {
+            continue;
+          }
+          break;
         }
 
-        if (!res.ok) {
-          throw new Error(raw?.error?.message || `Gemini API HTTP ${res.status} (${usedModel})`);
-        }
-        const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = tryParseJsonString(text);
-        const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.products) ? parsed.products : Array.isArray(parsed?.items) ? parsed.items : null;
-        if (!arr || !arr.length) {
-          throw new Error('Gemini API geçerli ürün listesi döndürmedi.');
-        }
-        return { items: arr, usedModel, usedFallback };
+        throw new Error(lastRaw?.error?.message || `Gemini API HTTP ${lastRes?.status || 'ERR'} (${usedModel})`);
       }
 
       async function handleFinderSearch(e) {
@@ -7096,7 +7115,7 @@
               query: effectiveQuery,
               category: finderActiveCategory,
               model,
-              fallbackModel: GEMINI_FALLBACK_MODEL,
+              fallbackModels: GEMINI_FALLBACK_MODELS,
             });
             const bList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items;
             if (backendRes.ok && Array.isArray(bList) && bList.length > 0) {
