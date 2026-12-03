@@ -130,16 +130,159 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+
+    .nav-item[data-active="true"] {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(14, 116, 144, 0.14));
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #f8fafc;
+      box-shadow: 0 0 18px -6px rgba(6, 182, 212, 0.35);
+    }
+    .nav-item[data-view="admin"][data-active="true"] {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(180, 83, 9, 0.14));
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      box-shadow: 0 0 18px -6px rgba(245, 158, 11, 0.35);
+    }
   </style>
 </head>
-<body class="text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-100 min-h-screen flex flex-col">
+<body class="text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-100 min-h-screen">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- Collapsible Left Sidebar -->
+  <aside
+    id="appSidebar"
+    aria-label="Ana Kenar Menüsü"
+    class="fixed top-0 left-0 z-50 h-screen w-72 -translate-x-full border-r border-slate-800/90 bg-obsidian-950/95 backdrop-blur-2xl transition-transform duration-300 ease-out flex flex-col"
+  >
+    <!-- Sidebar Header -->
+    <div class="flex items-center justify-between gap-3 border-b border-slate-800/80 px-4 py-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 via-slate-900 to-slate-900 border border-cyan-500/35 shadow-glow-cyan">
+          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            <circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-white truncate">Chillworks</div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-400/85 truncate">Teknik Arşiv Portalı</div>
+        </div>
+      </div>
+      <button
+        id="btnCloseSidebar"
+        type="button"
+        class="rounded-lg border border-slate-800 bg-slate-900/90 hover:bg-slate-800 p-1.5 text-slate-400 hover:text-white transition"
+        title="Menüyü gizle"
+        aria-label="Kenar menüsünü kapat"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sidebar Navigation Links -->
+    <nav class="flex-1 overflow-y-auto p-3.5 space-y-2">
+      <div class="px-2.5 pt-1 pb-1 text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-500">
+        Portal Menüsü
+      </div>
+
+      <button
+        type="button"
+        data-view="archive"
+        data-active="true"
+        class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <svg class="w-4 h-4 shrink-0 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+        </svg>
+        <span class="truncate">Teknik Arşiv</span>
+      </button>
+
+      <button
+        type="button"
+        data-view="account"
+        data-active="false"
+        class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <svg class="w-4 h-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span class="truncate">Hesap Ayrıntıları &amp; E-Posta Onayı</span>
+      </button>
+
+      <button
+        type="button"
+        data-view="help"
+        data-active="false"
+        class="nav-item w-full flex items-center gap-3 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <svg class="w-4 h-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
+        </svg>
+        <span class="truncate">Yardım &amp; Kullanım Rehberi</span>
+      </button>
+
+      <!-- Admin-Only Menu Item (Strictly visible only for nicknamelgd) -->
+      <div id="navAdminSection" class="hidden pt-3 mt-2 border-t border-slate-800/80 space-y-2">
+        <div class="px-2.5 text-[10px] font-mono font-semibold uppercase tracking-widest text-amber-400/80">
+          Yönetim
+        </div>
+        <button
+          id="navItemAdmin"
+          type="button"
+          data-view="admin"
+          data-active="false"
+          class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/5 hover:bg-amber-500/15 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-amber-200 transition"
+        >
+          <span class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span class="truncate">Yönetici Paneli</span>
+          </span>
+          <span class="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">ADMİN</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sidebar User Footer -->
+    <div class="border-t border-slate-800/80 p-3.5 bg-obsidian-900/50">
+      <div id="sidebarUserCard" class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="sidebarUserName" class="font-mono text-xs font-semibold text-slate-200 truncate">Misafir Oturum</div>
+            <div id="sidebarUserSub" class="text-[11px] text-slate-500 truncate mt-0.5">Giriş yapılmadı</div>
+          </div>
+          <span id="sidebarRoleBadge" class="shrink-0 rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-400">MİSAFİR</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Application Shell (shifts smoothly when desktop sidebar opens) -->
+  <div id="appShell" class="min-h-screen flex flex-col transition-[padding] duration-300 ease-out">
 
   <!-- Sticky Top Header -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-obsidian-950/85 backdrop-blur-xl">
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian-950/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
-        <!-- Brand Identity -->
-        <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Brand Identity + Sidebar Toggle -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            id="btnToggleSidebar"
+            type="button"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 hover:bg-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-300 transition active:scale-95"
+            title="Kenar menüsünü aç / kapat"
+            aria-label="Kenar menüsünü aç veya kapat"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+          </button>
+
           <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 via-slate-900 to-slate-900 border border-cyan-500/35 shadow-glow-cyan">
             <!-- Precision Milling Cutter / Toolholder Emblem SVG -->
             <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -253,6 +396,9 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== VIEW 1: TEKNİK ARŞİV (ANA EKRAN) ==================== -->
+    <div id="view-archive" class="space-y-6">
 
     <!-- Connection Notice / Diagnostics Banner (shown only if live sheet is inaccessible or empty) -->
     <section id="noticeBanner" class="hidden rounded-2xl border border-amber-500/35 bg-amber-950/25 p-4 sm:p-5 backdrop-blur-md animate-fade-in">
@@ -565,6 +711,396 @@
         Filtreleri Sıfırla
       </button>
     </section>
+    </div><!-- /view-archive -->
+
+    <!-- ==================== VIEW 2: HESAP AYRINTILARI & E-POSTA ONAYI ==================== -->
+    <section id="view-account" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Hesap Ayrıntıları &amp; E-Posta Onayı</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Profil bilgilerinizi yönetin, e-posta adresinizi 6 haneli kodla doğrulayın ve şifrenizi güncelleyin</p>
+        </div>
+        <button
+          id="btnRefreshProfile"
+          type="button"
+          class="hidden inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition"
+        >
+          Bilgileri Yenile
+        </button>
+      </div>
+
+      <!-- Guest Prompt (when not logged in) -->
+      <div id="accountGuestCard" class="glass-panel rounded-2xl border border-slate-800/90 p-8 text-center space-y-4">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">Hesap Ayarlarını Görmek İçin Giriş Yapın</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          E-posta doğrulaması yapmak, rol rozetinizi görüntülemek ve şifrenizi güncellemek için üye girişi yapmanız gerekir.
+        </p>
+        <div class="flex justify-center gap-2.5 pt-1">
+          <button id="btnAccountLogin" type="button" class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 transition">Giriş Yap</button>
+          <button id="btnAccountRegister" type="button" class="rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 text-xs font-bold shadow-glow-cyan transition">Kayıt Ol</button>
+        </div>
+      </div>
+
+      <!-- Member Account Panel -->
+      <div id="accountMemberPanel" class="hidden space-y-6">
+        <!-- Profile Overview Card -->
+        <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500/20 to-slate-900 border border-cyan-500/35 font-mono text-xl font-bold text-cyan-300" id="accAvatarLetter">C</div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="accUsernameDisplay" class="font-mono text-base sm:text-lg font-bold text-white">@kullanici</span>
+                <span id="accRoleBadge" class="rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300">ÜYE</span>
+                <span id="accEmailStatusBadge" class="rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-amber-300">E-Posta Onaysız</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Kayıtlı E-Posta: <span id="accEmailDisplay" class="font-mono text-slate-200">Belirtilmedi</span>
+              </p>
+            </div>
+          </div>
+          <div id="accStatusPill" class="inline-flex items-center gap-1.5 self-start sm:self-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span id="accAccountStatusText">Aktif Hesap</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Email Update & 6-Digit Verification -->
+          <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-5">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+                E-Posta Adresi &amp; 6 Haneli Doğrulama
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">E-posta adresinizi kaydedin, ardından 6 haneli doğrulama kodunu isteyip onaylayın.</p>
+            </div>
+
+            <div id="accEmailFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+            <!-- Update Email Form -->
+            <form id="formUpdateEmail" class="space-y-3">
+              <label for="accEmailInput" class="block text-xs font-medium text-slate-300">E-Posta Adresi</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="accEmailInput"
+                  type="email"
+                  required
+                  placeholder="ornek@alanadi.com"
+                  class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                />
+                <button
+                  id="btnSaveEmail"
+                  type="submit"
+                  class="shrink-0 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 text-slate-950 font-bold text-xs px-4 py-2.5 transition"
+                >
+                  Kaydet / Güncelle
+                </button>
+              </div>
+            </form>
+
+            <!-- 6-Digit Verification Flow -->
+            <div class="pt-4 border-t border-slate-800/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-200">E-Posta Onay Kodu</span>
+                <button
+                  id="btnSendVerifyCode"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-60 px-3 py-1.5 text-xs font-semibold text-amber-200 transition"
+                >
+                  6 Haneli Kod Gönder
+                </button>
+              </div>
+
+              <form id="formVerifyEmail" class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="verifyCodeInput"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  pattern="[0-9]{6}"
+                  required
+                  placeholder="6 haneli kod (örn. 482910)"
+                  class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-sm tracking-[0.25em] text-center text-cyan-200 placeholder:tracking-normal placeholder:text-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+                <button
+                  id="btnConfirmVerifyCode"
+                  type="submit"
+                  class="shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-bold text-xs px-4 py-2.5 transition"
+                >
+                  Kodu Onayla
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Change Password Card -->
+          <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+                Şifre Değiştir
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">Hesap güvenliğiniz için güçlü bir şifre belirleyin.</p>
+            </div>
+
+            <div id="accPassFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+            <form id="formChangePassword" class="space-y-3.5">
+              <div class="space-y-1">
+                <label for="accCurrentPassword" class="block text-xs font-medium text-slate-300">Mevcut Şifre</label>
+                <input
+                  id="accCurrentPassword"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="••••••••"
+                  class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                />
+              </div>
+              <div class="space-y-1">
+                <label for="accNewPassword" class="block text-xs font-medium text-slate-300">Yeni Şifre</label>
+                <input
+                  id="accNewPassword"
+                  type="password"
+                  required
+                  minlength="4"
+                  autocomplete="new-password"
+                  placeholder="En az 4 karakter"
+                  class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                />
+              </div>
+              <div class="space-y-1">
+                <label for="accConfirmPassword" class="block text-xs font-medium text-slate-300">Yeni Şifre (Tekrar)</label>
+                <input
+                  id="accConfirmPassword"
+                  type="password"
+                  required
+                  minlength="4"
+                  autocomplete="new-password"
+                  placeholder="Yeni şifrenizi doğrulayın"
+                  class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                />
+              </div>
+              <button
+                id="btnChangePassword"
+                type="submit"
+                class="w-full rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-60 text-slate-950 font-bold text-xs sm:text-sm py-2.5 px-4 transition"
+              >
+                Şifreyi Güncelle
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: YARDIM & KULLANIM REHBERİ ==================== -->
+    <section id="view-help" class="hidden space-y-6 animate-fade-in">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-white">Yardım &amp; Kullanım Rehberi</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Chillworks - Teknik Arşiv &amp; Kıyaslama Portalı kullanım adımları ve yönetici destek hattı</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Guide Steps -->
+        <div class="lg:col-span-7 space-y-3.5">
+          <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/35 font-mono text-xs font-bold text-cyan-300">01</span>
+              <h3 class="text-sm font-bold text-white">4 Sekmeli Teknik Arşiv &amp; Anlık Arama</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              <strong>Takım Tutucu Kıyaslamaları</strong>, <strong>Kesici Takım Kıyaslamaları</strong>, <strong>Günlük Tam Brifing Akışı</strong> ve <strong>Ayın Şampiyonları</strong> sekmeleri doğrudan Google Sheets <span class="font-mono text-slate-300">Arsiv</span> tablosundan beslenir. Klavyeden <kbd class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px]">/</kbd> tuşuna basarak tüm içerik ve tablolarda anında arama yapabilirsiniz.
+            </p>
+          </div>
+
+          <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/35 font-mono text-xs font-bold text-sky-300">02</span>
+              <h3 class="text-sm font-bold text-white">Detaylı İncele &amp; Kıyaslama Tabloları</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Her kartın altındaki <strong>Detaylı İncele</strong> butonu, kayda ait <span class="font-mono text-cyan-300">tutucuDetay</span> / <span class="font-mono text-sky-300">takimDetay</span> karşılaştırma tablosunu, kazanan rozetini ve detay dizisi boşsa tam brifing / özet metnini satır sonları korunarak açar.
+            </p>
+          </div>
+
+          <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/35 font-mono text-xs font-bold text-emerald-300">03</span>
+              <h3 class="text-sm font-bold text-white">Üye Giriş Kilidi &amp; E-Posta Doğrulaması</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Oturum açmamış ziyaretçilerde karşılaştırma analizleri bulanık gösterilir. Giriş yaptığınızda tüm içerik kilidi anında açılır. <strong>Hesap Ayrıntıları</strong> sayfasından e-posta adresinizi ekleyip 6 haneli kodla doğrulayabilirsiniz.
+            </p>
+          </div>
+
+          <div class="glass-panel rounded-2xl border border-slate-800/90 p-5 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/35 font-mono text-xs font-bold text-amber-300">04</span>
+              <h3 class="text-sm font-bold text-white">Canlı Senkronizasyon</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Yeni günlük brifingler yayınlandığında sağ üstteki <strong>Yenile</strong> butonuna tıklayarak sayfayı yenilemeden en güncel kayıtları çekebilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <!-- Support Message Form -->
+        <div class="lg:col-span-5">
+          <div class="glass-panel rounded-2xl border border-emerald-500/25 p-5 space-y-4">
+            <div>
+              <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-300 mb-1.5">
+                Destek Talebi
+              </span>
+              <h3 class="text-base font-bold text-white">Yöneticiye Destek Mesajı Gönder</h3>
+              <p class="text-xs text-slate-400 mt-1">Öneri, kıyaslama talebi veya teknik sorunlarınız için doğrudan yöneticiye mesaj iletebilirsiniz.</p>
+            </div>
+
+            <div id="supportFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+            <form id="formSupportMessage" class="space-y-3.5">
+              <div class="space-y-1">
+                <label for="supportSubject" class="block text-xs font-medium text-slate-300">Konu</label>
+                <input
+                  id="supportSubject"
+                  type="text"
+                  required
+                  placeholder="Örn: Yeni tutucu kıyaslama talebi"
+                  class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label for="supportEmail" class="block text-xs font-medium text-slate-300">İletişim E-Postası (Opsiyonel)</label>
+                <input
+                  id="supportEmail"
+                  type="email"
+                  placeholder="donus@alanadi.com"
+                  class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label for="supportMessage" class="block text-xs font-medium text-slate-300">Mesajınız</label>
+                <textarea
+                  id="supportMessage"
+                  rows="5"
+                  required
+                  placeholder="Detaylı açıklamanızı buraya yazın..."
+                  class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 resize-y"
+                ></textarea>
+              </div>
+
+              <button
+                id="btnSendSupport"
+                type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-bold text-sm py-2.5 px-4 shadow-glow-emerald transition"
+              >
+                <span>Destek Mesajı Gönder</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: YÖNETİCİ PANELİ (ONLY FOR nicknamelgd) ==================== -->
+    <section id="view-admin" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Yönetici Paneli</h2>
+            <span class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">@nicknamelgd</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Üye yönetimi, gelen destek talepleri ve anlık brifing üretim kontrol merkezi</p>
+        </div>
+        <button
+          id="btnAdminRefreshAll"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 transition"
+        >
+          Paneli Yenile
+        </button>
+      </div>
+
+      <!-- Instant Briefing Trigger Card -->
+      <div class="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-950/40 via-obsidian-900 to-obsidian-950 p-5 shadow-glow-amber space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">Otomasyon Tetikleyici</div>
+            <h3 class="text-base font-bold text-white">Günlük Brifing Üretimi &amp; Canlı Yayın</h3>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Backend Apps Script üzerinden yeni teknik brifing üretimini (<span class="font-mono text-amber-300">admin_trigger_briefing</span>) anında başlatır ve arşivi günceller.
+            </p>
+          </div>
+          <button
+            id="btnTriggerBriefing"
+            type="button"
+            class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 shadow-glow-amber transition active:scale-95"
+          >
+            <svg id="adminBriefingSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+              <path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"></path>
+            </svg>
+            <span id="adminBriefingBtnText">⚡ Şimdi Yeni Brifing Üret &amp; Yayınla</span>
+          </button>
+        </div>
+        <div id="adminBriefingResult" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- Admin Global Feedback -->
+      <div id="adminFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+      <!-- Registered Users Table -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4 bg-obsidian-950/60">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-sm font-bold text-white">Kayıtlı Üyeler</h3>
+            <span id="adminUserCount" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">0</span>
+          </div>
+          <span class="text-[11px] text-slate-500">Onayla • Askıya Al • Sil</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/70">
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kullanıcı</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">E-Posta</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Rol</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Durum</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody" class="divide-y divide-slate-800/70">
+              <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-xs text-slate-500">Üye listesi yükleniyor...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Incoming Support Messages -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4 bg-obsidian-950/60">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-sm font-bold text-white">Gelen Destek Mesajları</h3>
+            <span id="adminSupportCount" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">0</span>
+          </div>
+          <span class="text-[11px] text-slate-500">Yardım formundan gelen talepler</span>
+        </div>
+        <div id="adminSupportList" class="p-5 space-y-3">
+          <p class="text-xs text-slate-500 text-center py-4">Destek mesajları yükleniyor...</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Footer -->
@@ -578,6 +1114,7 @@
       </div>
     </div>
   </footer>
+  </div><!-- /appShell -->
 
   <!-- Detail Reader Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -787,6 +1324,7 @@
         BRAND: 'Chillworks - Teknik Arşiv & Kıyaslama Portalı',
         AUTH_API_URL: 'https://script.google.com/macros/s/AKfycbz5k-b7PPNx1GjYeIT8Lck2P_sEAWiXfxjkM_Qrm3jmJKUFu5LfY5qgu86bBrumCDk/exec',
         AUTH_STORAGE_KEY: 'chillworks_auth_user',
+        ADMIN_USERNAME: 'nicknamelgd',
         FETCH_TIMEOUT_MS: 11000,
       };
 
@@ -820,6 +1358,8 @@
       // STATE
       // =========================================================================
       const state = {
+        activeView: 'archive', // 'archive' | 'account' | 'help' | 'admin'
+        sidebarOpen: window.innerWidth >= 1024,
         activeTab: 'tutucu',
         searchQuery: '',
         selectedMonth: 'all',
@@ -836,6 +1376,14 @@
         authMode: 'login', // 'login' | 'register'
         authSubmitting: false,
         currentUser: null,
+        userProfile: {
+          email: '',
+          emailVerified: false,
+          role: 'member',
+          status: 'active',
+        },
+        adminUsers: [],
+        adminSupportMessages: [],
       };
 
       // =========================================================================
@@ -2802,8 +3350,137 @@
       }
 
       // =========================================================================
-      // AUTHENTICATION SYSTEM (Apps Script POST + localStorage)
+      // BACKEND APPS SCRIPT CLIENT, SIDEBAR & AUTH SYSTEM
       // =========================================================================
+      function isAdminUser() {
+        return Boolean(
+          state.currentUser &&
+          state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase()
+        );
+      }
+
+      async function callBackendApi(payload) {
+        const res = await fetch(CONFIG.AUTH_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8',
+          },
+          body: JSON.stringify(payload),
+          redirect: 'follow',
+        });
+
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = { raw: rawText };
+        }
+
+        const explicitFail =
+          data?.success === false ||
+          data?.ok === false ||
+          /^(error|fail|failed|hata|denied|unauthorized)$/i.test(String(data?.status || '')) ||
+          Boolean(data?.error);
+
+        const explicitSuccess =
+          data?.success === true ||
+          data?.ok === true ||
+          /^(ok|success|basarili|başarılı)$/i.test(String(data?.status || '')) ||
+          Array.isArray(data?.users) ||
+          Array.isArray(data?.messages) ||
+          Array.isArray(data?.supportMessages) ||
+          (res.ok && !explicitFail && /basari|başarı|hosgeldin|hoşgeldin|kayit|kayıt|giris|giriş|gonderildi|gönderildi|onaylandi|onaylandı|guncellendi|güncellendi|yayinlandi|yayınlandı/i.test(String(data?.message || rawText)));
+
+        const ok = Boolean(res.ok && !explicitFail && explicitSuccess);
+        const message = String(data?.message || data?.error || '').trim();
+        return { ok, status: res.status, data, message, rawText };
+      }
+
+      function setBoxFeedback(elId, message, type = 'error') {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        if (!message) {
+          box.classList.add('hidden');
+          box.textContent = '';
+          return;
+        }
+        const cls =
+          type === 'success'
+            ? 'rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200 leading-relaxed whitespace-pre-line'
+            : type === 'info'
+            ? 'rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3.5 py-2.5 text-xs text-cyan-200 leading-relaxed whitespace-pre-line'
+            : 'rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed whitespace-pre-line';
+        box.className = cls;
+        box.textContent = message;
+        box.classList.remove('hidden');
+      }
+
+      function applySidebarState() {
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const shell = document.getElementById('appShell');
+        const isDesktop = window.innerWidth >= 1024;
+
+        if (state.sidebarOpen) {
+          sidebar.classList.remove('-translate-x-full');
+          sidebar.classList.add('translate-x-0');
+          if (isDesktop) {
+            shell.classList.add('lg:pl-72');
+            backdrop.classList.add('hidden');
+          } else {
+            shell.classList.remove('lg:pl-72');
+            backdrop.classList.remove('hidden');
+          }
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          sidebar.classList.remove('translate-x-0');
+          shell.classList.remove('lg:pl-72');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      function setSidebarOpen(open) {
+        state.sidebarOpen = Boolean(open);
+        applySidebarState();
+      }
+
+      function setActiveView(viewName) {
+        const allowed = ['archive', 'account', 'help', 'admin'];
+        let target = allowed.includes(viewName) ? viewName : 'archive';
+        if (target === 'admin' && !isAdminUser()) {
+          target = 'archive';
+          showToast('Yönetici Paneli yalnızca yetkili yönetici (@nicknamelgd) içindir.', 'error');
+        }
+        state.activeView = target;
+
+        ['archive', 'account', 'help', 'admin'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== target);
+        });
+
+        document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+          btn.dataset.active = btn.dataset.view === target ? 'true' : 'false';
+        });
+
+        if (target === 'account') {
+          renderAccountView();
+          if (state.currentUser) loadUserProfile();
+        } else if (target === 'help') {
+          const supportEmail = document.getElementById('supportEmail');
+          if (supportEmail && !supportEmail.value && state.userProfile.email) {
+            supportEmail.value = state.userProfile.email;
+          }
+        } else if (target === 'admin' && isAdminUser()) {
+          loadAdminDashboard();
+        }
+
+        if (window.innerWidth < 1024) {
+          setSidebarOpen(false);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       let toastTimer = null;
       function showToast(message, type = 'success') {
         const el = document.getElementById('toastContainer');
@@ -2825,6 +3502,15 @@
         const userEl = document.getElementById('authUserControls');
         const handleEl = document.getElementById('userBadgeHandle');
         const lockBanner = document.getElementById('guestLockBanner');
+        const navAdminSection = document.getElementById('navAdminSection');
+        const sbName = document.getElementById('sidebarUserName');
+        const sbSub = document.getElementById('sidebarUserSub');
+        const sbRole = document.getElementById('sidebarRoleBadge');
+
+        const admin = isAdminUser();
+        if (navAdminSection) {
+          navAdminSection.classList.toggle('hidden', !admin);
+        }
 
         if (state.currentUser) {
           guestEl.classList.add('hidden');
@@ -2832,28 +3518,66 @@
           userEl.classList.add('flex');
           handleEl.textContent = `@${state.currentUser}`;
           if (lockBanner) lockBanner.classList.add('hidden');
+
+          if (sbName) sbName.textContent = `@${state.currentUser}`;
+          if (sbSub) sbSub.textContent = state.userProfile.email || (state.userProfile.emailVerified ? 'E-posta onaylı' : 'Oturum açık');
+          if (sbRole) {
+            sbRole.textContent = admin ? 'YÖNETİCİ' : 'ÜYE';
+            sbRole.className = admin
+              ? 'shrink-0 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300'
+              : 'shrink-0 rounded-md border border-cyan-500/35 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300';
+          }
         } else {
           userEl.classList.add('hidden');
           userEl.classList.remove('flex');
           guestEl.classList.remove('hidden');
           if (lockBanner) lockBanner.classList.remove('hidden');
+
+          if (sbName) sbName.textContent = 'Misafir Oturum';
+          if (sbSub) sbSub.textContent = 'Giriş yapılmadı';
+          if (sbRole) {
+            sbRole.textContent = 'MİSAFİR';
+            sbRole.className = 'shrink-0 rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-400';
+          }
+          if (state.activeView === 'admin') {
+            setActiveView('archive');
+          }
         }
       }
 
-      function saveAuthSession(username) {
-        const clean = String(username || '').trim().replace(/^@+/, '');
-        if (!clean) return;
-        state.currentUser = clean;
+      function persistAuthState() {
+        if (!state.currentUser) return;
         try {
           localStorage.setItem(
             CONFIG.AUTH_STORAGE_KEY,
-            JSON.stringify({ username: clean, loggedInAt: new Date().toISOString() })
+            JSON.stringify({
+              username: state.currentUser,
+              email: state.userProfile.email || '',
+              emailVerified: Boolean(state.userProfile.emailVerified),
+              role: isAdminUser() ? 'admin' : (state.userProfile.role || 'member'),
+              status: state.userProfile.status || 'active',
+              loggedInAt: new Date().toISOString(),
+            })
           );
-          localStorage.setItem('chillworks_username', clean);
+          localStorage.setItem('chillworks_username', state.currentUser);
         } catch {
           // Ignore storage quota / privacy mode errors
         }
+      }
+
+      function saveAuthSession(username, extra = {}) {
+        const clean = String(username || '').trim().replace(/^@+/, '');
+        if (!clean) return;
+        state.currentUser = clean;
+        state.userProfile = {
+          email: String(extra.email ?? state.userProfile.email ?? '').trim(),
+          emailVerified: Boolean(extra.emailVerified ?? extra.verified ?? extra.email_verified ?? state.userProfile.emailVerified),
+          role: clean.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase() ? 'admin' : String(extra.role || state.userProfile.role || 'member'),
+          status: String(extra.status || state.userProfile.status || 'active'),
+        };
+        persistAuthState();
         renderAuthHeader();
+        renderAccountView();
         renderAll();
       }
 
@@ -2864,6 +3588,12 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.username) {
               state.currentUser = String(parsed.username).trim().replace(/^@+/, '');
+              state.userProfile = {
+                email: String(parsed.email || '').trim(),
+                emailVerified: Boolean(parsed.emailVerified),
+                role: state.currentUser.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase() ? 'admin' : String(parsed.role || 'member'),
+                status: String(parsed.status || 'active'),
+              };
             }
           } else {
             const plain = localStorage.getItem('chillworks_username');
@@ -2878,6 +3608,7 @@
       function logoutUser() {
         const prev = state.currentUser;
         state.currentUser = null;
+        state.userProfile = { email: '', emailVerified: false, role: 'member', status: 'active' };
         state.pendingDetailItemId = null;
         closeDetailModal();
         try {
@@ -2886,9 +3617,510 @@
         } catch {
           // Ignore
         }
+        if (state.activeView === 'admin') {
+          setActiveView('archive');
+        }
         renderAuthHeader();
+        renderAccountView();
         renderAll();
         if (prev) showToast(`@${prev} hesabından çıkış yapıldı. İçerik kilidi yeniden aktif edildi.`);
+      }
+
+      // =========================================================================
+      // ACCOUNT VIEW & PROFILE ACTIONS
+      // =========================================================================
+      function renderAccountView() {
+        const guestCard = document.getElementById('accountGuestCard');
+        const memberPanel = document.getElementById('accountMemberPanel');
+        const btnRefreshProfile = document.getElementById('btnRefreshProfile');
+        if (!guestCard || !memberPanel) return;
+
+        if (!state.currentUser) {
+          guestCard.classList.remove('hidden');
+          memberPanel.classList.add('hidden');
+          if (btnRefreshProfile) btnRefreshProfile.classList.add('hidden');
+          return;
+        }
+
+        guestCard.classList.add('hidden');
+        memberPanel.classList.remove('hidden');
+        if (btnRefreshProfile) btnRefreshProfile.classList.remove('hidden');
+
+        const admin = isAdminUser();
+        const verified = Boolean(state.userProfile.emailVerified);
+        const email = state.userProfile.email || '';
+
+        document.getElementById('accAvatarLetter').textContent = state.currentUser.charAt(0).toUpperCase();
+        document.getElementById('accUsernameDisplay').textContent = `@${state.currentUser}`;
+        document.getElementById('accEmailDisplay').textContent = email || 'Belirtilmedi';
+
+        const emailInput = document.getElementById('accEmailInput');
+        if (emailInput && !emailInput.value && email) emailInput.value = email;
+
+        const roleBadge = document.getElementById('accRoleBadge');
+        roleBadge.textContent = admin ? 'YÖNETİCİ (ADMIN)' : 'ÜYE';
+        roleBadge.className = admin
+          ? 'rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300'
+          : 'rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300';
+
+        const emailBadge = document.getElementById('accEmailStatusBadge');
+        emailBadge.textContent = verified ? '✓ E-Posta Onaylı' : 'E-Posta Onay Bekliyor';
+        emailBadge.className = verified
+          ? 'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-300'
+          : 'rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-amber-300';
+
+        const statusText = document.getElementById('accAccountStatusText');
+        const st = String(state.userProfile.status || 'active').toLowerCase();
+        statusText.textContent = /suspend|aski|askı/.test(st) ? 'Askıda' : /pending|bekle/.test(st) ? 'Onay Bekliyor' : 'Aktif Hesap';
+      }
+
+      async function loadUserProfile() {
+        if (!state.currentUser) return;
+        try {
+          const { ok, data } = await callBackendApi({
+            action: 'get_profile',
+            username: state.currentUser,
+          });
+          if (ok && data) {
+            const p = data.user || data.profile || data;
+            state.userProfile = {
+              email: String(p.email || state.userProfile.email || '').trim(),
+              emailVerified: Boolean(p.emailVerified ?? p.email_verified ?? p.verified ?? state.userProfile.emailVerified),
+              role: isAdminUser() ? 'admin' : String(p.role || state.userProfile.role || 'member'),
+              status: String(p.status || state.userProfile.status || 'active'),
+            };
+            persistAuthState();
+            const emailInput = document.getElementById('accEmailInput');
+            if (emailInput && state.userProfile.email) emailInput.value = state.userProfile.email;
+            renderAuthHeader();
+            renderAccountView();
+          }
+        } catch {
+          // Non-fatal: keep cached local profile
+        }
+      }
+
+      async function handleUpdateEmail(e) {
+        e.preventDefault();
+        if (!state.currentUser) return openAuthModal('login');
+        const email = document.getElementById('accEmailInput').value.trim();
+        const btn = document.getElementById('btnSaveEmail');
+        if (!email || !email.includes('@')) {
+          setBoxFeedback('accEmailFeedback', 'Lütfen geçerli bir e-posta adresi girin.', 'error');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Kaydediliyor...';
+        setBoxFeedback('accEmailFeedback', '');
+        try {
+          const { ok, message } = await callBackendApi({
+            action: 'update_email',
+            username: state.currentUser,
+            email,
+          });
+          if (!ok) {
+            setBoxFeedback('accEmailFeedback', message || 'E-posta güncellenemedi.', 'error');
+            return;
+          }
+          state.userProfile.email = email;
+          state.userProfile.emailVerified = false;
+          persistAuthState();
+          renderAuthHeader();
+          renderAccountView();
+          setBoxFeedback('accEmailFeedback', message || 'E-posta adresiniz kaydedildi. Şimdi 6 haneli doğrulama kodu gönderebilirsiniz.', 'success');
+          showToast('E-posta adresi güncellendi.');
+        } catch (err) {
+          setBoxFeedback('accEmailFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Kaydet / Güncelle';
+        }
+      }
+
+      async function handleSendVerifyCode() {
+        if (!state.currentUser) return openAuthModal('login');
+        const email = document.getElementById('accEmailInput').value.trim() || state.userProfile.email;
+        if (!email || !email.includes('@')) {
+          setBoxFeedback('accEmailFeedback', 'Kod göndermeden önce geçerli bir e-posta adresi girin.', 'error');
+          document.getElementById('accEmailInput').focus();
+          return;
+        }
+        const btn = document.getElementById('btnSendVerifyCode');
+        btn.disabled = true;
+        btn.textContent = 'Gönderiliyor...';
+        setBoxFeedback('accEmailFeedback', '');
+        try {
+          const { ok, message } = await callBackendApi({
+            action: 'send_verification_code',
+            username: state.currentUser,
+            email,
+          });
+          if (!ok) {
+            setBoxFeedback('accEmailFeedback', message || 'Doğrulama kodu gönderilemedi.', 'error');
+            return;
+          }
+          state.userProfile.email = email;
+          persistAuthState();
+          renderAccountView();
+          setBoxFeedback('accEmailFeedback', message || `6 haneli doğrulama kodu ${email} adresine gönderildi. Gelen kutunuzu kontrol edin.`, 'success');
+          showToast('6 haneli doğrulama kodu gönderildi.');
+          document.getElementById('verifyCodeInput').focus();
+        } catch (err) {
+          setBoxFeedback('accEmailFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '6 Haneli Kod Gönder';
+        }
+      }
+
+      async function handleVerifyEmail(e) {
+        e.preventDefault();
+        if (!state.currentUser) return openAuthModal('login');
+        const codeInput = document.getElementById('verifyCodeInput');
+        const code = codeInput.value.replace(/\D/g, '').trim();
+        const email = document.getElementById('accEmailInput').value.trim() || state.userProfile.email;
+        if (code.length !== 6) {
+          setBoxFeedback('accEmailFeedback', 'Lütfen e-postanıza gelen 6 haneli sayısal kodu eksiksiz girin.', 'error');
+          codeInput.focus();
+          return;
+        }
+        const btn = document.getElementById('btnConfirmVerifyCode');
+        btn.disabled = true;
+        btn.textContent = 'Doğrulanıyor...';
+        setBoxFeedback('accEmailFeedback', '');
+        try {
+          const { ok, message } = await callBackendApi({
+            action: 'verify_email',
+            username: state.currentUser,
+            email,
+            code,
+          });
+          if (!ok) {
+            setBoxFeedback('accEmailFeedback', message || 'Doğrulama kodu geçersiz veya süresi dolmuş.', 'error');
+            return;
+          }
+          state.userProfile.emailVerified = true;
+          if (email) state.userProfile.email = email;
+          persistAuthState();
+          codeInput.value = '';
+          renderAuthHeader();
+          renderAccountView();
+          setBoxFeedback('accEmailFeedback', message || 'E-posta adresiniz başarıyla onaylandı!', 'success');
+          showToast('E-posta adresi doğrulandı!');
+        } catch (err) {
+          setBoxFeedback('accEmailFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Kodu Onayla';
+        }
+      }
+
+      async function handleChangePassword(e) {
+        e.preventDefault();
+        if (!state.currentUser) return openAuthModal('login');
+        const curEl = document.getElementById('accCurrentPassword');
+        const newEl = document.getElementById('accNewPassword');
+        const cnfEl = document.getElementById('accConfirmPassword');
+        const btn = document.getElementById('btnChangePassword');
+
+        if (newEl.value.length < 4) {
+          setBoxFeedback('accPassFeedback', 'Yeni şifre en az 4 karakter olmalıdır.', 'error');
+          return;
+        }
+        if (newEl.value !== cnfEl.value) {
+          setBoxFeedback('accPassFeedback', 'Yeni şifre ve tekrar alanı birbiriyle eşleşmiyor.', 'error');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Güncelleniyor...';
+        setBoxFeedback('accPassFeedback', '');
+        try {
+          const { ok, message } = await callBackendApi({
+            action: 'change_password',
+            username: state.currentUser,
+            currentPassword: curEl.value,
+            newPassword: newEl.value,
+          });
+          if (!ok) {
+            setBoxFeedback('accPassFeedback', message || 'Şifre değiştirilemedi. Mevcut şifrenizi kontrol edin.', 'error');
+            return;
+          }
+          curEl.value = '';
+          newEl.value = '';
+          cnfEl.value = '';
+          setBoxFeedback('accPassFeedback', message || 'Şifreniz başarıyla güncellendi.', 'success');
+          showToast('Şifreniz güncellendi.');
+        } catch (err) {
+          setBoxFeedback('accPassFeedback', `Bağlantı hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Şifreyi Güncelle';
+        }
+      }
+
+      // =========================================================================
+      // HELP / SUPPORT MESSAGE FORM
+      // =========================================================================
+      async function handleSupportSubmit(e) {
+        e.preventDefault();
+        const subjectEl = document.getElementById('supportSubject');
+        const emailEl = document.getElementById('supportEmail');
+        const msgEl = document.getElementById('supportMessage');
+        const btn = document.getElementById('btnSendSupport');
+
+        const subject = subjectEl.value.trim();
+        const email = emailEl.value.trim() || state.userProfile.email || '';
+        const messageText = msgEl.value.trim();
+        if (!subject || !messageText) {
+          setBoxFeedback('supportFeedback', 'Lütfen konu ve mesaj alanlarını doldurun.', 'error');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Gönderiliyor...';
+        setBoxFeedback('supportFeedback', '');
+        try {
+          const { ok, message } = await callBackendApi({
+            action: 'send_support',
+            username: state.currentUser || 'misafir',
+            email,
+            subject,
+            message: messageText,
+          });
+          if (!ok) {
+            setBoxFeedback('supportFeedback', message || 'Destek mesajı gönderilemedi.', 'error');
+            return;
+          }
+          subjectEl.value = '';
+          msgEl.value = '';
+          setBoxFeedback('supportFeedback', message || 'Destek mesajınız yöneticiye başarıyla iletildi.', 'success');
+          showToast('Destek mesajı gönderildi.');
+        } catch (err) {
+          setBoxFeedback('supportFeedback', `Sunucu bağlantı hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Destek Mesajı Gönder';
+        }
+      }
+
+      // =========================================================================
+      // ADMIN PANEL (Strictly for nicknamelgd)
+      // =========================================================================
+      function renderAdminUsersTable() {
+        const tbody = document.getElementById('adminUsersTableBody');
+        const countEl = document.getElementById('adminUserCount');
+        if (!tbody) return;
+
+        const users = Array.isArray(state.adminUsers) ? state.adminUsers : [];
+        if (countEl) countEl.textContent = users.length;
+
+        if (!users.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-xs text-slate-500">Kayıtlı üye bulunamadı veya sunucu boş liste döndürdü.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+          const uname = String(u.username || u.user || u.kullaniciAdi || u.name || '').trim().replace(/^@+/, '');
+          const email = String(u.email || u.eposta || '').trim();
+          const verified = Boolean(u.emailVerified ?? u.email_verified ?? u.verified ?? u.epostaOnayli);
+          const isTargetAdmin = uname.toLowerCase() === CONFIG.ADMIN_USERNAME.toLowerCase();
+          const role = isTargetAdmin ? 'YÖNETİCİ' : String(u.role || u.rol || 'ÜYE').toUpperCase();
+          const statusRaw = String(u.status || u.durum || 'active').trim();
+          const stNorm = normalizeTr(statusRaw);
+
+          const statusCls = /(suspend|aski|blocked|pasif)/.test(stNorm)
+            ? 'border-rose-500/35 bg-rose-500/15 text-rose-300'
+            : /(pending|bekle)/.test(stNorm)
+            ? 'border-amber-500/35 bg-amber-500/15 text-amber-300'
+            : 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300';
+          const statusLabel = /(suspend|aski|blocked|pasif)/.test(stNorm)
+            ? 'Askıda'
+            : /(pending|bekle)/.test(stNorm)
+            ? 'Onay Bekliyor'
+            : 'Onaylı / Aktif';
+
+          return `
+            <tr class="hover:bg-slate-900/50 transition-colors">
+              <td class="px-4 py-3 font-mono font-semibold text-white whitespace-nowrap">
+                @${escapeHtml(uname || '—')}
+                ${u.createdAt || u.tarih ? `<div class="text-[10px] font-normal text-slate-500">${escapeHtml(u.createdAt || u.tarih)}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-300">
+                <div>${escapeHtml(email || '—')}</div>
+                ${email ? `<span class="text-[10px] font-mono ${verified ? 'text-emerald-400' : 'text-amber-400'}">${verified ? '✓ Onaylı' : 'Onay bekliyor'}</span>` : ''}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="rounded-md border ${isTargetAdmin ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-slate-700 bg-slate-900 text-slate-300'} px-2 py-0.5 font-mono text-[10px] font-bold">
+                  ${escapeHtml(role)}
+                </span>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="rounded-md border ${statusCls} px-2 py-0.5 font-mono text-[10px] font-semibold">
+                  ${escapeHtml(statusLabel)}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                ${isTargetAdmin
+                  ? '<span class="font-mono text-[10px] text-slate-500">Korumalı Admin</span>'
+                  : `
+                    <div class="inline-flex items-center gap-1.5">
+                      <button type="button" data-admin-action="approve" data-target-user="${escapeHtml(uname)}" class="rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition">Onayla</button>
+                      <button type="button" data-admin-action="suspend" data-target-user="${escapeHtml(uname)}" class="rounded-lg border border-amber-500/35 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition">Askıya Al</button>
+                      <button type="button" data-admin-action="delete" data-target-user="${escapeHtml(uname)}" class="rounded-lg border border-rose-500/35 bg-rose-500/15 hover:bg-rose-500/25 px-2.5 py-1 text-[11px] font-semibold text-rose-200 transition">Sil</button>
+                    </div>
+                  `
+                }
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAdminSupportList() {
+        const container = document.getElementById('adminSupportList');
+        const countEl = document.getElementById('adminSupportCount');
+        if (!container) return;
+
+        const msgs = Array.isArray(state.adminSupportMessages) ? state.adminSupportMessages : [];
+        if (countEl) countEl.textContent = msgs.length;
+
+        if (!msgs.length) {
+          container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Henüz gelen destek mesajı bulunmuyor.</p>';
+          return;
+        }
+
+        container.innerHTML = msgs.map(m => {
+          const sender = String(m.username || m.user || m.gonderen || 'misafir').replace(/^@+/, '');
+          const email = String(m.email || m.eposta || '').trim();
+          const subject = String(m.subject || m.konu || 'Destek Talebi').trim();
+          const body = String(m.message || m.mesaj || m.icerik || '').trim();
+          const date = String(m.date || m.tarih || m.createdAt || m.timestamp || '').trim();
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/80 p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">@${escapeHtml(sender)}</span>
+                  ${email ? `<span class="font-mono text-[11px] text-slate-400">${escapeHtml(email)}</span>` : ''}
+                </div>
+                ${date ? `<span class="font-mono text-[11px] text-slate-500">${escapeHtml(date)}</span>` : ''}
+              </div>
+              <div class="text-sm font-bold text-white">${escapeHtml(subject)}</div>
+              <div class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(body)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function loadAdminDashboard() {
+        if (!isAdminUser()) return;
+        setBoxFeedback('adminFeedback', '');
+        const tbody = document.getElementById('adminUsersTableBody');
+        const supEl = document.getElementById('adminSupportList');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-xs text-slate-400">Üye listesi yükleniyor...</td></tr>';
+        if (supEl) supEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Destek mesajları yükleniyor...</p>';
+
+        try {
+          const [usersRes, supportRes] = await Promise.all([
+            callBackendApi({ action: 'admin_list_users', username: state.currentUser, adminUsername: state.currentUser }),
+            callBackendApi({ action: 'admin_list_support', username: state.currentUser, adminUsername: state.currentUser }),
+          ]);
+
+          const uData = usersRes.data || {};
+          const sData = supportRes.data || {};
+
+          state.adminUsers = uData.users || uData.members || (Array.isArray(uData.data) ? uData.data : []);
+          state.adminSupportMessages =
+            sData.messages ||
+            sData.supportMessages ||
+            sData.support ||
+            uData.messages ||
+            uData.supportMessages ||
+            (Array.isArray(sData.data) ? sData.data : []);
+
+          renderAdminUsersTable();
+          renderAdminSupportList();
+
+          if (!usersRes.ok && !supportRes.ok) {
+            setBoxFeedback('adminFeedback', usersRes.message || supportRes.message || 'Yönetici verileri alınamadı. Apps Script admin action tanımlamalarını kontrol edin.', 'error');
+          }
+        } catch (err) {
+          setBoxFeedback('adminFeedback', `Yönetici paneli bağlantı hatası: ${err?.message || err}`, 'error');
+          renderAdminUsersTable();
+          renderAdminSupportList();
+        }
+      }
+
+      async function handleAdminUserAction(actionType, targetUser) {
+        if (!isAdminUser() || !targetUser) return;
+        if (actionType === 'delete') {
+          if (!confirm(`@${targetUser} kullanıcısını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+        }
+        const actionMap = {
+          approve: { action: 'admin_approve_user', status: 'active', label: 'onaylandı' },
+          suspend: { action: 'admin_suspend_user', status: 'suspended', label: 'askıya alındı' },
+          delete: { action: 'admin_delete_user', status: 'deleted', label: 'silindi' },
+        };
+        const cfg = actionMap[actionType];
+        if (!cfg) return;
+
+        setBoxFeedback('adminFeedback', `@${targetUser} için işlem uygulanıyor...`, 'info');
+        try {
+          const { ok, message } = await callBackendApi({
+            action: cfg.action,
+            adminUsername: state.currentUser,
+            username: targetUser,
+            targetUsername: targetUser,
+            status: cfg.status,
+          });
+          if (!ok) {
+            setBoxFeedback('adminFeedback', message || `@${targetUser} için işlem tamamlanamadı.`, 'error');
+            return;
+          }
+          setBoxFeedback('adminFeedback', message || `@${targetUser} kullanıcısı ${cfg.label}.`, 'success');
+          showToast(`@${targetUser} ${cfg.label}.`);
+          loadAdminDashboard();
+        } catch (err) {
+          setBoxFeedback('adminFeedback', `İşlem hatası: ${err?.message || err}`, 'error');
+        }
+      }
+
+      async function handleTriggerBriefing() {
+        if (!isAdminUser()) return;
+        const btn = document.getElementById('btnTriggerBriefing');
+        const spinner = document.getElementById('adminBriefingSpinner');
+        const btnText = document.getElementById('adminBriefingBtnText');
+
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnText.textContent = 'Yeni Brifing Üretiliyor...';
+        setBoxFeedback('adminBriefingResult', 'Backend üzerinde yeni teknik brifing üretimi tetiklendi, lütfen bekleyin...', 'info');
+
+        try {
+          const { ok, message, data } = await callBackendApi({
+            action: 'admin_trigger_briefing',
+            username: state.currentUser,
+            adminUsername: state.currentUser,
+          });
+          if (!ok) {
+            setBoxFeedback('adminBriefingResult', message || 'Brifing üretim isteği başarısız oldu.', 'error');
+            return;
+          }
+          setBoxFeedback(
+            'adminBriefingResult',
+            message || data?.detail || 'Yeni günlük brifing başarıyla üretildi ve Arsiv sayfasına yayınlandı! Teknik Arşiv yenileniyor...',
+            'success'
+          );
+          showToast('Yeni brifing üretildi ve yayınlandı!');
+          loadLiveSheetData();
+        } catch (err) {
+          setBoxFeedback('adminBriefingResult', `Tetikleme bağlantı hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+          btnText.textContent = '⚡ Şimdi Yeni Brifing Üret & Yayınla';
+        }
       }
 
       function setAuthFeedback(message, type = 'error') {
@@ -3025,8 +4257,13 @@
             return;
           }
 
-          const confirmedUser = String(data?.username || data?.user || username).trim().replace(/^@+/, '');
-          saveAuthSession(confirmedUser);
+          const confirmedUser = String(data?.username || data?.user?.username || data?.user || username).trim().replace(/^@+/, '');
+          saveAuthSession(confirmedUser, {
+            email: data?.email || data?.user?.email || '',
+            emailVerified: data?.emailVerified ?? data?.verified ?? data?.user?.emailVerified ?? false,
+            role: data?.role || data?.user?.role || '',
+            status: data?.status || data?.user?.status || 'active',
+          });
           setAuthFeedback(
             data?.message ||
               (state.authMode === 'register'
@@ -3251,12 +4488,44 @@
           const inp = document.getElementById('authPassword');
           inp.type = inp.type === 'password' ? 'text' : 'password';
         });
+
+        // Sidebar toggle & view routing
+        document.getElementById('btnToggleSidebar').addEventListener('click', () => setSidebarOpen(!state.sidebarOpen));
+        document.getElementById('btnCloseSidebar').addEventListener('click', () => setSidebarOpen(false));
+        document.getElementById('sidebarBackdrop').addEventListener('click', () => setSidebarOpen(false));
+        window.addEventListener('resize', applySidebarState);
+
+        document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+          btn.addEventListener('click', () => setActiveView(btn.dataset.view));
+        });
+
+        // Account view events
+        document.getElementById('btnAccountLogin').addEventListener('click', () => openAuthModal('login'));
+        document.getElementById('btnAccountRegister').addEventListener('click', () => openAuthModal('register'));
+        document.getElementById('btnRefreshProfile').addEventListener('click', loadUserProfile);
+        document.getElementById('formUpdateEmail').addEventListener('submit', handleUpdateEmail);
+        document.getElementById('btnSendVerifyCode').addEventListener('click', handleSendVerifyCode);
+        document.getElementById('formVerifyEmail').addEventListener('submit', handleVerifyEmail);
+        document.getElementById('formChangePassword').addEventListener('submit', handleChangePassword);
+
+        // Help / Support form
+        document.getElementById('formSupportMessage').addEventListener('submit', handleSupportSubmit);
+
+        // Admin panel events
+        document.getElementById('btnAdminRefreshAll').addEventListener('click', loadAdminDashboard);
+        document.getElementById('btnTriggerBriefing').addEventListener('click', handleTriggerBriefing);
+        document.getElementById('adminUsersTableBody').addEventListener('click', e => {
+          const btn = e.target.closest('[data-admin-action]');
+          if (!btn) return;
+          handleAdminUserAction(btn.dataset.adminAction, btn.dataset.targetUser);
+        });
       }
 
       // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       restoreAuthSession();
+      applySidebarState();
       bindEvents();
       loadLiveSheetData();
     })();
