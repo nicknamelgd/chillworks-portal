@@ -1325,6 +1325,8 @@
             <button type="button" data-finder-cat="Parmak Frezeler" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Parmak Frezeler</button>
             <button type="button" data-finder-cat="Tarama/Kenar Frezeler" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Tarama/Kenar Frezeler</button>
             <button type="button" data-finder-cat="Matkaplar" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Matkaplar</button>
+            <button type="button" data-finder-cat="Kanal / Kesme Uçları (Insert)" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Kanal / Kesme Uçları (Insert)</button>
+            <button type="button" data-finder-cat="Torna &amp; Diş Uçları (Insert)" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Torna &amp; Diş Uçları (Insert)</button>
             <button type="button" data-finder-cat="Sıfır Nokta / Bağlama" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Sıfır Nokta / Bağlama</button>
             <button type="button" data-finder-cat="Torx Plus Vidalar" class="finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Torx Plus Vidalar</button>
           </div>
@@ -1335,6 +1337,7 @@
           <span class="text-[10px] font-mono uppercase text-slate-500 mr-1">Örnek Sorgular:</span>
           <button type="button" data-finder-example="HSK-A63 Ø12 shrink-fit tutucu" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">HSK-A63 Ø12 shrink-fit tutucu</button>
           <button type="button" data-finder-example="Alüminyum Ø16 kaba freze" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">Alüminyum Ø16 kaba freze</button>
+          <button type="button" data-finder-example="1mm kanal açma insert" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">1mm kanal açma insert</button>
           <button type="button" data-finder-example="Paslanmaz çelik Ø10 5xD içten soğutmalı karbür matkap" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">Paslanmaz Ø10 5xD matkap</button>
           <button type="button" data-finder-example="VERO-S sıfır nokta çekme pimi ve bağlama" class="rounded-md border border-slate-800 bg-obsidian-950 hover:border-cyan-500/40 px-2.5 py-1 text-[11px] text-slate-300 hover:text-cyan-200 transition">VERO-S sıfır nokta pimi</button>
         </div>
@@ -7192,7 +7195,7 @@
       const GEMINI_STRICT_CATALOG_ACCURACY_RULES =
         `KESİN DOĞRULUK KURALI (SAHTE KOD YASAĞI):\n` +
         `- ASLA marka formatını taklit ederek sahte, tahmini veya uydurma katalog kodu üretme (örneğin MC242-10.0A4B gibi üretici kataloğunda var olmayan kodları KESİNLİKLE yazma).\n` +
-        `- Yalnızca üreticinin gerçek kataloğunda birebir var olan doğrulanmış sipariş kodlarını marka ismi olmadan saf kod olarak yaz (örnek doğrulanmış seriler: Walter MC230 / MC232 / MC326 veya M5008 / M5130, Nachreiner E.7750.1.xxxx, Sandvik 2P340-xxxx-PA veya 860.1-xxxx-xxxA1-MM, ISCAR HM90 EAL..., Guhring 5514... veya 3737..., HAIMER A63.144.xx.3, SCHUNK 0471153 / 0432370).\n` +
+        `- Yalnızca üreticinin gerçek kataloğunda birebir var olan doğrulanmış sipariş kodlarını marka ismi olmadan saf kod olarak yaz (örnek doğrulanmış seriler: Walter MC230 / MC232 / MC326 veya M5008 / M5130, Nachreiner E.7750.1.xxxx, Sandvik 2P340-xxxx-PA veya 860.1-xxxx-xxxA1-MM, ISCAR HM90 EAL..., Guhring 5514... veya 3737..., HAIMER A63.144.xx.3, SCHUNK 0471153 / 0432370; kanal/kesme ve torna/diş uçları için ISCAR Do-Grip (DGN...) / Tang-Grip (TAG...) / PentaCut (PENTA...), Sandvik CoroCut 1-2 (N123...) / CoroCut QD (QD-...), Walter Cut GX / SX, Kennametal A4, Seco X4 ve standart ISO torna/diş uçları CNMG, WNMG, DCMT, 16ER, 16IR).\n` +
         `- Eğer bir operasyon veya ürün için (örneğin çok ince logo kazıma/gravür veya özel form takım) kesinleşmiş standart katalog kodu yoksa veya koddan %100 emin değilsen uydurma kod yazma; doğrudan "Standart Katalog Kodu Yok (Özel/Gravür Takım)" yaz.\n`;
 
       function stripBrandPrefix(rawCode) {
@@ -7809,28 +7812,167 @@
         return merged;
       }
 
+      function escapeRegexLiteral(str) {
+        return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function isCuttingInsertNoHolderQuery(query, category = '') {
+        const qNorm = normalizeTr(query || '').replace(/[øØ]/g, ' ');
+        const cNorm = normalizeTr(category || '');
+        if (/\b(?:shrink(?:-?fit)?|hidrolik|pens|pensli|mandren|tendo|tribos|powrgrip|weldon|hsk(?:-?[ae]\d+)?|sk\s*40|bt\s*40|cat\s*40|takim\s+tutucu)\b/.test(qNorm)) {
+          return false;
+        }
+        if (/(?:kanal|kesme uclari|torna|dis uclari|insert)/.test(cNorm)) {
+          return true;
+        }
+        return /\b(?:insert|inserts|uc|ucu|uclar|uclari|takma\s+uc\w*|plaket\w*|kanal\w*|torna\w*|dis(?:\s+acma)?|kesme|koparma|parting|grooving|threading|karbur\s+kanal\w*|kati\s+karbur\s+kanal\w*|corocut|do-?grip|tang-?grip|pentacut|walter\s+cut|cnmg|wnmg|dnmg|vnmg|dcmt|ccmt|vbmt|tnmg|snmg|apkt|16er|16ir)\b/.test(qNorm);
+      }
+
+      function isSpindleToolholderProduct(prod) {
+        if (!prod || typeof prod !== 'object') return false;
+        const catNorm = normalizeTr(prod.category || prod.kategori || '');
+        if (catNorm === 'tutucular' || catNorm.includes('takim tutucu')) return true;
+
+        const seriesCat = normalizeTr(`${prod.series || prod.seri || prod.model || ''} ${prod.category || prod.kategori || ''}`);
+        const spindleHolderRe = /\b(?:shrink(?:-?fit)?|hidrolik(?:\s+tutucu)?|hydro-?dehnspannfutter|pens(?:\s+tutucu)?|pensli\s+tutucu|mandren|tendo|tribos|powrgrip|weldon|collet\s+chuck|takim\s+tutucu|er\s?(?:16|20|25|32|40))\b/;
+        if (spindleHolderRe.test(seriesCat)) return true;
+
+        const headText = normalizeTr(`${prod.brand || prod.marka || ''} ${prod.series || prod.seri || prod.model || ''} ${prod.category || prod.kategori || ''} ${prod.usageNote || prod.yorum || prod.aciklama || ''}`);
+        const cuttingInsertRe = /\b(?:insert|takma\s+uc\w*|karbur\s+kanal\w*|kati\s+karbur\s+kanal\w*|kanal\s+acma|kanallama|grooving|parting|threading|corocut|do-?grip|tang-?grip|pentacut|walter\s+cut|cnmg|wnmg|dnmg|vnmg|dcmt|ccmt|vbmt|tnmg|snmg|16er|16ir)\b/;
+        return spindleHolderRe.test(headText) && !cuttingInsertRe.test(headText);
+      }
+
+      function extractStrictQueryTokens(query) {
+        const cleaned = normalizeTr(query || '')
+          .replace(/[øØ]/g, ' ')
+          .replace(/(\d),(\d)/g, '$1.$2')
+          .replace(/(\d+(?:\.\d+)?)\s+(mm|xd|nm|rpm|bar|ip|um|µm)\b/g, '$1$2');
+        if (!cleaned) return [];
+
+        const rawParts = cleaned
+          .split(/[\s,;/|+()[\]{}"'?!:]+/)
+          .map(t => t.replace(/^[^a-z0-9.]+|[^a-z0-9.]+$/g, ''))
+          .filter(Boolean);
+
+        const unique = [...new Set(rawParts)];
+        const stopWords = new Set(['icin', 've', 'ile', 'olan', 'uygun', 'en', 'iyi', 'bir', 'veya', 'gibi', 'icin']);
+        const filtered = unique.filter(t => !stopWords.has(t));
+        return filtered.length ? filtered : unique;
+      }
+
+      function tokenMatchesProductText(token, normalizedHaystack) {
+        if (!token || !normalizedHaystack) return false;
+
+        // Dimension + unit tokens (e.g. 1mm, 1.5mm, 12mm, 5xd)
+        const dimMatch = token.match(/^(\d+(?:\.\d+)?)(mm|xd|nm|rpm|bar|ip|um)$/);
+        if (dimMatch) {
+          const num = dimMatch[1];
+          const unit = dimMatch[2];
+          const numPat = num.includes('.') ? escapeRegexLiteral(num) : `${escapeRegexLiteral(num)}(?:\\.0+)?`;
+          const re = new RegExp(`(?:^|[^0-9.])${numPat}\\s*${escapeRegexLiteral(unit)}(?![a-z0-9])`);
+          return re.test(normalizedHaystack);
+        }
+
+        // Pure numeric tokens (e.g. 12, 16, 1.5)
+        if (/^\d+(?:\.\d+)?$/.test(token)) {
+          const numPat = token.includes('.') ? escapeRegexLiteral(token) : `${escapeRegexLiteral(token)}(?:\\.0+)?`;
+          const re = new RegExp(`(?:^|[^0-9.])${numPat}(?![0-9.])`);
+          return re.test(normalizedHaystack);
+        }
+
+        // Short tokens (length <= 2, e.g. uc, a4, x4, qd, gx, sx)
+        if (token.length <= 2) {
+          if (token === 'uc') {
+            return /(?:^|[^a-z0-9])uc(?:u|lar|lari|lu)?(?![a-z0-9])/.test(normalizedHaystack);
+          }
+          const re = new RegExp(`(?:^|[^a-z0-9])${escapeRegexLiteral(token)}(?![a-z0-9])`);
+          return re.test(normalizedHaystack);
+        }
+
+        // Standard tokens (length >= 3) with start boundary
+        const tokPat = token.includes('-')
+          ? token.split('-').map(escapeRegexLiteral).join('[\\s-]+')
+          : escapeRegexLiteral(token);
+        const re = new RegExp(`(?:^|[^a-z0-9])${tokPat}`);
+        return re.test(normalizedHaystack);
+      }
+
+      function buildProductSearchHaystack(prod) {
+        if (!prod || typeof prod !== 'object') return '';
+        const specsText = prod.specs && typeof prod.specs === 'object'
+          ? Object.values(prod.specs).join(' ')
+          : String(prod.specs || '');
+        const raw = `${prod.brand || ''} ${prod.series || ''} ${prod.category || ''} ${prod.catalogCode || ''} ${specsText} ${prod.performanceClass || ''} ${prod.usageNote || ''}`;
+        return normalizeTr(raw)
+          .replace(/[øØ]/g, ' ')
+          .replace(/(\d),(\d)/g, '$1.$2');
+      }
+
+      function productMatchesAllTokens(prod, tokens) {
+        if (!Array.isArray(tokens) || !tokens.length) return true;
+        const hay = buildProductSearchHaystack(prod);
+        return tokens.every(t => tokenMatchesProductText(t, hay));
+      }
+
       function findInSharedCatalogCache(query, category) {
         const qNorm = normalizeTr(query || '');
         if (!qNorm) return null;
-        // 1) Exact normalized query match in Katalog_Bellek
-        const exact = sharedCatalogCache.find(e => {
-          if (normalizeTr(e.sorgu) !== qNorm) return false;
-          if (category && category !== 'Tümü' && e.kategori && e.kategori !== 'Tümü' && normalizeTr(e.kategori) !== normalizeTr(category)) {
-            return false;
-          }
-          return Array.isArray(e.sonuclar) && e.sonuclar.length > 0;
-        });
-        if (exact) return exact;
 
-        // 2) Strong token match against cached query titles (all query tokens present)
-        const tokens = qNorm.split(/\s+/).filter(t => t.length >= 2);
-        if (tokens.length >= 2) {
-          const strong = sharedCatalogCache.find(e => {
-            const hay = normalizeTr(e.sorgu);
-            return tokens.every(t => hay.includes(t)) && Array.isArray(e.sonuclar) && e.sonuclar.length > 0;
+        const tokens = extractStrictQueryTokens(query);
+        if (!tokens.length) return null;
+
+        const excludeHolders = isCuttingInsertNoHolderQuery(query, category);
+        const catNorm = normalizeTr(category || '');
+
+        const filterEntryProducts = entry => {
+          const list = Array.isArray(entry?.sonuclar) ? entry.sonuclar : [];
+          return list.filter(prod => {
+            if (!prod) return false;
+            if (category && category !== 'Tümü') {
+              const pCat = normalizeTr(prod.category || '');
+              if (pCat && pCat !== catNorm) return false;
+            }
+            if (excludeHolders && isSpindleToolholderProduct(prod)) return false;
+            return productMatchesAllTokens(prod, tokens);
           });
-          if (strong) return strong;
+        };
+
+        // 1) Exact normalized query match ONLY if products strictly match query tokens & holder rules
+        for (const entry of sharedCatalogCache) {
+          if (normalizeTr(entry.sorgu) !== qNorm) continue;
+          if (category && category !== 'Tümü' && entry.kategori && entry.kategori !== 'Tümü' && normalizeTr(entry.kategori) !== catNorm) {
+            continue;
+          }
+          const matched = filterEntryProducts(entry);
+          if (matched.length > 0) {
+            return { ...entry, sonuclar: matched };
+          }
         }
+
+        // 2) Cross-entry strict product-level match (ALL tokens must match product fields; never returns unrelated records)
+        const collected = [];
+        const seen = new Set();
+        let firstMatchedTitle = '';
+        for (const entry of sharedCatalogCache) {
+          const matched = filterEntryProducts(entry);
+          if (matched.length > 0 && !firstMatchedTitle) {
+            firstMatchedTitle = entry.sorgu;
+          }
+          matched.forEach(prod => {
+            const k = (prod.catalogCode || `${prod.brand}|${prod.series}`).toLowerCase();
+            if (!k || seen.has(k)) return;
+            seen.add(k);
+            collected.push(prod);
+          });
+        }
+        if (collected.length > 0) {
+          return {
+            sorgu: firstMatchedTitle || query,
+            kategori: category || 'Tümü',
+            sonuclar: collected,
+          };
+        }
+
         return null;
       }
 
@@ -8065,18 +8207,27 @@
       }
 
       async function queryGeminiDirect(apiKey, model, userQuery, category) {
+        const excludeHolders = isCuttingInsertNoHolderQuery(userQuery, category);
         const prompt =
-          `Sen uzman bir CNC talaşlı imalat ve kesici takım / takım tutucu katalog mühendisisin.\n` +
+          `Sen uzman bir CNC talaşlı imalat ve kesici takım, kesici uç (insert), kanal/kesme takımı, torna/diş takımı ve takım tutucu katalog mühendisisin.\n` +
+          `Görev alanın SADECE freze ve tutucularla sınırlı DEĞİLDİR: değiştirilebilir kesici uçlar (insert / plaket), kanal açma ve kesme/koparma (grooving / parting) uçları ile katı karbür kanal takımları, torna (ISO CNMG/WNMG/DCMT vb.) ve diş açma (16ER/16IR vb.) uçları, parmak/tarama frezeler, matkaplar, kılavuz/raybalar, sıfır nokta bağlama ve takım tutucular dahildir.\n` +
           `Kullanıcının doğal dil sorgusu: "${userQuery}"\n` +
           `Kategori filtresi: "${category}"\n\n` +
           `HAIMER, SCHUNK, ATORN, Walter, Nachreiner, ISCAR, Sandvik Coromant, Kennametal, Seco ve Guhring gibi önde gelen dünya markalarından bu kritere en uygun 4 ila 6 gerçek endüstriyel ürünü karşılaştırmalı olarak üret.\n` +
           GEMINI_STRICT_CATALOG_ACCURACY_RULES +
-          `EK KURALLAR:\n` +
-          `- "catalogCode" alanında MARKA İSMİ OLMADAN yalnızca doğrulanmış saf ERP / sipariş parça kodunu yaz; kesin standart kod yoksa "Standart Katalog Kodu Yok (Özel/Gravür Takım)" yaz.\n` +
+          `\nÜRÜN TİPİ VE KATEGORİ KISITLAMASI (KRİTİK):\n` +
+          `- Sorguda "insert", "uç", "kanal", "torna", "diş", "kesme", "koparma", "plaket" gibi ifadeler geçiyorsa KESİNLİKLE takım tutucu (shrink-fit, hidrolik tutucu, pens tutucu, mandren, ER pens, HSK/BT/SK tutucu) ÖNERME.\n` +
+          `- Bu tür sorgularda doğrudan ilgili kesici uç (insert) ve katı karbür kanal / kesme / torna / diş takımlarını (örneğin ISCAR Do-Grip / Tang-Grip / PentaCut, Sandvik CoroCut 1-2 / CoroCut QD, Walter Cut GX / SX, Kennametal A4, Seco X4, standart ISO torna/diş uçları) yalnızca gerçekten üretici kataloğunda var olan doğrulanmış seri ve sipariş kodlarıyla listele; emin olmadığın kodu kesinlikle uydurma.\n` +
+          (excludeHolders
+            ? `- ZORUNLU UYARI: Bu sorgu kesici uç / kanal / kesme / torna / diş kategorisine aittir. JSON çıktısında SIFIR adet takım tutucu yer almalıdır; tutucu döndürürsen çıktı reddedilir.\n`
+            : '') +
+          `\nEK KURALLAR:\n` +
+          `- "catalogCode" alanında MARKA İSMİ OLMADAN yalnızca doğrulanmış saf ERP / sipariş parça kodunu yaz; kesin standart kod yoksa veya koddan %100 emin değilsen uydurma kod yazma, doğrudan "Standart Katalog Kodu Yok (Özel/Gravür Takım)" yaz.\n` +
+          `- Kullanıcının sorgusundaki kritik teknik parametreleri (ör. kesme/kanal genişliği mm, çap, insert/uç tipi, operasyon) "series", "category", "specs.cap" veya "usageNote" alanlarında açıkça belirt. Kesici uçlar için balans/salgı geçerli değilse "balans" ve "salgi" alanlarını boş ("") bırak.\n` +
           `- Tüm açıklamalar Türkçe olsun.\n` +
           `- Sadece geçerli bir JSON dizisi döndür, markdown kodu veya ek metin yazma.\n` +
           `JSON Şeması:\n` +
-          `[{"brand":"Marka","series":"Seri Adı","category":"${category === 'Tümü' ? 'Tutucular|Parmak Frezeler|Tarama/Kenar Frezeler|Matkaplar|Sıfır Nokta / Bağlama|Torx Plus Vidalar' : category}","catalogCode":"DOGRULANMIS_SAF_SIPARIS_KODU_VEYA_Standart Katalog Kodu Yok (Özel/Gravür Takım)","specs":{"cap":"...","l2":"...","balans":"...","salgi":"...","kaplama":"...","sogutma":"..."},"performanceClass":"Kaba / Yarı-Finiş / Finiş / Yüksek Hız / Titreşim Sönümleme","usageNote":"Kısa teknik kullanım yorumu"}]`;
+          `[{"brand":"Marka","series":"Seri Adı","category":"${category === 'Tümü' ? 'Tutucular|Parmak Frezeler|Tarama/Kenar Frezeler|Matkaplar|Kanal / Kesme Uçları (Insert)|Torna & Diş Uçları (Insert)|Sıfır Nokta / Bağlama|Torx Plus Vidalar' : category}","catalogCode":"DOGRULANMIS_SAF_SIPARIS_KODU_VEYA_Standart Katalog Kodu Yok (Özel/Gravür Takım)","specs":{"cap":"Genişlik / Çap (örn. 1.0 mm)","l2":"Boy / Kesme Derinliği","balans":"","salgi":"","kaplama":"Kalite / Kaplama (örn. IC808 / GC1125 / WSM33S)","sogutma":"Soğutma"},"performanceClass":"Kanal Açma / Kesme / Torna / Diş / Kaba / Finiş","usageNote":"Kısa teknik kullanım yorumu"}]`;
 
         const primaryModel = normalizeGeminiModel(model);
         const candidateModels = [
@@ -8110,7 +8261,11 @@
             if (!arr || !arr.length) {
               throw new Error('Gemini API geçerli ürün listesi döndürmedi.');
             }
-            return { items: arr, usedModel, usedFallback };
+            const filtered = excludeHolders ? arr.filter(p => !isSpindleToolholderProduct(p)) : arr;
+            if (excludeHolders && !filtered.length) {
+              throw new Error('Gemini API bu sorgu için alakasız tutucu döndürdü; lütfen sorguyu biraz daha netleştirip tekrar deneyin.');
+            }
+            return { items: filtered, usedModel, usedFallback };
           }
 
           // Fallback to next model in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"] on HTTP 404 or 503
@@ -8131,6 +8286,16 @@
         const btnText = document.getElementById('finderBtnText');
         const metaText = document.getElementById('finderMetaText');
 
+        if (query && isCuttingInsertNoHolderQuery(query, '') && finderActiveCategory === 'Tutucular') {
+          finderActiveCategory = 'Tümü';
+          document.querySelectorAll('.finder-cat-btn').forEach(b => {
+            const active = b.dataset.finderCat === finderActiveCategory;
+            b.className = active
+              ? 'finder-cat-btn rounded-lg border border-violet-500/45 bg-violet-500/20 px-3 py-1.5 text-xs font-semibold text-violet-200 transition'
+              : 'finder-cat-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition';
+          });
+        }
+
         if (!query && finderActiveCategory === 'Tümü') {
           finderItems = getMergedFinderCatalog();
           finderSourceLabel = sharedCatalogCache.length ? 'ORTAK KATALOG BELLEĞİ' : 'REFERANS KATALOG';
@@ -8145,15 +8310,16 @@
         }
 
         const effectiveQuery = query || `${finderActiveCategory} için önde gelen dünya markaları karşılaştırması`;
+        const excludeHolders = isCuttingInsertNoHolderQuery(effectiveQuery, finderActiveCategory);
 
-        // 0) Instant check in Shared Catalog Memory (Katalog_Bellek — synced across all devices)
+        // 0) Instant check in Shared Catalog Memory (Katalog_Bellek — strict ALL-token + holder-exclusion match)
         const cachedHit = findInSharedCatalogCache(effectiveQuery, finderActiveCategory);
         if (cachedHit) {
           finderItems = cachedHit.sonuclar;
           finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
           setBoxFeedback(
             'finderStatusBox',
-            `"${effectiveQuery}" sorgusu Ortak Katalog Belleği'nden (Katalog_Bellek) anında yüklendi (${cachedHit.sonuclar.length} ürün).`,
+            `"${effectiveQuery}" sorgusu Ortak Katalog Belleği'nden (Katalog_Bellek) tam eşleşmeyle yüklendi (${cachedHit.sonuclar.length} ürün).`,
             'success'
           );
           if (metaText) metaText.textContent = `Bellek eşleşmesi: "${cachedHit.sorgu}" • ${cachedHit.sonuclar.length} ürün`;
@@ -8204,9 +8370,14 @@
               category: finderActiveCategory,
               model,
               fallbackModels: GEMINI_FALLBACK_MODELS,
+              excludeHolders,
+              strictAccuracyRules: GEMINI_STRICT_CATALOG_ACCURACY_RULES,
             });
-            const bList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items || backendRes.data?.sonuclar;
-            if (backendRes.ok && Array.isArray(bList) && bList.length > 0) {
+            const rawBList = backendRes.data?.products || backendRes.data?.results || backendRes.data?.items || backendRes.data?.sonuclar;
+            const bList = Array.isArray(rawBList)
+              ? (excludeHolders ? rawBList.filter(p => !isSpindleToolholderProduct(p)) : rawBList)
+              : [];
+            if (backendRes.ok && bList.length > 0) {
               finderItems = bList;
               finderSourceLabel = 'GEMINI AI (BACKEND)';
               setBoxFeedback('finderStatusBox', backendRes.message || `Gemini AI sunucusundan ${bList.length} ürün getirildi ve Ortak Katalog Belleği'ne kaydedildi.`, 'success');
@@ -8216,29 +8387,39 @@
               return;
             }
           } catch {
-            // Fall through to merged shared + reference catalog filter
+            // Fall through to strict local + shared catalog filter
           }
 
-          // 3) Smart filter over merged Shared Catalog Memory (Katalog_Bellek) + Curated Reference Catalog
+          // 3) Strict filter over merged Shared Catalog Memory (Katalog_Bellek) + Curated Reference Catalog
           const mergedCatalog = getMergedFinderCatalog();
-          const tokens = normalizeTr(query).split(/\s+/).filter(Boolean);
+          const tokens = extractStrictQueryTokens(query);
           const localMatches = mergedCatalog.filter(item => {
             if (finderActiveCategory !== 'Tümü' && normalizeTr(item.category) !== normalizeTr(finderActiveCategory)) return false;
+            if (excludeHolders && isSpindleToolholderProduct(item)) return false;
             if (!tokens.length) return true;
-            const hay = normalizeTr(`${item.brand} ${item.series} ${item.category} ${item.catalogCode} ${JSON.stringify(item.specs)} ${item.performanceClass} ${item.usageNote}`);
-            return tokens.some(t => hay.includes(t));
+            return productMatchesAllTokens(item, tokens);
           });
 
-          finderItems = localMatches.length ? localMatches : mergedCatalog;
+          finderItems = localMatches;
           finderSourceLabel = sharedCatalogCache.length ? 'ORTAK KATALOG BELLEĞİ' : 'YEREL REFERANS';
-          setBoxFeedback(
-            'finderStatusBox',
-            isSuperAdmin()
-              ? 'Ortak Katalog Belleği ve yerel referans kayıtları filtrelendi. Yeni canlı Gemini AI taraması için sağ üstteki "Gemini API Ayarı" butonundan anahtar kaydedebilirsiniz.'
-              : 'Ortak Katalog Belleği ve referans dünya markası kayıtlarından eşleşen ürünler gösteriliyor.',
-            'info'
-          );
-          if (metaText) metaText.textContent = `Bellek & referans eşleşmeleri (${finderItems.length} ürün)`;
+          if (localMatches.length) {
+            setBoxFeedback(
+              'finderStatusBox',
+              isSuperAdmin()
+                ? 'Ortak Katalog Belleği ve yerel referans kayıtları tüm anahtar kelimelere göre filtrelendi. Yeni canlı Gemini AI taraması için sağ üstteki "Gemini API Ayarı" butonundan anahtar kaydedebilirsiniz.'
+                : 'Ortak Katalog Belleği ve referans dünya markası kayıtlarından tam eşleşen ürünler gösteriliyor.',
+              'info'
+            );
+          } else {
+            setBoxFeedback(
+              'finderStatusBox',
+              isSuperAdmin()
+                ? `"${effectiveQuery}" sorgusundaki tüm anahtar kelimelerle eşleşen kayıt yerel/ortak bellekte bulunamadı. Canlı Gemini AI katalog sorgusu göndermek için sağ üstteki "Gemini API Ayarı" butonundan API anahtarınızı kaydedin.`
+                : `"${effectiveQuery}" sorgusundaki tüm anahtar kelimelerle eşleşen kayıt yerel/ortak bellekte bulunamadı. Canlı Gemini AI araması için sistem yöneticisi (@nicknamelgd) tarafından Gemini API anahtarı tanımlanmalıdır.`,
+              'warning'
+            );
+          }
+          if (metaText) metaText.textContent = localMatches.length ? `Bellek & referans eşleşmeleri (${finderItems.length} ürün)` : `"${effectiveQuery}" için yerel bellekte eşleşme bulunamadı`;
           renderFinderResults();
         } catch (err) {
           setBoxFeedback('finderStatusBox', `Gemini API arama hatası: ${err?.message || err}`, 'error');
