@@ -2267,7 +2267,7 @@
             <h3 class="text-sm font-bold text-white">1. Kullanıcı Yetkilendirme Tablosu</h3>
             <span id="adminUserCount" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">0</span>
           </div>
-          <span class="text-[11px] text-slate-500">Super Admin (@nicknamelgd) korumalıdır • Yetkili / Takımhane / Operatör &amp; Özel Roller</span>
+          <span class="text-[11px] text-slate-500">Super Admin (@nicknamelgd) korumalıdır • Yetkili / Mühendis / Takımhane / Operatör &amp; Özel Roller</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -4688,7 +4688,7 @@
       }
 
       // =========================================================================
-      // DYNAMIC RBAC HIERARCHY (Super Admin > Yetkili > Takımhane / Operatör / Custom)
+      // DYNAMIC RBAC HIERARCHY (Super Admin > Yetkili > Mühendis / Takımhane / Operatör / Custom)
       // =========================================================================
       const ROLES_STORAGE_KEY = 'chillworks_custom_roles_v1';
       const USER_OVERRIDES_STORAGE_KEY = 'chillworks_user_overrides_v1';
@@ -4843,8 +4843,9 @@
       const BUILTIN_ROLE_DEFAULTS = [
         { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: true, isManager: true },
         { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: true },
+        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
         { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
-        { name: 'Operatör', perms: ['workshop', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
       ];
 
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
@@ -4923,11 +4924,17 @@
           if (base.protected) return { ...base, perms: [...base.perms] };
           const override = normalizedList.find(s => normalizeTr(s.name) === normalizeTr(base.name));
           if (override && override.perms.length) {
-            // Ensure built-in roles (Yetkili, Takımhane, Operatör) keep access to Teknik Resim
-            const permsWithDrawing = override.perms.includes('drawing')
+            // Ensure built-in roles (Yetkili, Mühendis, Takımhane, Operatör) keep access to Teknik Resim
+            const mergedPerms = override.perms.includes('drawing')
               ? [...override.perms]
               : [...override.perms, 'drawing'];
-            return { ...base, perms: permsWithDrawing };
+            // Ensure Operatör always retains Katalog Bulucu access even with older saved role definitions
+            if (normalizeTr(base.name) === 'operator' && !mergedPerms.includes('finder')) {
+              const catIdx = mergedPerms.indexOf('catalog');
+              if (catIdx >= 0) mergedPerms.splice(catIdx, 0, 'finder');
+              else mergedPerms.push('finder');
+            }
+            return { ...base, perms: mergedPerms };
           }
           return { ...base, perms: [...base.perms] };
         });
@@ -4990,8 +4997,9 @@
         const n = normalizeTr(raw);
         if (/(super|süper)/.test(n)) return 'Yetkili';
         if (/(yetkili|admin|yonetici)/.test(n)) return 'Yetkili';
+        if (/(muhendis|engineer)/.test(n)) return 'Mühendis';
         if (/(operator)/.test(n)) return 'Operatör';
-        if (/(takimhane|toolroom|muhendis|engineer|member|uye)/.test(n)) return 'Takımhane';
+        if (/(takimhane|toolroom|member|uye)/.test(n)) return 'Takımhane';
         return raw || 'Operatör';
       }
 
@@ -5040,7 +5048,7 @@
           const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
           if (valid.length) return valid;
         }
-        return ['workshop', 'catalog', 'drawing'];
+        return ['workshop', 'finder', 'catalog', 'drawing'];
       }
 
       function getCurrentUserAllowedViews() {
@@ -5230,6 +5238,12 @@
         // Admin/Yetkili panel visibility & dynamic badge
         const navAdminSection = document.getElementById('navAdminSection');
         if (navAdminSection) navAdminSection.classList.toggle('hidden', !manager);
+        if (!manager) {
+          const adminViewEl = document.getElementById('view-admin');
+          if (adminViewEl) adminViewEl.classList.add('hidden');
+          const adminUsersTbody = document.getElementById('adminUsersTableBody');
+          if (adminUsersTbody) adminUsersTbody.innerHTML = '';
+        }
 
         const navAdminBadge = document.getElementById('navAdminRoleBadge');
         if (navAdminBadge) {
@@ -5331,6 +5345,8 @@
               ? 'shrink-0 rounded-md border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-200'
               : role === 'Yetkili'
               ? 'shrink-0 rounded-md border border-violet-500/45 bg-violet-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-violet-200'
+              : role === 'Mühendis'
+              ? 'shrink-0 rounded-md border border-sky-500/45 bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-sky-200'
               : operator
               ? 'shrink-0 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300'
               : 'shrink-0 rounded-md border border-cyan-500/35 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300';
@@ -5507,6 +5523,8 @@
           ? 'rounded-full border border-amber-500/45 bg-amber-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200'
           : role === 'Yetkili'
           ? 'rounded-full border border-violet-500/45 bg-violet-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-violet-200'
+          : role === 'Mühendis'
+          ? 'rounded-full border border-sky-500/45 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-200'
           : role === 'Operatör'
           ? 'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300'
           : 'rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300';
@@ -5772,6 +5790,10 @@
         const tbody = document.getElementById('adminUsersTableBody');
         const countEl = document.getElementById('adminUserCount');
         if (!tbody) return;
+        if (!canManageRoles()) {
+          tbody.innerHTML = '';
+          return;
+        }
 
         const users = Array.isArray(state.adminUsers) ? state.adminUsers : [];
         if (countEl) countEl.textContent = users.length;
