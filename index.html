@@ -598,13 +598,13 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Live Shift Status Telemetry Bar (Canlı Vardiya Durum Panosu) -->
+    <!-- Live Status Telemetry Bar (Canlı Durum Panosu) -->
     <section
       id="shiftStatusPanel"
-      aria-label="Canlı Vardiya Durum Panosu"
+      aria-label="Canlı Durum Panosu"
       class="glass-panel rounded-2xl border border-slate-800/90 px-4 py-3.5 sm:px-5 sm:py-4 shadow-glow-cyan"
     >
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-center">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center">
         <!-- 1. Anlık Saat & Tarih -->
         <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
           <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
@@ -619,25 +619,7 @@
           </div>
         </div>
 
-        <!-- 2. İki Vardiya Göstergesi (1. Vardiya Gündüz: 08:00-18:00 & 2. Vardiya Gece: 18:00-08:00) -->
-        <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
-          <div id="liveShiftIconBox" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-            </svg>
-          </div>
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktif Vardiya Sistemi</div>
-            <div id="shiftPillDay" class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200 truncate">
-              1. Vardiya (08:00 - 18:00)
-            </div>
-            <div id="shiftPillNight" class="rounded-md border border-slate-800 bg-slate-900/60 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500 truncate">
-              2. Vardiya (18:00 - 08:00)
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Toplam Arşivlenen Teknik Kart -->
+        <!-- 2. Toplam Arşivlenen Teknik Kart -->
         <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5">
           <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -996,18 +978,18 @@
         </div>
       </div>
 
-      <!-- Operator Daily Shift Summary Card (Auto-populated from live Arsiv) -->
+      <!-- Operator Daily Technical Summary Card (Auto-populated from live Arsiv) -->
       <div id="workshopShiftBriefCard" class="glass-panel rounded-2xl border border-emerald-500/30 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-glow-emerald"></span>
-            <h3 class="text-sm font-bold text-white">Günlük Vardiya Özeti</h3>
+            <h3 class="text-sm font-bold text-white">Günlük Teknik Özet</h3>
             <span id="workshopBriefDate" class="font-mono text-[11px] text-emerald-300">—</span>
           </div>
-          <span id="workshopRoleNote" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">Canlı Vardiya Brifingi</span>
+          <span id="workshopRoleNote" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">Canlı Teknik Brifing</span>
         </div>
         <div id="workshopBriefBody" class="rounded-xl border border-slate-800/80 bg-obsidian-950/75 p-4 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto">
-          Günlük vardiya brifingi yükleniyor...
+          Günlük teknik özet yükleniyor...
         </div>
       </div>
 
@@ -1184,7 +1166,7 @@
           <!-- Progress Bar -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[11px] font-mono">
-              <span class="text-slate-400">Vardiya Hazırlık Durumu</span>
+              <span class="text-slate-400">Atölye Hazırlık Durumu</span>
               <span id="checklistProgressText" class="font-bold text-emerald-300">0 / 7 tamamlandı</span>
             </div>
             <div class="h-2 w-full rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
@@ -1741,8 +1723,10 @@
                 id="drawingGcodeController"
                 class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2.5 font-mono text-xs text-slate-100 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
               >
-                <option value="ntx2500">DMG Mori NTX 2500 (Siemens 840D / Fanuc 31i Mill-Turn - .mpf/.nc)</option>
-                <option value="ntx2000">DMG Mori NTX 2000 (Siemens 840D / Fanuc 31i Mill-Turn - .mpf/.nc)</option>
+                <option value="ntx2500_siemens">DMG Mori NTX 2500 — Siemens 840D Mill-Turn (.mpf)</option>
+                <option value="ntx2500_fanuc">DMG Mori NTX 2500 — Fanuc 31i Mill-Turn (.nc)</option>
+                <option value="ntx2000_siemens">DMG Mori NTX 2000 — Siemens 840D Mill-Turn (.mpf)</option>
+                <option value="ntx2000_fanuc">DMG Mori NTX 2000 — Fanuc 31i Mill-Turn (.nc)</option>
                 <option value="hermle_c250">Hermle C 250 (Heidenhain TNC 640 - .h)</option>
                 <option value="hermle_c42">Hermle C 42 (Heidenhain TNC 640 - .h)</option>
                 <option value="hermle_c650">Hermle C 650 (Heidenhain TNC 640 - .h)</option>
@@ -5996,7 +5980,7 @@
         } else if (target === 'messages') {
           if (typeof markChatMessagesAsRead === 'function') markChatMessagesAsRead();
           if (typeof renderChatMessages === 'function') renderChatMessages({ scrollBottom: true });
-          loadSharedAppsScriptState();
+          if (typeof fetchChatFromAppsScript === 'function') fetchChatFromAppsScript();
         } else if (target === 'toolroom') {
           renderToolroomAlertsPanel();
           loadSharedAppsScriptState();
@@ -6099,7 +6083,7 @@
 
         const workshopRoleNote = document.getElementById('workshopRoleNote');
         if (workshopRoleNote) {
-          workshopRoleNote.textContent = state.currentUser ? `Aktif Rol: ${role}` : 'Canlı Vardiya Brifingi';
+          workshopRoleNote.textContent = state.currentUser ? `Aktif Rol: ${role}` : 'Canlı Teknik Brifing';
         }
 
         // Toolroom alerts visibility: header button & sidebar link visible for logged-in staff; status updates restricted to Super Admin / Yetkili / Takımhane
@@ -7675,11 +7659,11 @@
       }
 
       // =========================================================================
-      // LIVE SHIFT STATUS CLOCK & 60s BACKGROUND SILENT AUTO-SYNC
+      // LIVE CLOCK & 60s BACKGROUND SILENT AUTO-SYNC
       // =========================================================================
       const TR_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
-      function updateShiftClock() {
+      function updateLiveClock() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
@@ -7687,35 +7671,10 @@
 
         const timeEl = document.getElementById('liveClockTime');
         const dateEl = document.getElementById('liveClockDate');
-        const pillDay = document.getElementById('shiftPillDay');
-        const pillNight = document.getElementById('shiftPillNight');
-        const shiftIconBox = document.getElementById('liveShiftIconBox');
 
         if (timeEl) timeEl.textContent = `${hh}:${mm}:${ss}`;
         if (dateEl) {
           dateEl.textContent = `${now.getDate()} ${TR_MONTHS[now.getMonth()]} ${now.getFullYear()} • ${TR_DAYS[now.getDay()]}`;
-        }
-
-        const hour = now.getHours();
-        const isFirstShift = hour >= 8 && hour < 18;
-
-        if (pillDay && pillNight) {
-          if (isFirstShift) {
-            pillDay.className = 'rounded-md border border-amber-500/50 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200 truncate shadow-glow-amber';
-            pillDay.textContent = '● 1. Vardiya (08:00 - 18:00)';
-            pillNight.className = 'rounded-md border border-slate-800 bg-slate-900/50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500 truncate';
-            pillNight.textContent = '2. Vardiya (18:00 - 08:00)';
-          } else {
-            pillDay.className = 'rounded-md border border-slate-800 bg-slate-900/50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500 truncate';
-            pillDay.textContent = '1. Vardiya (08:00 - 18:00)';
-            pillNight.className = 'rounded-md border border-cyan-500/50 bg-cyan-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 truncate shadow-glow-cyan';
-            pillNight.textContent = '● 2. Vardiya (18:00 - 08:00)';
-          }
-        }
-        if (shiftIconBox) {
-          shiftIconBox.className = isFirstShift
-            ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300'
-            : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300';
         }
       }
 
@@ -7905,12 +7864,12 @@
       }
 
       function startAutoSyncLoop() {
-        updateShiftClock();
-        setInterval(updateShiftClock, 1000);
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
         setInterval(silentBackgroundSync, 60000);
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) {
-            updateShiftClock();
+            updateLiveClock();
             const elapsed = state.lastSync ? Date.now() - state.lastSync.getTime() : 60000;
             if (elapsed >= 60000) silentBackgroundSync();
           }
@@ -8008,7 +7967,7 @@
 
         if (!latest) {
           if (dateEl) dateEl.textContent = '—';
-          bodyEl.textContent = 'Henüz yayınlanmış günlük vardiya özeti bulunmuyor.';
+          bodyEl.textContent = 'Henüz yayınlanmış günlük teknik özet bulunmuyor.';
           return;
         }
 
@@ -9363,8 +9322,10 @@
       let lastGeneratedGcodeExt = 'mpf';
       const GCODE_MANDATORY_WARNING = 'DİKKAT: Bu bir taslak şablondur; tezgaha yüklemeden önce CAM/simülasyon, takım boy telafisi ve bağlama/çarpışma kontrolü yapınız.';
       const GCODE_CONTROLLERS = {
-        ntx2500: { label: 'DMG Mori NTX 2500 (Siemens 840D / Fanuc 31i Mill-Turn)', ext: 'mpf', family: 'millturn' },
-        ntx2000: { label: 'DMG Mori NTX 2000 (Siemens 840D / Fanuc 31i Mill-Turn)', ext: 'mpf', family: 'millturn' },
+        ntx2500_siemens: { label: 'DMG Mori NTX 2500 — Siemens 840D Mill-Turn', ext: 'mpf', family: 'millturn_siemens' },
+        ntx2500_fanuc: { label: 'DMG Mori NTX 2500 — Fanuc 31i Mill-Turn', ext: 'nc', family: 'millturn_fanuc' },
+        ntx2000_siemens: { label: 'DMG Mori NTX 2000 — Siemens 840D Mill-Turn', ext: 'mpf', family: 'millturn_siemens' },
+        ntx2000_fanuc: { label: 'DMG Mori NTX 2000 — Fanuc 31i Mill-Turn', ext: 'nc', family: 'millturn_fanuc' },
         hermle_c250: { label: 'Hermle C 250 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
         hermle_c42: { label: 'Hermle C 42 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
         hermle_c650: { label: 'Hermle C 650 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
@@ -10010,8 +9971,8 @@
 
       function updateGcodeDownloadButtonLabel(overrideExt = '') {
         const sel = document.getElementById('drawingGcodeController');
-        const key = sel?.value || 'ntx2500';
-        const meta = GCODE_CONTROLLERS[key] || GCODE_CONTROLLERS.ntx2500;
+        const key = sel?.value || 'ntx2500_siemens';
+        const meta = GCODE_CONTROLLERS[key] || GCODE_CONTROLLERS.ntx2500_siemens;
         const ext = overrideExt || meta.ext;
         lastGeneratedGcodeExt = ext;
         const txt = document.getElementById('btnDownloadGcodeText');
@@ -10063,8 +10024,8 @@
           return;
         }
 
-        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'ntx2500';
-        const ctrl = GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.ntx2500;
+        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'ntx2500_siemens';
+        const ctrl = GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.ntx2500_siemens;
         const material = (
           document.getElementById('drawingGcodeMaterial')?.value ||
           lastDrawingAnalysis.malzeme ||
@@ -10091,12 +10052,17 @@
               `- Güvenli Z çekilmesi: L Z+100 R0 FMAX (veya kullanıcı emniyet Z değeri: L Z+${safeZ} R0 FMAX)\n` +
               `- Delik ve diş çevrimleri: CYCL DEF 200 (Delik Delme), CYCL DEF 203 (Universal Delme), CYCL DEF 207 (Rijit Kılavuz / Diş) ve CYCL CALL\n` +
               `- Türkçe açıklamalar ";" ile başlasın. Bitiş: M30 ve END PGM PARCA MM`
-            : `DMG MORI ${ctrlKey === 'ntx2000' ? 'NTX 2000' : 'NTX 2500'} MILL-TURN FORMATI (.mpf / .nc — Siemens 840D / Fanuc 31i Mill-Turn) — KESİN KURAL:\n` +
-              `- Programı Mill-Turn (Torna + Freze / Canlı Takım) mantığına uygun olarak hazırla (.mpf Siemens 840D veya .nc Fanuc 31i).\n` +
-              `- Güvenli referans satırları (SUPA G0 Z0 D0 / G28 U0 W0 / G0 Z${safeZ}), ayna/devir sınırı (LIMS=... / G50 S...) ve ilerleme birimleri (torna için G95 mm/dev, freze için G94 mm/dk) eksiksiz yer alsın.\n` +
-              `- TORNA OPERASYONLARI (alın/kaba-finiş tornalama, kanal/diş, ana iş mili) ile FREZE / CANLI TAKIM OPERASYONLARI (C/B eksen, cep/kanal frezeleme, eksenel/radyal delme ve kılavuz) birbirinden belirgin başlık ve açıklama satırlarıyla açıkça ayrılsın.\n` +
-              `- Takım boy/geometri telafisi (D1 / G43 veya T0101), soğutma (M8/M9), iş mili yönleri ve güvenli çekilmeler eklensin.\n` +
-              `- Türkçe açıklamalar (.mpf için ";", .nc için "( ... )") ile yazılsın. Bitiş: güvenli referans, M5, M9 ve M30`;
+            : ctrl.family === 'millturn_fanuc'
+            ? `DMG MORI ${ctrlKey.includes('2000') ? 'NTX 2000' : 'NTX 2500'} — FANUC 31i MILL-TURN FORMATI (.nc) — KESİN KURAL:\n` +
+              `- Programı kesinlikle Fanuc 31i ISO Mill-Turn (.nc) formatında yaz: %, O1000 (PARCA ADI)\n` +
+              `- Devir sınırı (G50 S...), sabit kesme hızı/sabit devir (G96/G97), ilerleme birimleri (torna için G99 mm/dev, freze için G98 mm/dk)\n` +
+              `- TORNA OPERASYONLARI (T0101, ana iş mili) ile FREZE / CANLI TAKIM OPERASYONLARI (C/B eksen, G43 Hxx, cep/kanal/delik) birbirinden belirgin başlık ve açıklama satırlarıyla ayrılsın.\n` +
+              `- Güvenli referans: G28 U0 W0 ve G0 Z${safeZ}, soğutma (M08/M09), Türkçe açıklamalar "( ... )" içinde olsun. Bitiş: M05, M09, G28 U0 W0, M30, %`
+            : `DMG MORI ${ctrlKey.includes('2000') ? 'NTX 2000' : 'NTX 2500'} — SIEMENS SINUMERIK 840D MILL-TURN FORMATI (.mpf) — KESİN KURAL:\n` +
+              `- Programı kesinlikle Siemens Sinumerik 840D Mill-Turn (.mpf) formatında yaz: G17 G71 G40 G60 G90 ve G54\n` +
+              `- Güvenli referans satırları (SUPA G0 Z0 D0 / G0 Z${safeZ}), devir sınırı (LIMS=...) ve ilerleme birimleri (torna için G95 mm/dev, freze için G94 mm/dk) yer alsın.\n` +
+              `- TORNA OPERASYONLARI (T="..." D1 M6, alın/kaba-finiş tornalama, kanal/diş) ile FREZE / CANLI TAKIM OPERASYONLARI (C/B eksen, cep/kanal frezeleme, CYCLE81/83/84) birbirinden belirgin başlık ve açıklama satırlarıyla açıkça ayrılsın.\n` +
+              `- Takım boy/geometri telafisi (D1), soğutma (M8/M9) ve Türkçe açıklamalar ";" ile yazılsın. Bitiş: SUPA G0 Z0 D0, M5, M9, M30`;
 
         const analysisText = JSON.stringify(
           {
@@ -10146,13 +10112,8 @@
                 throw new Error('Gemini API boş G-kod çıktısı döndürdü.');
               }
 
-              // Resolve extension based on selected machine & detected syntax
-              let resolvedExt = ctrl.ext;
-              if (ctrl.family === 'heidenhain') {
-                resolvedExt = 'h';
-              } else if (ctrl.family === 'millturn') {
-                resolvedExt = /^\s*(%|O\d{3,5}\b)/m.test(text) ? 'nc' : 'mpf';
-              }
+              // Resolve extension directly from selected machine/controller
+              const resolvedExt = ctrl.ext;
 
               // Ensure mandatory safety warning is always present inside the program text
               if (!text.includes('DİKKAT: Bu bir taslak şablondur')) {
@@ -10220,8 +10181,8 @@
           showToast('Önce G-kod şablonu üretin.', 'error');
           return;
         }
-        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'ntx2500';
-        const ext = lastGeneratedGcodeExt || (GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.ntx2500).ext;
+        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'ntx2500_siemens';
+        const ext = lastGeneratedGcodeExt || (GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.ntx2500_siemens).ext;
         const rawName = (lastDrawingAnalysis?.parcaAdi || drawingFileName || 'parca').replace(/\.[^.]+$/, '');
         const safeName = normalizeTr(rawName).replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'parca';
         const blob = new Blob([lastGeneratedGcode], { type: 'text/plain;charset=utf-8' });
@@ -11992,17 +11953,40 @@
       const CHAT_MESSAGES_STORAGE_KEY = 'chillworks_chat_messages_v1';
       const CHAT_LAST_READ_STORAGE_KEY = 'chillworks_chat_last_read_v1';
       let chatMessages = [];
+      let chatFetchInFlight = false;
+
+      function parseChatTimestamp(raw) {
+        if (raw instanceof Date && !Number.isNaN(raw.getTime())) return raw;
+        const s = String(raw || '').trim();
+        if (!s) return new Date();
+        // Match Istanbul formatted DD.MM.YYYY HH:mm(:ss)
+        const trMatch = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+        if (trMatch) {
+          const [, dd, mm, yyyy, hh = '0', mi = '0', ss = '0'] = trMatch;
+          const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(mi), Number(ss));
+          if (!Number.isNaN(d.getTime())) return d;
+        }
+        // Match YYYY-MM-DD HH:mm(:ss)
+        const isoSpaceMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (isoSpaceMatch) {
+          const [, yyyy, mm, dd, hh, mi, ss = '0'] = isoSpaceMatch;
+          const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(mi), Number(ss));
+          if (!Number.isNaN(d.getTime())) return d;
+        }
+        const parsed = new Date(s);
+        return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+      }
 
       function normalizeChatMessage(raw) {
         if (!raw || typeof raw !== 'object') return null;
-        const text = String(raw.text ?? raw.message ?? raw.mesaj ?? '').trim();
+        const text = String(raw.text ?? raw.message ?? raw.mesaj ?? raw.Mesaj ?? '').trim();
         if (!text) return null;
-        const sender = String(raw.sender ?? raw.username ?? raw.gonderen ?? 'kullanici').trim().replace(/^@+/, '') || 'kullanici';
-        const role = String(raw.role ?? raw.rol ?? 'Üye').trim();
-        const tsRaw = raw.timestamp ?? raw.tarih ?? raw.date ?? raw.createdAt ?? '';
-        const parsedDate = tsRaw ? new Date(tsRaw) : new Date();
-        const timestamp = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
-        const id = String(raw.id || `msg-${parsedDate.getTime() || Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+        const sender = String(raw.sender ?? raw.username ?? raw.gonderen ?? raw.Gonderen ?? 'kullanici').trim().replace(/^@+/, '') || 'kullanici';
+        const role = String(raw.role ?? raw.rol ?? raw.Rol ?? 'Üye').trim();
+        const tsRaw = raw.timestamp ?? raw.zaman ?? raw.Zaman ?? raw.tarih ?? raw.date ?? raw.createdAt ?? '';
+        const parsedDate = parseChatTimestamp(tsRaw);
+        const timestamp = parsedDate.toISOString();
+        const id = String(raw.id ?? raw.ID ?? `msg-${parsedDate.getTime() || Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
         return { id, sender, role, text, timestamp };
       }
 
@@ -12169,12 +12153,46 @@
         persistChatMessagesToStorage();
 
         if (state.activeView === 'messages') {
+          const feed = document.getElementById('chatMessagesFeed');
+          const nearBottom = !feed || (feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120);
           markChatMessagesAsRead();
-          renderChatMessages({ scrollBottom: true });
+          renderChatMessages({ scrollBottom: nearBottom });
         } else {
           updateChatUnreadBadges();
         }
         return true;
+      }
+
+      async function fetchChatFromAppsScript() {
+        if (chatFetchInFlight) return;
+        chatFetchInFlight = true;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        try {
+          const url = `${CONFIG.AUTH_API_URL}?action=getChat&_t=${Date.now()}`;
+          const res = await fetch(url, {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const text = await res.text();
+          const parsed = tryParseJsonString(text);
+          if (!parsed) return;
+          const list = Array.isArray(parsed)
+            ? parsed
+            : parsed.messages ?? parsed.chatMessages ?? parsed.data ?? parsed.rows ?? parsed.mesajlar;
+          if (Array.isArray(list)) {
+            mergeChatMessagesFromBackend(list);
+          }
+        } catch {
+          clearTimeout(timer);
+          // Non-fatal: keep running seamlessly on localStorage fallback
+        } finally {
+          chatFetchInFlight = false;
+        }
       }
 
       async function handleSendChatMessage(e) {
@@ -12204,17 +12222,15 @@
 
         try {
           await callBackendApi({
-            action: 'sendChatMessage',
+            action: 'sendChat',
             id: msg.id,
             sender: msg.sender,
-            username: msg.sender,
             role: msg.role,
             text: msg.text,
-            message: msg.text,
             timestamp: msg.timestamp,
           });
         } catch {
-          // Non-fatal: message is already stored in localStorage and ready for Kod.gs sync
+          // Non-fatal: message is already stored in localStorage
         }
       }
 
@@ -12222,15 +12238,18 @@
         document.getElementById('formChatSend')?.addEventListener('submit', handleSendChatMessage);
         document.getElementById('btnQuickOpenChat')?.addEventListener('click', () => setActiveView('messages'));
         document.getElementById('btnRefreshChat')?.addEventListener('click', async () => {
-          await loadSharedAppsScriptState();
+          await fetchChatFromAppsScript();
           renderChatMessages({ scrollBottom: true });
         });
-        // Lightweight live refresh every 15s while Mesajlar tab is open & visible
+        // Live 5s polling (both when Mesajlar is open and in background for unread badge)
         setInterval(() => {
-          if (state.activeView === 'messages' && !document.hidden) {
-            loadSharedAppsScriptState();
+          if (!document.hidden) {
+            fetchChatFromAppsScript();
           }
-        }, 15000);
+        }, 5000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) fetchChatFromAppsScript();
+        });
       })();
 
       // =========================================================================
@@ -12263,6 +12282,7 @@
       startAutoSyncLoop();
       loadLiveSheetData();
       loadSharedAppsScriptState();
+      fetchChatFromAppsScript();
     })();
   </script>
 </body>
