@@ -26,6 +26,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- PDF.js CDN (Client-side transient RAM rendering for multi-page technical drawing PDFs) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Three.js r128 + OrbitControls + STL/OBJ Loaders + occt-import-js (STEP/STP) — Transient RAM Only -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.22/dist/occt-import-js.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -302,6 +308,23 @@
           <span class="truncate">Teknik Resim</span>
         </span>
         <span class="rounded bg-emerald-500/15 border border-emerald-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-300">GD&amp;T</span>
+      </button>
+
+      <button
+        type="button"
+        data-view="model3d"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span class="truncate">3D Model</span>
+        </span>
+        <span class="rounded bg-sky-500/15 border border-sky-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-sky-300">CAD / 3D</span>
       </button>
 
       <button
@@ -1668,6 +1691,295 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 1G: 3D MODEL İNCELEYİCİ & 3D KUMPAS (YALNIZCA RAM) ==================== -->
+    <section id="view-model3d" class="hidden space-y-6 animate-fade-in">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">3D Model İnceleyici &amp; Kumpas Ölçüm</h2>
+            <span class="rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sky-300">THREE.JS • CAD</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            .STL, .OBJ ve .STEP/.STP parçalarınızı doğrudan tarayıcıda döndürün, dış ölçü (Bounding Box) ile +5 mm ham kütük hesabını alın ve 3D kumpasla iki nokta arası ölçüm yapın
+          </p>
+        </div>
+        <span class="self-start sm:self-center inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-[10px] font-semibold text-emerald-200">
+          🔒 Yalnızca Tarayıcı Belleği (RAM) — Sunucuya / Sheets'e Kaydedilmez
+        </span>
+      </div>
+
+      <!-- Drag & Drop Upload Card -->
+      <div class="glass-panel rounded-2xl border border-sky-500/30 p-4 sm:p-5 space-y-3">
+        <div
+          id="model3dDropZone"
+          role="button"
+          tabindex="0"
+          aria-label="3D model dosyası sürükle bırak veya seç"
+          class="group cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-400/70 bg-obsidian-950/80 hover:bg-sky-950/15 p-5 sm:p-6 transition text-center space-y-2.5"
+        >
+          <input id="model3dFileInput" type="file" accept=".stl,.obj,.step,.stp" class="hidden" />
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-500/35 bg-sky-500/10 text-sky-300 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-white">3D CAD / Mesh Dosyasını Buraya Sürükleyip Bırakın veya Seçin</div>
+            <p class="text-xs text-slate-400 mt-0.5">Desteklenen formatlar: <span class="font-mono text-sky-300">.STL</span> • <span class="font-mono text-sky-300">.OBJ</span> • <span class="font-mono text-sky-300">.STEP</span> • <span class="font-mono text-sky-300">.STP</span> (dosya birimleri mm kabul edilir)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="model3dFileInfo" class="font-mono text-[11px] text-slate-400 truncate">Henüz 3D model yüklenmedi.</div>
+          <button
+            id="btnClearModel3d"
+            type="button"
+            class="hidden rounded-xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200 transition"
+          >
+            Bellekten Temizle
+          </button>
+        </div>
+
+        <div id="model3dStatusBox" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- Interactive 3D Viewport Card -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+        <!-- Viewport Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-obsidian-950/85 px-4 py-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btnModel3dResetView"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-cyan-500/40 px-3 py-1.5 text-xs font-semibold text-slate-200 transition active:scale-95"
+            >
+              ↺ Görünümü Sıfırla
+            </button>
+            <button
+              id="btnModel3dWireframe"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition active:scale-95"
+            >
+              ◇ Tel Kafes / Katı
+            </button>
+            <button
+              id="btnModel3dCaliperMode"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 transition active:scale-95"
+            >
+              📏 3D Kumpas (2 Nokta Ölçüm)
+            </button>
+            <button
+              id="btnModel3dClearMeasure"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition active:scale-95"
+            >
+              ✕ Ölçümü Temizle
+            </button>
+          </div>
+          <span class="font-mono text-[10px] text-slate-500">WebGL • OrbitControls</span>
+        </div>
+
+        <!-- Three.js Canvas Container -->
+        <div
+          id="model3dCanvasWrap"
+          class="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] bg-obsidian-950 overflow-hidden cursor-grab select-none"
+        >
+          <div id="model3dEmptyOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
+            <div class="rounded-2xl border border-slate-800 bg-obsidian-900/75 backdrop-blur-sm px-5 py-4 max-w-sm space-y-1.5">
+              <div class="font-mono text-xs font-bold uppercase tracking-wider text-sky-300">3D Sahne Hazır</div>
+              <p class="text-xs text-slate-400">Görüntülemek ve ölçüm almak için yukarıdan bir <span class="font-mono text-slate-200">.stl / .obj / .step / .stp</span> dosyası seçin veya doğrudan bu alana bırakın.</p>
+            </div>
+          </div>
+
+          <div
+            id="model3dCaliperHud"
+            class="hidden pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 rounded-full border border-amber-400/60 bg-obsidian-950/90 px-4 py-1.5 font-mono text-[11px] font-bold text-amber-200 shadow-glow-amber whitespace-nowrap"
+          >
+            3D Kumpas Aktif: Model üzerinde 2 noktaya tıklayın
+          </div>
+
+          <div class="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-slate-800/90 bg-obsidian-950/80 px-2.5 py-1 font-mono text-[10px] text-slate-400 backdrop-blur-sm">
+            Sol Tık: Döndür • Tekerlek: Yakınlaştır • Sağ Tık: Kaydır
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Section (Hidden until a 3D model is loaded) -->
+      <div id="model3dResultsSection" class="hidden space-y-6">
+        <!-- Bounding Box & Raw Billet Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Panel A: Net Dimensions -->
+          <div class="glass-panel rounded-2xl border border-cyan-500/35 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="rounded bg-cyan-500/15 border border-cyan-500/35 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-300">BOUNDING BOX</span>
+                <h3 class="text-sm sm:text-base font-bold text-white mt-1">Net Parça Dış Ölçüleri</h3>
+              </div>
+              <span id="m3dStatsSummary" class="font-mono text-[10px] text-slate-400">—</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl border border-rose-500/30 bg-obsidian-950/90 p-3 text-center">
+                <div class="font-mono text-[10px] font-bold uppercase text-rose-300">X Genişlik</div>
+                <div id="m3dNetX" class="font-mono text-base sm:text-lg font-extrabold text-white mt-1">—</div>
+              </div>
+              <div class="rounded-xl border border-emerald-500/30 bg-obsidian-950/90 p-3 text-center">
+                <div class="font-mono text-[10px] font-bold uppercase text-emerald-300">Y Yükseklik</div>
+                <div id="m3dNetY" class="font-mono text-base sm:text-lg font-extrabold text-white mt-1">—</div>
+              </div>
+              <div class="rounded-xl border border-sky-500/30 bg-obsidian-950/90 p-3 text-center">
+                <div class="font-mono text-[10px] font-bold uppercase text-sky-300">Z Derinlik</div>
+                <div id="m3dNetZ" class="font-mono text-base sm:text-lg font-extrabold text-white mt-1">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel B: Raw Billet Recommendation (+5 mm allowance) -->
+          <div class="glass-panel rounded-2xl border border-amber-500/35 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="rounded bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">+5 MM İŞLEME PAYI</span>
+                <h3 class="text-sm sm:text-base font-bold text-white mt-1">Önerilen Ham Kütük Ölçüsü</h3>
+              </div>
+              <span class="font-mono text-[10px] text-amber-200/80">Kesim için yukarı yuvarlanır</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl border border-amber-500/30 bg-obsidian-950/90 p-3 text-center">
+                <div class="font-mono text-[10px] font-bold uppercase text-amber-300">Ham X</div>
+                <div id="m3dRawX" class="font-mono text-base sm:text-lg font-extrabold text-amber-100 mt-1">—</div>
+              </div>
+              <div class="rounded-xl border border-amber-500/30 bg-obsidian-950/90 p-3 text-center">
+                <div class="font-mono text-[10px] font-bold uppercase text-amber-300">Ham Y</div>
+                <div id="m3dRawY" class="font-mono text-base sm:text-lg font-extrabold text-amber-100 mt-1">—</div>
+              </div>
+              <div class="rounded-xl border border-amber-500/30 bg-obsidian-950/90 p-3 text-center">
+                <div class="font-mono text-[10px] font-bold uppercase text-amber-300">Ham Z</div>
+                <div id="m3dRawZ" class="font-mono text-base sm:text-lg font-extrabold text-amber-100 mt-1">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Point 3D Caliper Card -->
+        <div id="model3dCaliperCard" class="glass-panel rounded-2xl border border-violet-500/35 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-violet-500/15 border border-violet-500/35 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-violet-300">3D KUMPAS</span>
+                <h3 class="text-sm sm:text-base font-bold text-white">İki Nokta Arası Ölçüm Sonucu</h3>
+              </div>
+              <p id="m3dCaliperStatus" class="text-xs text-slate-400 mt-0.5">3D Kumpas modunu açıp model üzerinde iki noktaya tıklayın.</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Net 3D Mesafe</div>
+              <div id="m3dDistTotal" class="font-mono text-xl sm:text-2xl font-extrabold text-cyan-300">— mm</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-xs text-rose-300">
+              <span id="m3dDistDx">ΔX: —</span>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-xs text-emerald-300">
+              <span id="m3dDistDy">ΔY: —</span>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-xs text-sky-300">
+              <span id="m3dDistDz">ΔZ: —</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-[11px] text-slate-400">
+            <div id="m3dPoint1Text" class="rounded-lg border border-slate-800/80 bg-obsidian-950/70 px-3 py-2 truncate">Nokta 1 (P1): —</div>
+            <div id="m3dPoint2Text" class="rounded-lg border border-slate-800/80 bg-obsidian-950/70 px-3 py-2 truncate">Nokta 2 (P2): —</div>
+          </div>
+        </div>
+
+        <!-- 3D Tool & Holder Recipe Table (Same 7-column layout & copy badges as Tablo 4) -->
+        <div class="glass-panel rounded-2xl border border-emerald-500/35 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-obsidian-950/75 px-5 py-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">3D REÇETE</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">3D Ölçü Bazlı Kaba / Finiş Takım &amp; Tutucu Reçetesi</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select
+                id="model3dMaterialSelect"
+                aria-label="İşlenecek Malzeme"
+                class="rounded-lg border border-slate-700 bg-obsidian-950 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 focus:border-emerald-500/60 focus:outline-none"
+              >
+                <option value="celik">Çelik (ISO P — 4140 / 1040)</option>
+                <option value="aluminyum">Alüminyum (ISO N — 6061 / 7075)</option>
+                <option value="paslanmaz">Paslanmaz (ISO M — 304 / 316)</option>
+                <option value="sert">Sert Çelik (ISO H — 45+ HRC)</option>
+              </select>
+              <span id="model3dRecipeCount" class="font-mono text-[11px] text-emerald-300">0 operasyon</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80">
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Operasyon Adı</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">İlgili Ölçü</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200">Kesici Takım / Matkap / Kılavuz Tipi</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">Çap &amp; l2 Boyu</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">Önerilen Tutucu Tipi</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Saf Katalog Kodları (Takım &amp; Tutucu)</th>
+                  <th class="px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">Sıkma Torku</th>
+                </tr>
+              </thead>
+              <tbody id="model3dRecipeTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+          <div class="border-t border-slate-800/80 bg-obsidian-950/60 px-5 py-2.5 text-[11px] text-slate-400">
+            Not: Listede yalnızca portalda doğrulanmış gerçek üretici katalog kodları kullanılır; standart katalog kodu kesinleşmemiş işlemler için sahte kod üretilmez ve <span class="text-amber-300 font-medium">"Standart Katalog Kodu Yok"</span> uyarısı gösterilir.
+          </div>
+        </div>
+
+        <!-- 1-Click Takımhane Preparation Alert Card -->
+        <div class="glass-panel rounded-2xl border border-rose-500/35 bg-gradient-to-r from-rose-950/25 via-obsidian-900 to-obsidian-950 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200">TAKIMHANE HAZIRLIK TALEBİ</span>
+                <span class="font-mono text-[10px] text-emerald-300">🔒 3D Dosya Gönderilmez — Yalnızca Takım Listesi</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white mt-1">Takımhaneye Hazırlık Bildirimi Gönder</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Tezgah ve parça kodunu kontrol ederek yukarıdaki takım/tutucu listesini tek tıkla Takımhane bildirim kuyruğuna iletin.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="model3dMachinePartInput"
+              type="text"
+              autocomplete="off"
+              placeholder='Tezgah / Parça Kodu (Örn: DMU-50 / Gövde-120x80x45)'
+              class="flex-1 rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+            />
+            <button
+              id="btnSendModel3dToolroomAlert"
+              type="button"
+              class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 transition active:scale-95"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span id="btnSendModel3dToolroomAlertText">Takımhaneye Hazırlık Bildirimi Gönder</span>
+            </button>
+          </div>
+
+          <div id="model3dToolroomFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1F: TAKIMHANE BİLDİRİMLERİ PANELİ ==================== -->
     <section id="view-toolroom" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2335,9 +2647,13 @@
                 <input type="checkbox" name="rolePerm" value="catalog" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500" />
                 <span>Katalog Kodları</span>
               </label>
-              <label class="col-span-2 flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-emerald-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-emerald-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
                 <input type="checkbox" name="rolePerm" value="drawing" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500" />
-                <span>Teknik Resim (Ölçü &amp; GD&amp;T Çıkarıcı)</span>
+                <span>Teknik Resim (GD&amp;T)</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-sky-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="model3d" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500" />
+                <span>3D Model</span>
               </label>
             </div>
           </div>
@@ -4838,14 +5154,15 @@
         finder: 'Katalog Bulucu',
         catalog: 'Katalog Kodları',
         drawing: 'Teknik Resim',
+        model3d: '3D Model',
       };
 
       const BUILTIN_ROLE_DEFAULTS = [
-        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: true, isManager: true },
-        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: true },
-        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
-        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
-        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing'], builtin: true, protected: false, isManager: false },
+        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: true, isManager: true },
+        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: true },
+        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: false },
+        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: false },
       ];
 
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
@@ -4864,6 +5181,9 @@
         'katalog numaralari': 'catalog',
         drawing: 'drawing',
         'teknik resim': 'drawing',
+        model3d: 'model3d',
+        '3d model': 'model3d',
+        '3d': 'model3d',
       };
 
       function normalizePermKeys(rawPerms) {
@@ -4924,10 +5244,13 @@
           if (base.protected) return { ...base, perms: [...base.perms] };
           const override = normalizedList.find(s => normalizeTr(s.name) === normalizeTr(base.name));
           if (override && override.perms.length) {
-            // Ensure built-in roles (Yetkili, Mühendis, Takımhane, Operatör) keep access to Teknik Resim
+            // Ensure built-in roles (Yetkili, Mühendis, Takımhane, Operatör) keep access to Teknik Resim and 3D Model
             const mergedPerms = override.perms.includes('drawing')
               ? [...override.perms]
               : [...override.perms, 'drawing'];
+            if (!mergedPerms.includes('model3d')) {
+              mergedPerms.push('model3d');
+            }
             // Ensure Operatör always retains Katalog Bulucu access even with older saved role definitions
             if (normalizeTr(base.name) === 'operator' && !mergedPerms.includes('finder')) {
               const catIdx = mergedPerms.indexOf('catalog');
@@ -5038,7 +5361,7 @@
 
       function getRolePermissions(roleName) {
         if (roleName === 'Super Admin') {
-          return ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
+          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
         }
         const def = findRoleDef(roleName);
         if (def && Array.isArray(def.perms) && def.perms.length) {
@@ -5048,11 +5371,11 @@
           const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
           if (valid.length) return valid;
         }
-        return ['workshop', 'finder', 'catalog', 'drawing'];
+        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d'];
       }
 
       function getCurrentUserAllowedViews() {
-        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
+        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
         return getRolePermissions(getUserRole());
       }
 
@@ -5156,7 +5479,7 @@
       }
 
       function setActiveView(viewName) {
-        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'toolroom', 'account', 'help', 'download', 'admin'];
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'toolroom', 'account', 'help', 'download', 'admin'];
         let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
 
         if (target === 'admin' && !canManageRoles()) {
@@ -5164,7 +5487,7 @@
           showToast('Yetki & Rol Yönetimi yalnızca Super Admin ve Yetkili rolleri içindir.', 'error');
         }
 
-        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
+        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
         if (state.currentUser && gatedTabs.includes(target)) {
           const allowedTabs = getCurrentUserAllowedViews();
           if (!allowedTabs.includes(target)) {
@@ -5191,6 +5514,11 @@
           renderCatalogCodesPanel();
         } else if (target === 'finder') {
           renderFinderResults();
+        } else if (target === 'model3d') {
+          requestAnimationFrame(() => {
+            if (typeof ensureModel3dSceneReady === 'function') ensureModel3dSceneReady();
+            if (typeof resizeModel3dViewport === 'function') resizeModel3dViewport();
+          });
         } else if (target === 'toolroom') {
           renderToolroomAlertsPanel();
           loadSharedAppsScriptState();
@@ -5260,7 +5588,7 @@
         }
 
         // Dynamically show/hide each controllable portal tab based on the user's role permissions
-        ['archive', 'workshop', 'finder', 'catalog', 'drawing'].forEach(tabKey => {
+        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'].forEach(tabKey => {
           const navBtn = document.querySelector(`.nav-item[data-view="${tabKey}"]`);
           if (navBtn) {
             const visible = !state.currentUser || allowedTabs.includes(tabKey);
@@ -5307,7 +5635,7 @@
         }
 
         // Redirect away if current view is no longer permitted
-        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing'];
+        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
         if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
           setActiveView(getDefaultLandingView());
         } else if (state.activeView === 'admin' && !manager) {
@@ -9553,6 +9881,865 @@
           }
         });
       }
+
+      // =========================================================================
+      // 3D MODEL İNCELEYİCİ (THREE.JS STL / OBJ / STEP — TRANSIENT RAM ONLY)
+      // =========================================================================
+      const OCCT_CDN_BASE = 'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.22/dist/';
+      const model3dState = {
+        renderer: null,
+        scene: null,
+        camera: null,
+        controls: null,
+        gridHelper: null,
+        animFrameId: null,
+        modelGroup: null,
+        measureGroup: null,
+        pickableMeshes: [],
+        wireframe: false,
+        caliperActive: false,
+        measurePoints: [],
+        defaultCamPos: null,
+        defaultTarget: null,
+        fileName: '',
+        format: '',
+        dims: null, // { x, y, z, maxDim, minDim, triangles, meshes, volumeMm3 }
+        recipeRows: [],
+        occtPromise: null,
+        pointerDownPos: null,
+      };
+
+      function disposeObject3d(obj) {
+        if (!obj) return;
+        obj.traverse(child => {
+          if (child.geometry && typeof child.geometry.dispose === 'function') {
+            child.geometry.dispose();
+          }
+          if (child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach(m => m && typeof m.dispose === 'function' && m.dispose());
+            } else if (typeof child.material.dispose === 'function') {
+              child.material.dispose();
+            }
+          }
+        });
+      }
+
+      function resizeModel3dViewport() {
+        const wrap = document.getElementById('model3dCanvasWrap');
+        if (!wrap || !model3dState.renderer || !model3dState.camera) return;
+        const width = Math.max(wrap.clientWidth, 1);
+        const height = Math.max(wrap.clientHeight, 1);
+        model3dState.camera.aspect = width / height;
+        model3dState.camera.updateProjectionMatrix();
+        model3dState.renderer.setSize(width, height, false);
+        model3dState.renderer.render(model3dState.scene, model3dState.camera);
+      }
+
+      function ensureModel3dSceneReady() {
+        const wrap = document.getElementById('model3dCanvasWrap');
+        if (!wrap) return false;
+        if (typeof THREE === 'undefined') {
+          setBoxFeedback('model3dStatusBox', 'Three.js kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.', 'error');
+          return false;
+        }
+        if (model3dState.renderer) {
+          resizeModel3dViewport();
+          return true;
+        }
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x060911);
+
+        const w = Math.max(wrap.clientWidth, 640);
+        const h = Math.max(wrap.clientHeight, 420);
+        const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 10000);
+        camera.position.set(140, 110, 140);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h, false);
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+        renderer.domElement.style.display = 'block';
+        wrap.appendChild(renderer.domElement);
+
+        // Studio lighting for metallic CAD clarity
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.58));
+        scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.65));
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        keyLight.position.set(180, 260, 160);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.4);
+        fillLight.position.set(-180, 120, -140);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.25);
+        rimLight.position.set(0, -150, 180);
+        scene.add(rimLight);
+
+        const gridHelper = new THREE.GridHelper(200, 20, 0x0e7490, 0x1e293b);
+        scene.add(gridHelper);
+
+        let controls = null;
+        if (typeof THREE.OrbitControls === 'function') {
+          controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.08;
+          controls.rotateSpeed = 0.8;
+          controls.zoomSpeed = 1.05;
+          controls.panSpeed = 0.8;
+          controls.target.set(0, 0, 0);
+          controls.update();
+        }
+
+        const measureGroup = new THREE.Group();
+        measureGroup.name = 'caliperMeasurements';
+        scene.add(measureGroup);
+
+        model3dState.scene = scene;
+        model3dState.camera = camera;
+        model3dState.renderer = renderer;
+        model3dState.controls = controls;
+        model3dState.gridHelper = gridHelper;
+        model3dState.measureGroup = measureGroup;
+        model3dState.defaultCamPos = camera.position.clone();
+        model3dState.defaultTarget = new THREE.Vector3(0, 0, 0);
+
+        renderer.domElement.addEventListener('pointerdown', handleModel3dPointerDown);
+        renderer.domElement.addEventListener('pointerup', handleModel3dPointerUp);
+
+        const animate = () => {
+          model3dState.animFrameId = requestAnimationFrame(animate);
+          if (state.activeView !== 'model3d') return;
+          if (model3dState.controls) model3dState.controls.update();
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        return true;
+      }
+
+      function fitModel3dCamera() {
+        if (!model3dState.camera || !model3dState.modelGroup) return;
+        const box = new THREE.Box3().setFromObject(model3dState.modelGroup);
+        if (box.isEmpty()) return;
+
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        const maxDim = Math.max(size.x, size.y, size.z, 1);
+        const fovRad = model3dState.camera.fov * (Math.PI / 180);
+        const dist = Math.max((maxDim / (2 * Math.tan(fovRad / 2))) * 1.75, maxDim * 1.5);
+
+        model3dState.camera.near = Math.max(maxDim / 1000, 0.05);
+        model3dState.camera.far = Math.max(maxDim * 50, 2000);
+        model3dState.camera.updateProjectionMatrix();
+
+        const target = center.clone();
+        const camPos = new THREE.Vector3(
+          target.x + dist * 0.72,
+          target.y + dist * 0.56,
+          target.z + dist * 0.72
+        );
+
+        model3dState.defaultTarget = target.clone();
+        model3dState.defaultCamPos = camPos.clone();
+
+        model3dState.camera.position.copy(camPos);
+        if (model3dState.controls) {
+          model3dState.controls.target.copy(target);
+          model3dState.controls.update();
+        } else {
+          model3dState.camera.lookAt(target);
+        }
+
+        // Scale grid proportionally to model footprint
+        if (model3dState.gridHelper && model3dState.scene) {
+          model3dState.scene.remove(model3dState.gridHelper);
+          disposeObject3d(model3dState.gridHelper);
+        }
+        const gridSize = Math.max(Math.ceil((maxDim * 2.8) / 10) * 10, 40);
+        const newGrid = new THREE.GridHelper(gridSize, 20, 0x0e7490, 0x1e293b);
+        newGrid.position.y = 0;
+        model3dState.gridHelper = newGrid;
+        model3dState.scene.add(newGrid);
+      }
+
+      function resetModel3dView() {
+        if (!model3dState.camera) return;
+        if (model3dState.defaultCamPos && model3dState.defaultTarget) {
+          model3dState.camera.position.copy(model3dState.defaultCamPos);
+          if (model3dState.controls) {
+            model3dState.controls.target.copy(model3dState.defaultTarget);
+            model3dState.controls.update();
+          } else {
+            model3dState.camera.lookAt(model3dState.defaultTarget);
+          }
+        }
+      }
+
+      function applyModel3dWireframeState() {
+        if (!model3dState.modelGroup) return;
+        model3dState.modelGroup.traverse(child => {
+          if (child.isMesh && child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach(m => { if (m) m.wireframe = model3dState.wireframe; });
+            } else {
+              child.material.wireframe = model3dState.wireframe;
+            }
+          }
+        });
+        const btn = document.getElementById('btnModel3dWireframe');
+        if (btn) {
+          btn.className = model3dState.wireframe
+            ? 'inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition active:scale-95'
+            : 'inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition active:scale-95';
+        }
+      }
+
+      function updateModel3dCaliperUI() {
+        const btn = document.getElementById('btnModel3dCaliperMode');
+        const hud = document.getElementById('model3dCaliperHud');
+        const wrap = document.getElementById('model3dCanvasWrap');
+        const statusEl = document.getElementById('m3dCaliperStatus');
+
+        if (btn) {
+          btn.setAttribute('aria-pressed', model3dState.caliperActive ? 'true' : 'false');
+          btn.className = model3dState.caliperActive
+            ? 'inline-flex items-center gap-1.5 rounded-xl border border-amber-400 bg-amber-400 text-slate-950 px-3 py-1.5 text-xs font-extrabold shadow-glow-amber transition active:scale-95'
+            : 'inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 transition active:scale-95';
+        }
+        if (hud) {
+          hud.classList.toggle('hidden', !model3dState.caliperActive);
+          if (model3dState.caliperActive) {
+            const count = model3dState.measurePoints.length;
+            hud.textContent = count === 0
+              ? '3D Kumpas Aktif: İlk noktayı seçin (P1)'
+              : count === 1
+              ? '3D Kumpas Aktif: İkinci noktayı seçin (P2)'
+              : 'Ölçüm tamamlandı — Yeni ölçüm için modelde bir noktaya tıklayın';
+          }
+        }
+        if (wrap) {
+          wrap.classList.toggle('cursor-crosshair', model3dState.caliperActive);
+          wrap.classList.toggle('cursor-grab', !model3dState.caliperActive);
+        }
+        if (statusEl && model3dState.measurePoints.length === 0) {
+          statusEl.textContent = model3dState.caliperActive
+            ? 'Kumpas modu açık. Model yüzeyinde birinci noktaya (P1) tıklayın.'
+            : '3D Kumpas modunu açıp model üzerinde iki noktaya tıklayın.';
+        }
+      }
+
+      function clearModel3dMeasure() {
+        model3dState.measurePoints = [];
+        if (model3dState.measureGroup) {
+          while (model3dState.measureGroup.children.length > 0) {
+            const ch = model3dState.measureGroup.children.pop();
+            disposeObject3d(ch);
+          }
+        }
+        const ids = [
+          ['m3dDistTotal', '— mm'],
+          ['m3dDistDx', 'ΔX: —'],
+          ['m3dDistDy', 'ΔY: —'],
+          ['m3dDistDz', 'ΔZ: —'],
+          ['m3dPoint1Text', 'Nokta 1 (P1): —'],
+          ['m3dPoint2Text', 'Nokta 2 (P2): —'],
+        ];
+        ids.forEach(([id, txt]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        });
+        updateModel3dCaliperUI();
+      }
+
+      function toggleModel3dCaliper() {
+        model3dState.caliperActive = !model3dState.caliperActive;
+        updateModel3dCaliperUI();
+      }
+
+      function addModel3dCaliperPoint(worldPoint) {
+        if (!model3dState.measureGroup || !worldPoint) return;
+        if (model3dState.measurePoints.length >= 2) {
+          clearModel3dMeasure();
+        }
+
+        const pointIndex = model3dState.measurePoints.length;
+        model3dState.measurePoints.push(worldPoint.clone());
+
+        const radius = Math.max(((model3dState.dims?.maxDim || 60) * 0.015), 0.35);
+        const color = pointIndex === 0 ? 0x22d3ee : 0xf59e0b;
+        const markerGeo = new THREE.SphereGeometry(radius, 18, 18);
+        const markerMat = new THREE.MeshBasicMaterial({ color, depthTest: false });
+        const marker = new THREE.Mesh(markerGeo, markerMat);
+        marker.position.copy(worldPoint);
+        marker.renderOrder = 999;
+        model3dState.measureGroup.add(marker);
+
+        const fmtCoord = p => `X:${p.x.toFixed(2)}  Y:${p.y.toFixed(2)}  Z:${p.z.toFixed(2)} mm`;
+        const p1El = document.getElementById('m3dPoint1Text');
+        const p2El = document.getElementById('m3dPoint2Text');
+        const statusEl = document.getElementById('m3dCaliperStatus');
+
+        if (pointIndex === 0) {
+          if (p1El) p1El.textContent = `Nokta 1 (P1): ${fmtCoord(worldPoint)}`;
+          if (statusEl) statusEl.textContent = 'P1 işaretlendi. Şimdi ikinci noktaya (P2) tıklayın.';
+        } else {
+          const p1 = model3dState.measurePoints[0];
+          const p2 = model3dState.measurePoints[1];
+          const lineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+          const lineMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, depthTest: false });
+          const line = new THREE.Line(lineGeo, lineMat);
+          line.renderOrder = 998;
+          model3dState.measureGroup.add(line);
+
+          const dist = p1.distanceTo(p2);
+          const dx = Math.abs(p2.x - p1.x);
+          const dy = Math.abs(p2.y - p1.y);
+          const dz = Math.abs(p2.z - p1.z);
+
+          if (p2El) p2El.textContent = `Nokta 2 (P2): ${fmtCoord(worldPoint)}`;
+          const totalEl = document.getElementById('m3dDistTotal');
+          const dxEl = document.getElementById('m3dDistDx');
+          const dyEl = document.getElementById('m3dDistDy');
+          const dzEl = document.getElementById('m3dDistDz');
+          if (totalEl) totalEl.textContent = `${dist.toFixed(2)} mm`;
+          if (dxEl) dxEl.textContent = `ΔX: ${dx.toFixed(2)} mm`;
+          if (dyEl) dyEl.textContent = `ΔY: ${dy.toFixed(2)} mm`;
+          if (dzEl) dzEl.textContent = `ΔZ: ${dz.toFixed(2)} mm`;
+          if (statusEl) statusEl.textContent = `Ölçüm tamamlandı: ${dist.toFixed(2)} mm. Yeni ölçüm için tekrar tıklayın.`;
+        }
+        updateModel3dCaliperUI();
+      }
+
+      function handleModel3dPointerDown(e) {
+        model3dState.pointerDownPos = { x: e.clientX, y: e.clientY };
+      }
+
+      function handleModel3dPointerUp(e) {
+        if (!model3dState.caliperActive || !model3dState.pointerDownPos) return;
+        const dx = Math.abs(e.clientX - model3dState.pointerDownPos.x);
+        const dy = Math.abs(e.clientY - model3dState.pointerDownPos.y);
+        model3dState.pointerDownPos = null;
+        if (dx > 5 || dy > 5) return; // Ignore orbit drag rotations
+        if (e.button !== 0) return;
+        if (!model3dState.pickableMeshes.length || !model3dState.renderer || !model3dState.camera) return;
+
+        const rect = model3dState.renderer.domElement.getBoundingClientRect();
+        const mouse = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(mouse, model3dState.camera);
+        const hits = raycaster.intersectObjects(model3dState.pickableMeshes, true);
+        if (hits && hits.length > 0 && hits[0].point) {
+          addModel3dCaliperPoint(hits[0].point);
+        }
+      }
+
+      function clearModel3dMemory() {
+        clearModel3dMeasure();
+        if (model3dState.modelGroup && model3dState.scene) {
+          model3dState.scene.remove(model3dState.modelGroup);
+          disposeObject3d(model3dState.modelGroup);
+        }
+        model3dState.modelGroup = null;
+        model3dState.pickableMeshes = [];
+        model3dState.fileName = '';
+        model3dState.format = '';
+        model3dState.dims = null;
+        model3dState.recipeRows = [];
+        model3dState.caliperActive = false;
+        updateModel3dCaliperUI();
+
+        const inp = document.getElementById('model3dFileInput');
+        if (inp) inp.value = '';
+        const info = document.getElementById('model3dFileInfo');
+        if (info) info.textContent = 'Henüz 3D model yüklenmedi.';
+        document.getElementById('btnClearModel3d')?.classList.add('hidden');
+        document.getElementById('model3dEmptyOverlay')?.classList.remove('hidden');
+        document.getElementById('model3dResultsSection')?.classList.add('hidden');
+        setBoxFeedback('model3dStatusBox', '');
+        setBoxFeedback('model3dToolroomFeedback', '');
+      }
+
+      function loadOcctModule() {
+        if (model3dState.occtPromise) return model3dState.occtPromise;
+        if (typeof occtimportjs !== 'function') {
+          return Promise.reject(new Error('STEP/STP okuyucu (occt-import-js) henüz yüklenemedi. Lütfen bağlantınızı kontrol edin veya STL/OBJ deneyin.'));
+        }
+        model3dState.occtPromise = occtimportjs({
+          locateFile: path => `${OCCT_CDN_BASE}${path}`,
+        });
+        return model3dState.occtPromise;
+      }
+
+      // Generate verified tooling & holder recipe from 3D bounding box dimensions (ZERO fabricated catalog codes)
+      function generateModel3dToolRecipe(dims, materialKey = 'celik') {
+        if (!dims) return [];
+        const x = dims.x;
+        const y = dims.y;
+        const z = dims.z;
+        const maxFoot = Math.max(x, z);
+        const maxDim = Math.max(x, y, z);
+        const dimText = `${x.toFixed(1)}×${y.toFixed(1)}×${z.toFixed(1)} mm`;
+        const isAl = materialKey === 'aluminyum';
+        const isStainless = materialKey === 'paslanmaz';
+        const isHard = materialKey === 'sert';
+
+        const rows = [];
+
+        // 1) Yüzey Tarama / Kaba Dış Alın
+        if (maxFoot >= 45) {
+          rows.push({
+            operasyon: 'Yüzey Tarama (Kaba)',
+            ilgiliOlcu: `Üst Yüzey ${x.toFixed(1)}×${z.toFixed(1)} mm`,
+            takimTipi: 'Walter Xtra·tec XT M5008 Köşe / Tarama Freze',
+            capL2: 'Ø32 mm • ap maks. 10 mm (z=5)',
+            tutucuTipi: 'HSK-A63 Kaba Freze Tutucu / Kombi Adaptör',
+            katalogKodu: 'M5008-032-A32-05-01',
+            tutucuKodu: 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+            sikmaTorku: 'Standart / Kalibreli Tork',
+            not: isAl ? 'Alüminyum için parlak/keskin uç ve yüksek ilerleme kullanın.' : isHard ? 'Düşük ap/ae ve kuru/hava soğutma önerilir.' : 'İçten soğutmalı Tiger·tec Gold uç ile kararlı yüzey.',
+          });
+        } else {
+          rows.push({
+            operasyon: 'Yüzey Tarama & Köşe Kaba',
+            ilgiliOlcu: dimText,
+            takimTipi: 'ISCAR HeliMill HM90 90° Köşe Freze Gövdesi',
+            capL2: 'Ø16 mm • ap maks. 10 mm (z=2)',
+            tutucuTipi: 'HSK-A63 Silindirik / Hidrolik Tutucu (Ø16 mm)',
+            katalogKodu: 'HM90 EAL-D16-C16-L100',
+            tutucuKodu: 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+            sikmaTorku: 'Standart / Üretici Torku',
+            not: 'Küçük ayak izli parça için düşük kesme kuvvetli kaba boşaltma.',
+          });
+        }
+
+        // 2) Kaba Cep & Kontur Boşaltma
+        if (isAl) {
+          rows.push({
+            operasyon: 'Kaba Cep & Kontur (Alüminyum)',
+            ilgiliOlcu: `Yükseklik ${y.toFixed(1)} mm`,
+            takimTipi: 'Guhring RF 100 A Alüminyum HPC Parmak Freze',
+            capL2: 'Ø16 mm • l2=36 mm (L=92 mm)',
+            tutucuTipi: 'HSK-A63 Ø16 mm Hidrolik / Shrink-Fit Tutucu',
+            katalogKodu: '3737 16.000',
+            tutucuKodu: 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+            sikmaTorku: 'Hidrolik / Shrink-Fit',
+            not: '3 ağızlı DLC / parlatılmış kanal; 20.000+ RPM ve emülsiyon/MQL.',
+          });
+        } else {
+          rows.push({
+            operasyon: 'Kaba Cep & Dinamik Kontur',
+            ilgiliOlcu: `Yükseklik ${y.toFixed(1)} mm`,
+            takimTipi: 'ISCAR HeliMill HM90 90° Köşe Freze Gövdesi',
+            capL2: 'Ø16 mm • ap maks. 10 mm (L=100 mm)',
+            tutucuTipi: 'ATORN HSK-A63 Hydro-Dehnspannfutter (Ø20 redüksiyonlu)',
+            katalogKodu: 'HM90 EAL-D16-C16-L100',
+            tutucuKodu: '23733320',
+            sikmaTorku: 'Hidrolik / 50 bar TSC',
+            not: isStainless ? 'Paslanmazda sabit paso ve kesintisiz soğutma önerilir.' : '90° dik omuz ve kademeli cep boşaltma için ideal.',
+          });
+        }
+
+        // 3) Yarı-Finiş & Finiş Kontur
+        rows.push({
+          operasyon: 'Yarı-Finiş & Finiş Kontur',
+          ilgiliOlcu: dimText,
+          takimTipi: 'Nachreiner VHM HPC Değişken Helis Parmak Freze',
+          capL2: 'Ø12 mm • l2=26 mm (L=83 mm)',
+          tutucuTipi: isHard || y > 35
+            ? 'HAIMER Power Clamp Shrink-Fit (HSK-A63 • Ø12)'
+            : 'SCHUNK TENDO E compact Hidrolik (HSK-A63 • Ø12)',
+          katalogKodu: 'E.7750.1.1200',
+          tutucuKodu: isHard || y > 35 ? 'A63.144.12.3' : '0471153',
+          sikmaTorku: isHard || y > 35 ? 'Shrink-Fit G2.5 25.000 RPM' : 'Hidrolik ≤ 3 µm @ 3xD',
+          not: isHard || y > 35
+            ? 'Derin duvar erişiminde ince profilli shrink-fit ile düşük salgı.'
+            : 'Hidrolik sönümleme ile düşük Ra yüzey pürüzlülüğü.',
+        });
+
+        // 4) İnce Detay / Dar Köşe Finiş (doğrulanmış tutucu, özel küçük çap)
+        if (maxDim <= 180) {
+          rows.push({
+            operasyon: 'Dar Köşe & İnce Detay Finiş',
+            ilgiliOlcu: 'İç Radyüs / İnce Kanallar (3D kontrol edin)',
+            takimTipi: 'Özel / Küçük Çaplı Karbür Parmak veya Küresel Freze',
+            capL2: 'Radyüs ölçüsüne göre Ø4–Ø6 mm seçilmeli',
+            tutucuTipi: 'HAIMER Power Clamp Shrink-Fit (HSK-A63 • Ø6)',
+            katalogKodu: 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+            tutucuKodu: 'A63.144.06.3',
+            sikmaTorku: 'Shrink-Fit G2.5 25.000 RPM',
+            not: 'Kesin köşe radyüsünü 3D kumpas veya teknik resimden doğrulayarak takım seçin.',
+          });
+        }
+
+        // 5) Ön Delme / Referans Delik
+        if (y >= 10) {
+          rows.push({
+            operasyon: 'Referans / Ön Delik Delme (5xD)',
+            ilgiliOlcu: `Derinlik ≤ ${y.toFixed(1)} mm (max 50 mm)`,
+            takimTipi: 'Sandvik Coromant CoroDrill 860 -MM Karbür Matkap',
+            capL2: 'Ø10.0 mm • l2=50 mm (5xD)',
+            tutucuTipi: 'HSK-A63 Ø10 mm Hassas Tutucu',
+            katalogKodu: '860.1-1000-050A1-MM',
+            tutucuKodu: 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+            sikmaTorku: 'İçten Soğutma (≥ 20 bar TSC)',
+            not: 'Model üzerinde delik varsa kılavuzsuz yüksek hızlı delme için hazır reçete.',
+          });
+        }
+
+        // 6) Pah Kırma / Çapak Alma (Standart katalog kodu sabitlenmeyen genel operasyon)
+        rows.push({
+          operasyon: 'Pah Kırma & Çapak Alma',
+          ilgiliOlcu: 'Dış Kenar & Cep Ağızları',
+          takimTipi: '90° Karbür Pah Frezesi / Gravür Takımı',
+          capL2: 'Pah ölçüsüne göre seçilmeli',
+          tutucuTipi: 'HAIMER Power Clamp Shrink-Fit (HSK-A63 • Ø6)',
+          katalogKodu: 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+          tutucuKodu: 'A63.144.06.3',
+          sikmaTorku: 'Shrink-Fit G2.5',
+          not: 'Standart pah/gravür için kesinleşmiş katalog kodu seçimi teknik resme göre yapılır.',
+        });
+
+        return rows;
+      }
+
+      function renderModel3dAnalysis(dims) {
+        if (!dims) return;
+        const fmt = n => `${n.toFixed(2)} mm`;
+        const fmtRaw = n => `${Math.ceil(n + 5)} mm (${(n + 5).toFixed(1)})`;
+
+        document.getElementById('m3dNetX').textContent = fmt(dims.x);
+        document.getElementById('m3dNetY').textContent = fmt(dims.y);
+        document.getElementById('m3dNetZ').textContent = fmt(dims.z);
+        document.getElementById('m3dRawX').textContent = fmtRaw(dims.x);
+        document.getElementById('m3dRawY').textContent = fmtRaw(dims.y);
+        document.getElementById('m3dRawZ').textContent = fmtRaw(dims.z);
+
+        const volCm3 = (dims.x * dims.y * dims.z) / 1000;
+        const summaryEl = document.getElementById('m3dStatsSummary');
+        if (summaryEl) {
+          summaryEl.textContent = `${dims.meshes} parça • ${dims.triangles.toLocaleString('tr-TR')} üçgen • Kütük hacim ~${volCm3.toFixed(1)} cm³`;
+        }
+
+        const matKey = document.getElementById('model3dMaterialSelect')?.value || 'celik';
+        const recipeRows = generateModel3dToolRecipe(dims, matKey);
+        model3dState.recipeRows = recipeRows;
+
+        const tbody = document.getElementById('model3dRecipeTableBody');
+        const countEl = document.getElementById('model3dRecipeCount');
+        if (countEl) countEl.textContent = `${recipeRows.length} operasyon`;
+        if (tbody) tbody.innerHTML = buildToolRecipeTableRowsHtml(recipeRows);
+
+        const machineInp = document.getElementById('model3dMachinePartInput');
+        if (machineInp && !machineInp.value.trim()) {
+          const cleanName = (model3dState.fileName || '3D-Parca').replace(/\.[^.]+$/, '');
+          machineInp.value = `${cleanName} (${Math.ceil(dims.x)}×${Math.ceil(dims.y)}×${Math.ceil(dims.z)} mm)`;
+        }
+
+        document.getElementById('model3dResultsSection')?.classList.remove('hidden');
+      }
+
+      async function handleModel3dFileSelect(file) {
+        if (!file) return;
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (!['stl', 'obj', 'step', 'stp'].includes(ext)) {
+          setBoxFeedback('model3dStatusBox', 'Desteklenmeyen dosya türü. Lütfen .stl, .obj, .step veya .stp uzantılı bir 3D dosya seçin.', 'error');
+          return;
+        }
+
+        if (!ensureModel3dSceneReady()) return;
+
+        setBoxFeedback('model3dStatusBox', `"${file.name}" dosyası tarayıcı belleğinde (RAM) işleniyor...`, 'info');
+        setBoxFeedback('model3dToolroomFeedback', '');
+        clearModel3dMeasure();
+
+        if (model3dState.modelGroup && model3dState.scene) {
+          model3dState.scene.remove(model3dState.modelGroup);
+          disposeObject3d(model3dState.modelGroup);
+          model3dState.modelGroup = null;
+          model3dState.pickableMeshes = [];
+        }
+
+        try {
+          const group = new THREE.Group();
+          const defaultMat = new THREE.MeshStandardMaterial({
+            color: 0x94a3b8,
+            metalness: 0.35,
+            roughness: 0.42,
+            side: THREE.DoubleSide,
+            wireframe: model3dState.wireframe,
+          });
+
+          if (ext === 'stl') {
+            if (typeof THREE.STLLoader !== 'function') {
+              throw new Error('STL yükleyici (STLLoader) yüklenemedi.');
+            }
+            const buffer = await file.arrayBuffer();
+            const geometry = new THREE.STLLoader().parse(buffer);
+            geometry.computeVertexNormals();
+            const mesh = new THREE.Mesh(geometry, defaultMat);
+            group.add(mesh);
+          } else if (ext === 'obj') {
+            if (typeof THREE.OBJLoader !== 'function') {
+              throw new Error('OBJ yükleyici (OBJLoader) yüklenemedi.');
+            }
+            const text = await file.text();
+            const obj = new THREE.OBJLoader().parse(text);
+            obj.traverse(child => {
+              if (child.isMesh) {
+                if (child.geometry && !child.geometry.attributes.normal) {
+                  child.geometry.computeVertexNormals();
+                }
+                child.material = defaultMat.clone();
+              }
+            });
+            group.add(obj);
+          } else {
+            // STEP / STP via occt-import-js WebAssembly (pure client-side RAM)
+            const occt = await loadOcctModule();
+            const buffer = await file.arrayBuffer();
+            const result = occt.ReadStepFile(new Uint8Array(buffer), null);
+            if (!result || !result.success || !Array.isArray(result.meshes) || !result.meshes.length) {
+              throw new Error('STEP/STP dosyası okunamadı veya geçerli 3D geometri içermiyor.');
+            }
+            result.meshes.forEach(meshData => {
+              if (!meshData?.attributes?.position?.array) return;
+              const geo = new THREE.BufferGeometry();
+              geo.setAttribute('position', new THREE.Float32BufferAttribute(meshData.attributes.position.array, 3));
+              if (meshData.attributes.normal?.array) {
+                geo.setAttribute('normal', new THREE.Float32BufferAttribute(meshData.attributes.normal.array, 3));
+              }
+              if (meshData.index?.array) {
+                geo.setIndex(Array.from(meshData.index.array));
+              }
+              if (!geo.attributes.normal) geo.computeVertexNormals();
+
+              const mat = defaultMat.clone();
+              if (Array.isArray(meshData.color) && meshData.color.length >= 3) {
+                mat.color.setRGB(meshData.color[0], meshData.color[1], meshData.color[2]);
+              }
+              group.add(new THREE.Mesh(geo, mat));
+            });
+          }
+
+          // Compute exact Bounding Box in mm before centering
+          const rawBox = new THREE.Box3().setFromObject(group);
+          if (rawBox.isEmpty()) {
+            disposeObject3d(group);
+            throw new Error('3D modelde görünür geometri bulunamadı.');
+          }
+          const rawSize = new THREE.Vector3();
+          const rawCenter = new THREE.Vector3();
+          rawBox.getSize(rawSize);
+          rawBox.getCenter(rawCenter);
+
+          // Center on X/Z and place bottom face cleanly on Y=0 grid
+          group.position.set(-rawCenter.x, -rawBox.min.y, -rawCenter.z);
+
+          const pickables = [];
+          let triangles = 0;
+          group.traverse(child => {
+            if (child.isMesh) {
+              pickables.push(child);
+              const g = child.geometry;
+              if (g) {
+                if (g.index) triangles += Math.floor(g.index.count / 3);
+                else if (g.attributes?.position) triangles += Math.floor(g.attributes.position.count / 3);
+              }
+            }
+          });
+
+          const dims = {
+            x: rawSize.x,
+            y: rawSize.y,
+            z: rawSize.z,
+            maxDim: Math.max(rawSize.x, rawSize.y, rawSize.z),
+            minDim: Math.min(rawSize.x, rawSize.y, rawSize.z),
+            triangles,
+            meshes: pickables.length,
+          };
+
+          model3dState.modelGroup = group;
+          model3dState.pickableMeshes = pickables;
+          model3dState.fileName = file.name;
+          model3dState.format = ext.toUpperCase();
+          model3dState.dims = dims;
+          model3dState.scene.add(group);
+
+          document.getElementById('model3dEmptyOverlay')?.classList.add('hidden');
+          document.getElementById('btnClearModel3d')?.classList.remove('hidden');
+          const fileInfo = document.getElementById('model3dFileInfo');
+          if (fileInfo) {
+            const kb = (file.size / 1024).toFixed(1);
+            fileInfo.textContent = `${file.name} (${ext.toUpperCase()} • ${kb} KB • RAM'de yüklü)`;
+          }
+
+          fitModel3dCamera();
+          const machineInp = document.getElementById('model3dMachinePartInput');
+          if (machineInp) {
+            machineInp.value = `${file.name.replace(/\.[^.]+$/, '')} (${Math.ceil(dims.x)}×${Math.ceil(dims.y)}×${Math.ceil(dims.z)} mm)`;
+          }
+          renderModel3dAnalysis(dims);
+          setBoxFeedback(
+            'model3dStatusBox',
+            `✓ "${file.name}" başarıyla yüklendi (${dims.x.toFixed(2)} × ${dims.y.toFixed(2)} × ${dims.z.toFixed(2)} mm). Dosya yalnızca tarayıcı belleğindedir; sunucuya veya Google Sheets'e kaydedilmez.`,
+            'success'
+          );
+        } catch (err) {
+          setBoxFeedback('model3dStatusBox', `3D dosya okunamadı: ${err?.message || err}`, 'error');
+        }
+      }
+
+      async function handleSendModel3dToolroomAlert() {
+        if (!model3dState.recipeRows.length || !model3dState.dims) {
+          setBoxFeedback('model3dToolroomFeedback', 'Önce bir 3D model yükleyerek takım/tutucu listesi oluşturun.', 'error');
+          return;
+        }
+        const machineInput = document.getElementById('model3dMachinePartInput');
+        const tezgahParca = (machineInput?.value || '').trim();
+        if (tezgahParca.length < 2) {
+          setBoxFeedback('model3dToolroomFeedback', 'Lütfen geçerli bir "Tezgah / Parça Kodu" girin.', 'error');
+          machineInput?.focus();
+          return;
+        }
+
+        const btn = document.getElementById('btnSendModel3dToolroomAlert');
+        const btnText = document.getElementById('btnSendModel3dToolroomAlertText');
+        if (btn) btn.disabled = true;
+        if (btnText) btnText.textContent = 'Takımhaneye Gönderiliyor...';
+
+        const matSelect = document.getElementById('model3dMaterialSelect');
+        const matLabel = matSelect ? matSelect.options[matSelect.selectedIndex]?.text || '' : '';
+        const d = model3dState.dims;
+
+        // STRICT PRIVACY: Send ONLY the text tool/holder list — NEVER send 3D model file or geometry!
+        const cleanTools = model3dState.recipeRows.map(normalizeToolRecipeRow).filter(Boolean);
+        const newAlert = {
+          id: `TR-3D-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          gonderen: state.currentUser || 'operatör',
+          tezgahParca,
+          parcaAdi: `${model3dState.fileName || '3D Model'} • ${d.x.toFixed(1)}×${d.y.toFixed(1)}×${d.z.toFixed(1)} mm`,
+          malzeme: matLabel,
+          durum: 'Bekliyor',
+          tarih: new Date().toISOString(),
+          guncelleyen: '',
+          takimlar: cleanTools,
+        };
+
+        toolroomAlerts.unshift(newAlert);
+        expandedToolroomIds.add(newAlert.id);
+        persistToolroomAlertsToStorage();
+        updateToolroomBadges();
+        renderToolroomAlertsPanel();
+        setBoxFeedback('model3dToolroomFeedback', `"${tezgahParca}" için ${cleanTools.length} takımlık hazırlık bildirimi Takımhane kuyruğuna iletiliyor...`, 'info');
+
+        try {
+          const res = await callBackendApi({
+            action: 'sendToolroomAlert',
+            id: newAlert.id,
+            gonderen: newAlert.gonderen,
+            tezgahParca: newAlert.tezgahParca,
+            parcaAdi: newAlert.parcaAdi,
+            malzeme: newAlert.malzeme,
+            durum: 'Bekliyor',
+            tarih: newAlert.tarih,
+            takimlar: cleanTools,
+          });
+          if (res.data?.id && String(res.data.id) !== newAlert.id) {
+            newAlert.id = String(res.data.id);
+            persistToolroomAlertsToStorage();
+          }
+          setBoxFeedback(
+            'model3dToolroomFeedback',
+            res.ok
+              ? `✓ "${tezgahParca}" için ${cleanTools.length} takımlık hazırlık bildirimi Takımhaneye gönderildi (3D dosya iletilmedi).`
+              : `✓ "${tezgahParca}" bildirimi yerel Takımhane listesine eklendi (Apps Script sendToolroomAlert yanıtı bekleniyor).`,
+            'success'
+          );
+          showToast(`Takımhaneye hazırlık bildirimi gönderildi: ${tezgahParca}`);
+        } catch (err) {
+          setBoxFeedback(
+            'model3dToolroomFeedback',
+            `"${tezgahParca}" yerel Takımhane bildirim listesine eklendi; sunucu bağlantı hatası: ${err?.message || err}`,
+            'info'
+          );
+          showToast(`Yerel Takımhane bildirimi eklendi: ${tezgahParca}`);
+        } finally {
+          if (btn) btn.disabled = false;
+          if (btnText) btnText.textContent = 'Takımhaneye Hazırlık Bildirimi Gönder';
+        }
+      }
+
+      // Bind 3D Model Viewer Events
+      (function bindModel3dEvents() {
+        const dropZone = document.getElementById('model3dDropZone');
+        const fileInput = document.getElementById('model3dFileInput');
+        const canvasWrap = document.getElementById('model3dCanvasWrap');
+
+        if (dropZone && fileInput) {
+          dropZone.addEventListener('click', () => fileInput.click());
+          dropZone.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInput.click();
+            }
+          });
+          fileInput.addEventListener('change', () => {
+            if (fileInput.files && fileInput.files[0]) {
+              handleModel3dFileSelect(fileInput.files[0]);
+            }
+          });
+        }
+
+        const wireDropTarget = el => {
+          if (!el) return;
+          el.addEventListener('dragover', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.add('ring-2', 'ring-sky-400/70');
+          });
+          el.addEventListener('dragleave', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.remove('ring-2', 'ring-sky-400/70');
+          });
+          el.addEventListener('drop', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.remove('ring-2', 'ring-sky-400/70');
+            const f = e.dataTransfer?.files?.[0];
+            if (f) handleModel3dFileSelect(f);
+          });
+        };
+        wireDropTarget(dropZone);
+        wireDropTarget(canvasWrap);
+
+        document.getElementById('btnClearModel3d')?.addEventListener('click', clearModel3dMemory);
+        document.getElementById('btnModel3dResetView')?.addEventListener('click', resetModel3dView);
+        document.getElementById('btnModel3dWireframe')?.addEventListener('click', () => {
+          model3dState.wireframe = !model3dState.wireframe;
+          applyModel3dWireframeState();
+        });
+        document.getElementById('btnModel3dCaliperMode')?.addEventListener('click', toggleModel3dCaliper);
+        document.getElementById('btnModel3dClearMeasure')?.addEventListener('click', clearModel3dMeasure);
+        document.getElementById('model3dMaterialSelect')?.addEventListener('change', () => {
+          if (model3dState.dims) renderModel3dAnalysis(model3dState.dims);
+        });
+        document.getElementById('btnSendModel3dToolroomAlert')?.addEventListener('click', handleSendModel3dToolroomAlert);
+        window.addEventListener('resize', () => {
+          if (state.activeView === 'model3d') resizeModel3dViewport();
+        });
+      })();
 
       // =========================================================================
       // BOOTSTRAP
