@@ -358,6 +358,23 @@
       </button>
 
       <button
+        type="button"
+        data-view="alarms"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span class="truncate">Alarm Kodları</span>
+        </span>
+        <span class="rounded bg-rose-500/15 border border-rose-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-rose-300">CNC</span>
+      </button>
+
+      <button
         id="navItemToolroom"
         type="button"
         data-view="toolroom"
@@ -2390,6 +2407,183 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 1J: CNC ALARM KODLARI & HIZLI TEŞHİS REHBERİ ==================== -->
+    <section id="view-alarms" class="hidden space-y-6 animate-fade-in">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">CNC Alarm Kodları &amp; Hızlı Teşhis Rehberi</h2>
+            <span id="alarmCountPill" class="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200">60 ALARM</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Heidenhain TNC 640 (Hermle), Siemens 840D (NTX) ve Fanuc 31i (NTX) için hızlı alarm arama, kontrol adımları, yerel notlar ve AI açıklama
+          </p>
+        </div>
+        <button
+          id="btnToggleAddAlarmNote"
+          type="button"
+          class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-4 py-2 text-xs font-bold text-amber-200 transition active:scale-95"
+        >
+          + Yeni Alarm Notu Ekle
+        </button>
+      </div>
+
+      <!-- Collapsible Add Custom Alarm Note Form (localStorage) -->
+      <div id="alarmAddNotePanel" class="hidden glass-panel rounded-2xl border border-amber-500/35 p-5 space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <span class="rounded bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">YEREL NOT</span>
+            <h3 class="text-sm font-bold text-white mt-1">Yeni Alarm ve Çözüm Notu Kaydet</h3>
+          </div>
+          <span class="font-mono text-[10px] text-slate-400">localStorage Kalıcı</span>
+        </div>
+
+        <form id="formAddAlarmNote" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label for="alarmNewController" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Kontrol Ünitesi</label>
+            <select
+              id="alarmNewController"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 focus:border-amber-500/70 focus:outline-none"
+            >
+              <option value="Heidenhain TNC 640 (Hermle)">Heidenhain TNC 640 (Hermle)</option>
+              <option value="Siemens 840D (NTX)">Siemens 840D (NTX)</option>
+              <option value="Fanuc 31i (NTX)">Fanuc 31i (NTX)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="alarmNewCode" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Alarm Kodu *</label>
+            <input
+              id="alarmNewCode"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Örn: 25040 / SV0411 / 2010"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="alarmNewTitle" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Kısa Türkçe Başlık *</label>
+            <input
+              id="alarmNewTitle"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Örn: Eksen Durma İzleme Hatası"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none"
+            />
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <label for="alarmNewCause" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Olası Neden *</label>
+            <input
+              id="alarmNewCause"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Örn: Mekanik sıkışma, talaş birikmesi veya servo aşırı yükü"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none"
+            />
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <label for="alarmNewSteps" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Operatör Kontrol Adımları (Her satıra 1 adım) *</label>
+            <textarea
+              id="alarmNewSteps"
+              rows="3"
+              required
+              placeholder="Eksen kızaklarını ve körükleri kontrol edin&#10;Talaş/engel varsa temizleyin&#10;Tezgahı resetleyip düşük hızda test edin"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none resize-y"
+            ></textarea>
+          </div>
+
+          <div class="md:col-span-3 flex flex-wrap items-center gap-2">
+            <button
+              type="submit"
+              class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-5 py-2.5 shadow-glow-amber transition active:scale-95"
+            >
+              Notu Kaydet
+            </button>
+            <button
+              id="btnCancelAlarmNote"
+              type="button"
+              class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-xs px-4 py-2.5 transition"
+            >
+              İptal
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter Pills & Instant Search Card -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-alarm-ctrl="Tümü" class="alarm-ctrl-btn rounded-lg border border-rose-500/45 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200 transition">Tümü</button>
+          <button type="button" data-alarm-ctrl="Heidenhain TNC 640 (Hermle)" class="alarm-ctrl-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Heidenhain TNC 640 (Hermle)</button>
+          <button type="button" data-alarm-ctrl="Siemens 840D (NTX)" class="alarm-ctrl-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Siemens 840D (NTX)</button>
+          <button type="button" data-alarm-ctrl="Fanuc 31i (NTX)" class="alarm-ctrl-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Fanuc 31i (NTX)</button>
+        </div>
+
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-rose-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+            <input
+              id="alarmSearchInput"
+              type="text"
+              autocomplete="off"
+              placeholder='Alarm numarası veya anahtar kelime ara (örn: "2010", "servo", "takım", "soğutma")...'
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+            />
+          </div>
+          <button
+            id="btnClearAlarmSearch"
+            type="button"
+            class="shrink-0 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 transition"
+          >
+            Temizle
+          </button>
+        </div>
+      </div>
+
+      <div id="alarmStatusBox" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+      <!-- AI Fallback Box (Shown when local list has 0 matches) -->
+      <div id="alarmAiFallbackBox" class="hidden glass-panel rounded-2xl border border-violet-500/35 bg-gradient-to-br from-violet-950/20 via-obsidian-900 to-obsidian-950 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded bg-violet-500/20 border border-violet-500/40 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-violet-200">YEREL EŞLEŞME YOK</span>
+            </div>
+            <h3 id="alarmAiPromptTitle" class="text-sm font-bold text-white mt-1">Aranan alarm kodu yerel listede bulunamadı.</h3>
+            <p id="alarmAiPromptSub" class="text-xs text-slate-400 mt-0.5">Yeni bir alarm notu ekleyebilir veya tanımlıysa Gemini AI ile anında açıklama alabilirsiniz.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="btnExplainAlarmAi"
+              type="button"
+              class="hidden inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 disabled:opacity-60 text-slate-950 font-extrabold text-xs px-4 py-2.5 shadow-glow-cyan transition active:scale-95"
+            >
+              <svg id="alarmAiSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+                <path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"></path>
+              </svg>
+              <span id="alarmAiBtnText">✨ AI ile Açıkla</span>
+            </button>
+          </div>
+        </div>
+        <div id="alarmAiResultWrap" class="hidden space-y-3"></div>
+      </div>
+
+      <!-- Alarm Cards Grid -->
+      <div id="alarmsListGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </section>
+
     <!-- ==================== VIEW 1F: TAKIMHANE BİLDİRİMLERİ PANELİ ==================== -->
     <section id="view-toolroom" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3072,6 +3266,10 @@
               <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-emerald-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
                 <input type="checkbox" name="rolePerm" value="messages" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500" />
                 <span>Mesajlar</span>
+              </label>
+              <label class="col-span-2 flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-rose-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="alarms" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-rose-500" />
+                <span>Alarm Kodları</span>
               </label>
             </div>
           </div>
@@ -5593,14 +5791,15 @@
         model3d: '3D Model',
         inventory: 'Envanter / Raf',
         messages: 'Mesajlar',
+        alarms: 'Alarm Kodları',
       };
 
       const BUILTIN_ROLE_DEFAULTS = [
-        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: true, isManager: true },
-        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: true },
-        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: false },
-        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: false },
-        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: false },
+        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'], builtin: true, protected: true, isManager: true },
+        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'], builtin: true, protected: false, isManager: true },
+        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'], builtin: true, protected: false, isManager: false },
+        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'], builtin: true, protected: false, isManager: false },
       ];
 
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
@@ -5631,6 +5830,10 @@
         mesajlar: 'messages',
         sohbet: 'messages',
         chat: 'messages',
+        alarms: 'alarms',
+        'alarm kodlari': 'alarms',
+        alarm: 'alarms',
+        alarmlar: 'alarms',
       };
 
       function normalizePermKeys(rawPerms) {
@@ -5703,6 +5906,9 @@
             }
             if (!mergedPerms.includes('messages')) {
               mergedPerms.push('messages');
+            }
+            if (!mergedPerms.includes('alarms')) {
+              mergedPerms.push('alarms');
             }
             // Ensure Operatör always retains Katalog Bulucu access even with older saved role definitions
             if (normalizeTr(base.name) === 'operator' && !mergedPerms.includes('finder')) {
@@ -5821,7 +6027,7 @@
 
       function getRolePermissions(roleName) {
         if (roleName === 'Super Admin') {
-          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
+          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'];
         }
         const def = findRoleDef(roleName);
         if (def && Array.isArray(def.perms) && def.perms.length) {
@@ -5831,11 +6037,11 @@
           const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
           if (valid.length) return valid;
         }
-        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
+        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'];
       }
 
       function getCurrentUserAllowedViews() {
-        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
+        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'];
         return getRolePermissions(getUserRole());
       }
 
@@ -5939,7 +6145,7 @@
       }
 
       function setActiveView(viewName) {
-        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'inventory', 'messages', 'toolroom', 'account', 'help', 'download', 'admin'];
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'inventory', 'messages', 'alarms', 'toolroom', 'account', 'help', 'download', 'admin'];
         let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
 
         if (target === 'admin' && !canManageRoles()) {
@@ -5947,7 +6153,7 @@
           showToast('Yetki & Rol Yönetimi yalnızca Super Admin ve Yetkili rolleri içindir.', 'error');
         }
 
-        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
+        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'];
         if (state.currentUser && gatedTabs.includes(target)) {
           const allowedTabs = getCurrentUserAllowedViews();
           if (!allowedTabs.includes(target)) {
@@ -5985,6 +6191,8 @@
           if (typeof markChatMessagesAsRead === 'function') markChatMessagesAsRead();
           if (typeof renderChatMessages === 'function') renderChatMessages({ scrollBottom: true });
           if (typeof fetchChatFromAppsScript === 'function') fetchChatFromAppsScript();
+        } else if (target === 'alarms') {
+          if (typeof renderAlarmsPanel === 'function') renderAlarmsPanel();
         } else if (target === 'toolroom') {
           renderToolroomAlertsPanel();
           loadSharedAppsScriptState();
@@ -6055,7 +6263,7 @@
         }
 
         // Dynamically show/hide each controllable portal tab based on the user's role permissions
-        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'].forEach(tabKey => {
+        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'].forEach(tabKey => {
           const navBtn = document.querySelector(`.nav-item[data-view="${tabKey}"]`);
           if (navBtn) {
             const visible = !state.currentUser || allowedTabs.includes(tabKey);
@@ -6106,7 +6314,7 @@
         if (typeof updateChatUnreadBadges === 'function') updateChatUnreadBadges();
         if (typeof updateChatQuickButtonVisibility === 'function') updateChatQuickButtonVisibility();
         if (typeof renderChatMessages === 'function') renderChatMessages();
-        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
+        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages', 'alarms'];
         if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
           setActiveView(getDefaultLandingView());
         } else if (state.activeView === 'admin' && !manager) {
@@ -12253,6 +12461,416 @@
       })();
 
       // =========================================================================
+      // CNC ALARM KODLARI (60 HAZIR + ÖZEL LOCALSTORAGE NOTLARI + GEMINI AI)
+      // =========================================================================
+      const CUSTOM_ALARMS_STORAGE_KEY = 'chillworks_custom_alarms_v1';
+      const ALARM_CONTROLLERS = {
+        heidenhain: 'Heidenhain TNC 640 (Hermle)',
+        siemens: 'Siemens 840D (NTX)',
+        fanuc: 'Fanuc 31i (NTX)',
+      };
+
+      const BUILTIN_CNC_ALARMS = [
+        // ---- HEIDENHAIN TNC 640 (HERMLE) — 20 ALARM ----
+        { id: 'hh-1', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-2010', category: 'Ölçüm Probu', title: 'Dokunmatik Prob Bağlantısı / Sinyal Yok', cause: 'İş parçası ölçüm probu kızılötesi/radyo sinyali almıyor veya pili zayıf.', steps: ['Prob pilini ve kızılötesi/radyo alıcı penceresini temizleyip kontrol edin.', 'Probun iş miline tam oturduğundan emin olun.', 'Gerekirse prob ucunu yeniden kalibre edin.'] },
+        { id: 'hh-2', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-2020', category: 'Ölçüm Probu', title: 'Prob Beklenmedik Anda Tetiklendi', cause: 'Hızlı konumlama (FMAX) sırasında prob ucu talaşa veya parçaya temas etti.', steps: ['Eksenleri el çarkı ile güvenli yönde geri çekin.', 'Prob ucunun eğik/kırık olup olmadığını kontrol edin.', 'Gerekirse ölçüm başlangıcını Z güvenli yüksekliğe alın.'] },
+        { id: 'hh-3', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-2030', category: 'Ölçüm Probu', title: 'Prob Temas Noktasına Ulaşamadı', cause: 'Arama mesafesi içinde iş parçası yüzeyi bulunamadı.', steps: ['Ön pozisyonlama koordinatlarını ve BLK FORM/parça sıfırını kontrol edin.', 'Stok ölçüsünün doğru bağlandığını doğrulayın.', 'Ölçüm mesafesini (dist) gözden geçirin.'] },
+        { id: 'hh-4', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1120', category: 'Servo / Eksen', title: 'Pozisyon İzleme Hatası (Gross Positioning Error)', cause: 'Eksen hedeflenen pozisyonu takip edemiyor; mekanik sıkışma veya ağır kesme kuvveti.', steps: ['Eksen kızaklarında talaş, engel veya çarpışma olup olmadığını kontrol edin.', 'İlerleme ve paso derinliğini kontrol edin.', 'Tekrarlıyorsa bakım ekibine servo/lineer cetvel kontrolü bildirin.'] },
+        { id: 'hh-5', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1140', category: 'Servo / Eksen', title: 'Eksen Pozisyon Takip Toleransı Aşıldı (Following Error)', cause: 'Sürücü kazanç/tork sınırı aşıldı veya yüksek ivmelenmede eksen geride kaldı.', steps: ['Eksen yağlama seviyesini ve hava basıncını kontrol edin.', 'Aşırı yüksek FMAX/ilerleme override değerini düşürün.', 'Hata devam ederse sürücü/enkoder bağlantısını kontrol ettirin.'] },
+        { id: 'hh-6', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1160', category: 'Servo / Eksen', title: 'Durma İzleme Hatası (Standstill Monitoring)', cause: 'Sabit beklemede eksen kendi ekseninden saptı (fren veya hidrolik kilitleme sorunu).', steps: ['A/C döner tabla veya Z eksen kilitleme basıncını kontrol edin.', 'Mekanik boşluk veya ağır parça dengesizliği var mı inceleyin.', 'Reset sonrası tekrar ederse eksen frenini kontrol ettirin.'] },
+        { id: 'hh-7', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1200', category: 'Limit Switch', title: 'Yazılımsal Eksen Limit Aşıldı', cause: 'Programlanan hareket X, Y, Z, A veya C ekseninin çalışma sınırını aşıyor.', steps: ['Programdaki parça sıfırını (Preset Table) ve takım boyunu doğrulayın.', 'PLANE SPATIAL sonrası dönüş ekseni yönünü kontrol edin.', 'El çarkıyla ekseni limit dışından güvenli bölgeye çekin.'] },
+        { id: 'hh-8', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1220', category: 'Limit Switch', title: 'Donanımsal Sonlandırıcı (Hardware Limit) Tetiklendi', cause: 'Eksen fiziksel emniyet limit anahtarına bastı.', steps: ['Acil kurtarma (Override Limit) modunda ekseni ters yöne yavaşça çekin.', 'Referans noktasına tekrar döndürün.', 'Çarpışma olmadığından emin olmadan programı başlatmayın.'] },
+        { id: 'hh-9', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1510', category: 'Fener Mili', title: 'Fener Mili Takım Sıkma / Çektirme Hatası', cause: 'HSK-63 çektirme pensesi sensörü "sıkılı" konumunu doğrulayamadı.', steps: ['Takım tutucu koniğinde ve HSK yüzeyinde talaş/hasar var mı kontrol edin.', 'Hava basıncının 6 bar üzerinde olduğunu doğrulayın.', 'Takımı çıkarıp temizleyerek tekrar bağlayın.'] },
+        { id: 'hh-10', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1540', category: 'Fener Mili', title: 'Fener Mili Oryantasyon Hatası (M19)', cause: 'Fener mili takım değişimi için gereken açısal konuma yerleşemedi.', steps: ['Fener milinde sıkışmış talaş/parça olup olmadığını kontrol edin.', 'Manuel M19 komutunu deneyin.', 'Sensör veya enkoder hatası sürüyorsa bakım çağırın.'] },
+        { id: 'hh-11', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-1580', category: 'Fener Mili', title: 'Fener Mili Aşırı Isınma / Termal Koruma', cause: 'Uzun süreli yüksek devir veya soğutucu ünitesi (chiller) yetersizliği.', steps: ['Chiller su seviyesini, sıcaklığını ve filtrelerini kontrol edin.', 'Fener mili devrini bir süre düşürüp soğumasını bekleyin.', 'Chiller alarm ışığı yanıyorsa resetleyin.'] },
+        { id: 'hh-12', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-3010', category: 'ATC / Magazin', title: 'Takım Değiştirici (ATC) Kol Zaman Aşımı', cause: 'Magazin kapısı veya değiştirici kol beklenen sürede sensöre ulaşmadı.', steps: ['ATC kolu yolunda talaş veya büyük çaplı takım çakışması var mı kontrol edin.', 'Pnömatik hava basıncını kontrol edin.', 'Hermle kurtarma menüsünden ATC\'yi adım adım başlangıç konumuna alın.'] },
+        { id: 'hh-13', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-3040', category: 'ATC / Magazin', title: 'Takım Tablosunda Takım Numarası Bulunamadı', cause: 'TOOL CALL satırındaki takım numarası TOOL.T tablosunda tanımlı değil.', steps: ['TOOL.T tablosunu açıp çağrılan takım numarasını ve cepteki durumunu kontrol edin.', 'Eksikse Takımhane\'den takım yüklenmesini isteyin.', 'L/R ölçümlerini kontrol ederek tekrar kaydedin.'] },
+        { id: 'hh-14', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-3090', category: 'Lazer Prob', title: 'Lazer Takım Kırılma / Boy Ölçüm Hatası', cause: 'Lazer merceğinde yağ/talaş var veya takım kırılmış/sınır dışı.', steps: ['Takımı gözle kontrol edin; kırıksa değiştirin.', 'Lazer prob hava üflemesini ve camlarını temizleyin.', 'TOOL.T içindeki nominal boy/çap değerlerini doğrulayın.'] },
+        { id: 'hh-15', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-4010', category: 'Soğutma', title: 'İçten Soğutma (IKZ/TSC) Basınç Düşüklüğü', cause: 'Tank seviyesi düşük, kağıt/torba filtre tıkalı veya pompa arızalı.', steps: ['Emülsiyon tank seviyesini tamamlayın.', 'Yüksek basınç filtresi kirlilik göstergesini kontrol edin.', 'Tutucuda soğutma kanalı/pimi tıkalı mı inceleyin.'] },
+        { id: 'hh-16', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-4050', category: 'Hidrolik / Hava', title: 'Ana Hava Basıncı Yetersiz (< 5.5 bar)', cause: 'Atölye kompresör hattında basınç düşüşü veya şartlandırıcı kaçağı.', steps: ['Tezgah arkasındaki manometreden giriş basıncını okuyun.', 'Hava hattı vanasını ve su tutucu kabı kontrol edin.', 'Basınç normale dönmeden takım değişimi yapmayın.'] },
+        { id: 'hh-17', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-4110', category: 'Kapı / Emniyet', title: 'İşleme Alanı Kapısı Açık / Kilit Doğrulanmadı', cause: 'Kapı tam kapanmadı veya güvenlik switche talaş girdi.', steps: ['Kapı ray ve kilit dilindeki talaşları temizleyin.', 'Kapıyı sertçe itmeden tam kapatıp kilit ışığını gözleyin.', 'Acil stop butonlarının basılı olmadığını kontrol edin.'] },
+        { id: 'hh-18', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-5010', category: 'Program / Sözdizimi', title: 'Daire Uç Noktası Hatalı (Circle End Point Incorrect)', cause: 'CC/C veya CR satırındaki başlangıç/bitiş yarıçap farkı toleransı aştı.', steps: ['CAM post çıktısındaki ondalık hassasiyetini ve son satır koordinatlarını inceleyin.', 'Gerekirse tezgah tolerans parametresi veya R/I/J değerini kontrol edin.', 'Simülasyonda ilgili bloğu tek adım izleyin.'] },
+        { id: 'hh-19', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-5040', category: 'Program / Sözdizimi', title: 'Takım Yarıçap Telafisi (RL/RR) Hatası', cause: 'Dar iç köşede takım yarıçapı (R) geometriden büyük.', steps: ['TOOL.T içindeki takım yarıçapını (R) kontrol edin.', 'Giriş/çıkış hareketinin (APPR/DEP) yeterli mesafede olduğunu doğrulayın.', 'Gerekirse daha küçük çaplı takım kullanın.'] },
+        { id: 'hh-20', controller: ALARM_CONTROLLERS.heidenhain, code: 'TNC-5120', category: 'Kinematik', title: 'PLANE SPATIAL / Açı Sınırı Hatası', cause: 'İstenen 5 eksen devirme açısı Hermle C/A/B eksen limitleri dışında.', steps: ['PLANE SPATIAL açılarının tezgah kinematik sınırlarına uygunluğunu kontrol edin.', 'Parça bağlama yönünü veya CAM\'deki eksen çözümünü (SEQ+ / SEQ-) gözden geçirin.', 'Kinematik tablo aktif mi doğrulayın.'] },
+
+        // ---- SIEMENS 840D (NTX) — 20 ALARM ----
+        { id: 'sm-1', controller: ALARM_CONTROLLERS.siemens, code: '25040', category: 'Servo / Eksen', title: 'Durma İzleme Hatası (Standstill Monitoring)', cause: 'Eksen kapalı konumdayken mekanik kuvvet veya fren kaymasıyla hareket etti.', steps: ['Ayna/puntada sıkma veya eksen fren basıncını kontrol edin.', 'Mekanik sıkışma ya da darbe izi var mı inceleyin.', 'Devam ederse servis ekibine servo kazanç/fren kontrolü bildirin.'] },
+        { id: 'sm-2', controller: ALARM_CONTROLLERS.siemens, code: '25050', category: 'Servo / Eksen', title: 'Kontur İzleme Hatası (Contour Monitoring)', cause: 'Kesme yükü çok yüksek, talaş sardı veya servo sürücü geride kaldı.', steps: ['Kesici uç (insert) kırık mı veya aşınmış mı kontrol edin.', 'İlerleme ve talaş derinliğini (ap) düşürün.', 'Talaş tahliyesini ve eksen yağlamasını kontrol edin.'] },
+        { id: 'sm-3', controller: ALARM_CONTROLLERS.siemens, code: '25000', category: 'Servo / Eksen', title: 'Donanım Ölçüm Sistemi Hatası (Encoder)', cause: 'Enkoder/cetvel kablosunda gevşeme, yağ sızıntısı veya sinyal bozulması.', steps: ['Tezgahı kapatıp açmadan önce hata ekranındaki eksen adını not edin.', 'Konnektör çevresinde soğutma sıvısı/yağ kaçağı var mı bakın.', 'Tekrarlıyorsa bakım birimine haber verin.'] },
+        { id: 'sm-4', controller: ALARM_CONTROLLERS.siemens, code: '25201', category: 'Servo / Eksen', title: 'Sürücü Hatası (Drive Fault)', cause: 'SINAMICS sürücü modülünde aşırı akım, gerilim veya sıcaklık hatası.', steps: ['Elektrik panosu soğutma fanı/filtresini ve klima sıcaklığını kontrol edin.', 'Sürücü alt alarm numarasını kaydedin.', 'Aşırı zorlama yoksa bir kez Reset deneyip bakıma bildirin.'] },
+        { id: 'sm-5', controller: ALARM_CONTROLLERS.siemens, code: '20000', category: 'Servo / Eksen', title: 'Referans Noktasına Ulaşılamadı', cause: 'Referans sensörü (Bero) algılamadı veya eksen yanlış bölgeden başladı.', steps: ['Eksenin limit switch üzerinde olup olmadığını kontrol edin.', 'Sensör önünde talaş/yağ birikimi varsa temizleyin.', 'Yavaş hızda tekrar referans alma deneyin.'] },
+        { id: 'sm-6', controller: ALARM_CONTROLLERS.siemens, code: '10720', category: 'Limit Switch', title: 'Yazılımsal Limit Switch Aşıldı (+ / -)', cause: 'Programlanan hedef X/Y/Z/B eksen çalışma alanının dışında.', steps: ['Work offset (G54) ve takım ofset (D1) boylarını kontrol edin.', 'Mill-Turn B eksen dönüşünden sonra takım boyu hesaplamasını doğrulayın.', 'JOG modunda ekseni güvenli alana çekin.'] },
+        { id: 'sm-7', controller: ALARM_CONTROLLERS.siemens, code: '21612', category: 'Emniyet / Kapı', title: 'Servo Etkinleştirme Kesildi (Acil / Kapı)', cause: 'Hareket sırasında kapı açıldı, acil stop veya Safety Integrated devreye girdi.', steps: ['Tüm acil stop butonlarının serbest olduğunu kontrol edin.', 'Ön kapı ve yükleme kapağının tam kilitlendiğini doğrulayın.', 'Safety Reset sonrası güvenli Z pozisyonunda devam edin.'] },
+        { id: 'sm-8', controller: ALARM_CONTROLLERS.siemens, code: '27001', category: 'Emniyet / Kapı', title: 'Safety Integrated Çapraz Kontrol Hatası', cause: 'Çift kanallı güvenlik sensöründe zaman uyumsuzluğu veya temassızlık.', steps: ['Alt kodu not edip bakım birimine iletin.', 'Kapı switchlerini veya ayna güvenlik sensörünü kontrol edin.', 'Kontrolsüz resetle üretime devam etmeyin.'] },
+        { id: 'sm-9', controller: ALARM_CONTROLLERS.siemens, code: '61001', category: 'Fener Mili', title: 'Diş / Kılavuz Çevrimi (CYCLE84) Hız Hatası', cause: 'Adım veya iş mili devri senkronizasyon sınırını aşıyor.', steps: ['CYCLE84 içindeki hatve (MPIT/PIT) ve devir (S) değerlerini doğrulayın.', 'Canlı takım mı ana mil mi kullanıldığını kontrol edin.', 'Devri düşürerek tekrar test edin.'] },
+        { id: 'sm-10', controller: ALARM_CONTROLLERS.siemens, code: '61215', category: 'Program / Sözdizimi', title: 'Cep / Havuz Çevrimi (POCKET3/4) Geometri Hatası', cause: 'Takım çapı cep genişliğine veya radyüse göre çok büyük.', steps: ['Kullanılan takım çapını cep genişliği ve köşe radyüsüyle karşılaştırın.', 'Giriş stratejisi ve paso ayarlarını kontrol edin.', 'Daha küçük çaplı takım seçin.'] },
+        { id: 'sm-11', controller: ALARM_CONTROLLERS.siemens, code: '14011', category: 'Program / Sözdizimi', title: 'Program / Alt Program Bulunamadı', cause: 'Çağrılan alt program (.SPF) tezgah hafızasında yok veya adı yanlış.', steps: ['Program adındaki Türkçe karakter/boşluk ve büyük-küçük harfleri kontrol edin.', 'İlgili SPF dosyasının doğru klasöre yüklendiğini doğrulayın.', 'Gerekirse yeniden aktarım yapın.'] },
+        { id: 'sm-12', controller: ALARM_CONTROLLERS.siemens, code: '17180', category: 'ATC / Magazin', title: 'Geçersiz Takım Ofset Numarası (D1)', cause: 'Seçilen takım için kesici kenar (D) tanımlanmamış.', steps: ['Tool List tablosunda takımın D1 kenarının oluşturulduğunu doğrulayın.', 'Boy/yarıçap ve insert uç yönü (1-9) değerlerini girin.', 'Programda T="..." ve D1 sırasını kontrol edin.'] },
+        { id: 'sm-13', controller: ALARM_CONTROLLERS.siemens, code: '17200', category: 'ATC / Magazin', title: 'Takım Silinemedi / Kullanımda', cause: 'İş milinde veya taretle aktif olan takım silinmeye çalışıldı.', steps: ['Önce güvenli konumda başka bir takım çağırın veya iş milini boşaltın.', 'Reset sonrası takım tablosu işlemini tekrarlayın.', 'Takım ömrü kilidini kontrol edin.'] },
+        { id: 'sm-14', controller: ALARM_CONTROLLERS.siemens, code: '17050', category: 'ATC / Magazin', title: 'Geçersiz Takım / Magazin Durumu', cause: 'ATC magazin senkronizasyonu bozuldu veya takım bilgisi eksik.', steps: ['Fiziksel iş mili ve magazin cebindeki takımı ekranla karşılaştırın.', 'NTX takım yönetiminde "Magazine Relocate/Confirm" yapın.', 'Çift takım çakışması olmadığından emin olun.'] },
+        { id: 'sm-15', controller: ALARM_CONTROLLERS.siemens, code: '70010', category: 'Hidrolik / Hava', title: 'Ayna Hidrolik Basınç Düşüklüğü', cause: 'Ana/alt ayna sıkma basıncı güvenli seviyenin altında.', steps: ['Hidrolik ünite yağ seviyesini ve basınç saatini kontrol edin.', 'Ayna çenelerinin parçayı doğru strokta kavradığını doğrulayın.', 'Basınç switche arızalıysa bakıma bildirin.'] },
+        { id: 'sm-16', controller: ALARM_CONTROLLERS.siemens, code: '70020', category: 'Soğutma', title: 'Soğutma Sıvısı (TSC / Emülsiyon) Seviye Düşük', cause: 'Tank seviyesi şamandıranın altına indi veya yüksek basınç pompası hava yaptı.', steps: ['Soğutma sıvısı tankını doldurun.', 'Konsantrasyonu (%6-%8) ve filtreleri kontrol edin.', 'Talaş konveyörünün sıvı dönüşünü tıkamadığından emin olun.'] },
+        { id: 'sm-17', controller: ALARM_CONTROLLERS.siemens, code: '70050', category: 'ATC / Magazin', title: 'Takım Ömrü Doldu (Tool Life Expired)', cause: 'İlgili takım tanımlı parça adedi veya kesme süresine ulaştı.', steps: ['Takımı/inserti kontrol edip değiştirin.', 'Yeni kardeş takım veya uç sonrası sayacı sıfırlayın.', 'İsterseniz Envanter / Raf sekmesinden stok kontrolü yapın.'] },
+        { id: 'sm-18', controller: ALARM_CONTROLLERS.siemens, code: '12080', category: 'Program / Sözdizimi', title: 'Sözdizimi Hatası (Syntax Error)', cause: 'G-kod bloğunda eksik parantez, noktalı virgül veya geçersiz adres var.', steps: ['Alarmın gösterdiği satır numarasını kontrol edin.', 'Açıklama satırlarının ";" ile başladığından emin olun.', 'Decimal nokta (.) ve eksen adreslerini doğrulayın.'] },
+        { id: 'sm-19', controller: ALARM_CONTROLLERS.siemens, code: '10930', category: 'Kinematik', title: 'TRANSMIT / Kinematik Dönüşüm Hatası', cause: 'Mill-Turn polar/silindirik dönüşüm aktifken geçersiz eksen hareketi.', steps: ['X ekseninin merkezden (X0) geçişini ve C eksen modunu kontrol edin.', 'TRACYL/TRANSMIT sonrası TRAFOOF ile çıkış yapıldığını doğrulayın.', 'B eksen açısının kilitli olduğundan emin olun.'] },
+        { id: 'sm-20', controller: ALARM_CONTROLLERS.siemens, code: '10760', category: 'Ölçüm Probu', title: 'Ölçüm Probu (Renishaw) Tetiklenmedi / Hatalı', cause: 'Parça yüzeyi beklenilen ölçüm stroğunda bulunamadı veya sinyal koptu.', steps: ['Alıcı ünite yeşil ışığını ve prob pilini kontrol edin.', 'Parça konumunu ve arama mesafesini doğrulayın.', 'Prob ucunun temiz ve sağlam olduğunu kontrol edin.'] },
+
+        // ---- FANUC 31i (NTX) — 20 ALARM ----
+        { id: 'fn-1', controller: ALARM_CONTROLLERS.fanuc, code: 'SV0401', category: 'Servo / Eksen', title: 'VRDY Kapalı (Servo Hazır Sinyali Yok)', cause: 'Acil stop, sürücü beslemesi veya servo amplifikatör arızası.', steps: ['Diğer tüm alt alarmları kontrol ederek kök nedeni okuyun.', 'Acil stop ve kapı emniyetlerinin kapalı olduğunu doğrulayın.', 'Pano şalteri/sürücü LED kodunu bakım ekibine bildirin.'] },
+        { id: 'fn-2', controller: ALARM_CONTROLLERS.fanuc, code: 'SV0410', category: 'Servo / Eksen', title: 'Servo Aşırı Konum Hatası (Durma / Stop)', cause: 'Eksen sabit dururken izin verilen sapma değeri aşıldı.', steps: ['İlgili eksende mekanik sıkışma veya darbe var mı kontrol edin.', 'Fren veya hidrolik kilitleme basıncını doğrulayın.', 'Reset sonrası tekrarlıyorsa bakıma bildirin.'] },
+        { id: 'fn-3', controller: ALARM_CONTROLLERS.fanuc, code: 'SV0411', category: 'Servo / Eksen', title: 'Servo Aşırı Konum Hatası (Hareket Halinde)', cause: 'Yüksek kesme yükü, kırık takım veya eksen sürtünme artışı.', steps: ['Kesici takımı ve insertleri kırık/aşınma açısından kontrol edin.', 'İlerleme (F) ve talaş derinliğini düşürün.', 'Kızak yağlama tankını kontrol edin.'] },
+        { id: 'fn-4', controller: ALARM_CONTROLLERS.fanuc, code: 'SV0436', category: 'Servo / Eksen', title: 'Yumuşak Termal Aşırı Yük (Soft Thermal OVC)', cause: 'Servo motor veya sürücü sürekli aşırı yük altında çalıştı.', steps: ['Motor sıcaklığını ve işleme yükünü gözlemleyin.', 'Birkaç dakika bekleyip düşük ilerlemeyle test edin.', 'Takım aşınması veya kızak sıkışması olup olmadığını kontrol edin.'] },
+        { id: 'fn-5', controller: ALARM_CONTROLLERS.fanuc, code: 'OT0500', category: 'Limit Switch', title: 'Aşırı Hareket Limiti (+ Overtravel)', cause: 'Eksen pozitif (+) yazılım limitini geçti.', steps: ['Parça ofseti (G54) ve takım ofseti (T0101 / Hxx) değerlerini kontrol edin.', 'JOG modunda ekseni ters yöne (−) çekerek Resetleyin.', 'Programdaki hedef koordinatı doğrulayın.'] },
+        { id: 'fn-6', controller: ALARM_CONTROLLERS.fanuc, code: 'OT0501', category: 'Limit Switch', title: 'Aşırı Hareket Limiti (− Overtravel)', cause: 'Eksen negatif (−) yazılım limitini geçti.', steps: ['G54 ve takım boy telafisini gözden geçirin.', 'JOG modunda ekseni (+) yöne çekerek Resetleyin.', 'Güvenli Z/X geri çekilme satırını kontrol edin.'] },
+        { id: 'fn-7', controller: ALARM_CONTROLLERS.fanuc, code: 'SP9001', category: 'Fener Mili', title: 'İş Mili Motor Aşırı Isınma', cause: 'Ağır torna/freze kesimi veya iş mili fan/soğutucu arızası.', steps: ['İş mili soğutma ünitesini ve hava fanını kontrol edin.', 'Yük göstergesi %100 üstündeyse paso/ilerlemeyi azaltın.', 'Motor soğuyana kadar boşta düşük devirde bekletin.'] },
+        { id: 'fn-8', controller: ALARM_CONTROLLERS.fanuc, code: 'SP9012', category: 'Fener Mili', title: 'İş Mili Aşırı Akım (Overcurrent)', cause: 'Ani sıkışma, kırık takım veya sürücü IGBT/kablo arızası.', steps: ['Parçada çarpışma veya sıkışma olup olmadığını kontrol edin.', 'Takımı inceleyin; hasarlıysa değiştirin.', 'Yük yokken tekrar ederse acil servis/bakım çağırın.'] },
+        { id: 'fn-9', controller: ALARM_CONTROLLERS.fanuc, code: 'SP9031', category: 'Fener Mili', title: 'İş Mili Sensör / Enkoder Hızı Uyumsuz', cause: 'İş mili hız geri beslemesinde sinyal kaybı veya kayış/kaplin problemi.', steps: ['İş mili elle rahat dönüyor mu (enerji güvenliğinde) kontrol edin.', 'C eksen kilit/kavrama durumunu gözleyin.', 'Tekrarlıyorsa bakım birimine haber verin.'] },
+        { id: 'fn-10', controller: ALARM_CONTROLLERS.fanuc, code: 'PS0003', category: 'Program / Sözdizimi', title: 'Aşırı Haneli Veri (Too Many Digits)', cause: 'G-kod satırında bir eksen veya parametre izin verilenden fazla rakam içeriyor.', steps: ['Alarmın işaret ettiği satırı açın.', 'Eksik ondalık nokta (.) veya yapışık karakter var mı kontrol edin.', 'Düzenleyip tek adım test edin.'] },
+        { id: 'fn-11', controller: ALARM_CONTROLLERS.fanuc, code: 'PS0010', category: 'Program / Sözdizimi', title: 'Geçersiz G-Kodu (Improper G-Code)', cause: 'Tezgahta aktif olmayan veya yanlış yazılmış bir G-kodu çağrıldı.', steps: ['Satırdaki G-kod yazımını ve opsiyon uyumluluğunu kontrol edin.', 'Mill-Turn modunun (G12.1 / G07.1 / G68.2) doğru seçildiğini doğrulayın.', 'Post-processor çıkışını gözden geçirin.'] },
+        { id: 'fn-12', controller: ALARM_CONTROLLERS.fanuc, code: 'PS0020', category: 'Program / Sözdizimi', title: 'Dairesel İnterpolasyon Tolerans Hatası (G02/G03)', cause: 'Başlangıç/bitiş yarıçap farkı izin verilen limiti aşıyor.', steps: ['G02/G03 satırındaki I, J, K veya R değerlerini kontrol edin.', 'CAM çıktısındaki ondalık basamak sayısını doğrulayın.', 'Küçük yaylarda R yerine I/J/K tercih edin.'] },
+        { id: 'fn-13', controller: ALARM_CONTROLLERS.fanuc, code: 'PS0041', category: 'Program / Sözdizimi', title: 'Takım Yarıçap Telafisi Girişim (G41/G42)', cause: 'Takım yarıçapı (R) iç köşe veya adım genişliğinden büyük.', steps: ['Offset sayfasındaki burun/takım yarıçapını (R) kontrol edin.', 'G41/G42 giriş/çıkış satırlarının düz ve yeterli uzunlukta olduğunu doğrulayın.', 'Daha küçük radyüslü uç/freze kullanın.'] },
+        { id: 'fn-14', controller: ALARM_CONTROLLERS.fanuc, code: 'PS0078', category: 'Program / Sözdizimi', title: 'Program / Alt Program Numarası Bulunamadı', cause: 'M98 Pxxxx veya çağrılan O numarası hafızada yok.', steps: ['Oxxxx program listesini kontrol edin.', 'Numara yazımındaki baştaki sıfırları doğrulayın.', 'Eksik alt programı yeniden yükleyin.'] },
+        { id: 'fn-15', controller: ALARM_CONTROLLERS.fanuc, code: 'EX1001', category: 'Hidrolik / Hava', title: 'Ayna Sıkma Basıncı Yetersiz / Sensör', cause: 'Hidrolik ayna basıncı düşük veya çene strok sensörü sınırda.', steps: ['Hidrolik manometre basıncını kontrol edin.', 'Ayna çenelerinin parçayı tam strokta tuttuğunu doğrulayın.', 'Çene konum sensörü ayarını gözden geçirin.'] },
+        { id: 'fn-16', controller: ALARM_CONTROLLERS.fanuc, code: 'EX1010', category: 'Soğutma', title: 'Soğutma Sıvısı (Coolant/TSC) Filtre veya Seviye', cause: 'Yüksek basınç soğutma filtresi dolmuş veya tank seviyesi düşük.', steps: ['Tank seviyesini ve konsantrasyonu kontrol edin.', 'Yüksek basınç filtresini temizleyin/değiştirin.', 'Nozul/takım içi soğutma deliklerinin açık olduğunu doğrulayın.'] },
+        { id: 'fn-17', controller: ALARM_CONTROLLERS.fanuc, code: 'EX1020', category: 'ATC / Magazin', title: 'Takım Değiştirici (ATC) / B-Eksen Zaman Aşımı', cause: 'Taret veya ATC kolu belirlenen sürede kilitleme sensörüne ulaşmadı.', steps: ['Hava basıncının 6 bar üzerinde olduğunu kontrol edin.', 'Takım değişim noktasında talaş/çakışma olup olmadığına bakın.', 'Manuel kurtarma prosedürüyle kolu başlangıç konumuna alın.'] },
+        { id: 'fn-18', controller: ALARM_CONTROLLERS.fanuc, code: 'EX1040', category: 'Kapı / Emniyet', title: 'Kapı Kilidi / Emniyet Devresi Açık', cause: 'Kapı tam kapalı değil veya interlok sensörü temassız.', steps: ['Kapı kızaklarındaki talaşları temizleyip tam kapatın.', 'Acil stop butonlarını kontrol edin.', 'Ana/alt iş mili tarafındaki tüm kapakları doğrulayın.'] },
+        { id: 'fn-19', controller: ALARM_CONTROLLERS.fanuc, code: 'EX1060', category: 'Ölçüm Probu', title: 'Takım Ölçüm Kolu / Prob Hatası', cause: 'Otomatik takım ölçüm kolu veya prob sinyal vermedi/takıldı.', steps: ['Ölçüm kolunun hareket yolundaki talaşları temizleyin.', 'Prob pilini ve alıcı ışığını kontrol edin.', 'Manuel olarak kolu geri çekip sensör ışığını doğrulayın.'] },
+        { id: 'fn-20', controller: ALARM_CONTROLLERS.fanuc, code: 'EX1085', category: 'ATC / Magazin', title: 'Taret / Takım Ömrü Sınırı Doldu', cause: 'Programlanan kesme adedi/süresi dolduğu için tezgah durdu.', steps: ['İlgili insert/takımı kontrol edip değiştirin.', 'Tool Life Management ekranında sayacı sıfırlayın.', 'Kritik stok varsa Envanter / Raf sekmesinden bildirim oluşturun.'] },
+      ];
+
+      let customAlarms = [];
+      let alarmActiveController = 'Tümü';
+      let lastAiAlarmResult = null;
+
+      function loadCustomAlarmsFromStorage() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_ALARMS_STORAGE_KEY);
+          if (!raw) {
+            customAlarms = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            customAlarms = parsed
+              .filter(a => a && typeof a === 'object' && (a.code || a.title))
+              .map(a => ({
+                id: String(a.id || `cal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+                controller: String(a.controller || ALARM_CONTROLLERS.heidenhain),
+                code: String(a.code || '').trim(),
+                category: String(a.category || 'Özel Not'),
+                title: String(a.title || '').trim(),
+                cause: String(a.cause || '').trim(),
+                steps: Array.isArray(a.steps)
+                  ? a.steps.map(s => String(s || '').trim()).filter(Boolean)
+                  : String(a.steps || '').split(/\r?\n+/).map(s => s.trim()).filter(Boolean),
+                custom: true,
+              }));
+          }
+        } catch {
+          customAlarms = [];
+        }
+      }
+
+      function persistCustomAlarmsToStorage() {
+        try {
+          localStorage.setItem(CUSTOM_ALARMS_STORAGE_KEY, JSON.stringify(customAlarms));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getAllAlarms() {
+        return [...customAlarms, ...BUILTIN_CNC_ALARMS];
+      }
+
+      function getAlarmControllerBadgeClass(ctrlName) {
+        const n = normalizeTr(ctrlName || '');
+        if (n.includes('heidenhain')) return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200';
+        if (n.includes('siemens')) return 'border-sky-500/40 bg-sky-500/15 text-sky-200';
+        return 'border-amber-500/40 bg-amber-500/15 text-amber-200';
+      }
+
+      function renderAlarmCardHtml(a) {
+        const badgeCls = getAlarmControllerBadgeClass(a.controller);
+        const stepsArr = Array.isArray(a.steps) ? a.steps : [];
+        return `
+          <article class="glass-panel card-hover rounded-2xl border ${a.custom ? 'border-amber-500/35' : 'border-slate-800/90'} p-4 sm:p-5 flex flex-col gap-3 animate-fade-in">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-md border ${badgeCls} px-2 py-0.5 font-mono text-[10px] font-bold">${escapeHtml(a.controller)}</span>
+                <span class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">${escapeHtml(a.category || 'Genel')}</span>
+                ${a.custom ? '<span class="rounded-md border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">ÖZEL NOT</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 font-mono text-xs font-extrabold text-rose-200 select-all">${escapeHtml(a.code)}</span>
+                ${a.custom ? `<button type="button" data-alarm-delete="${escapeHtml(a.id)}" class="rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/25 px-2 py-0.5 text-[10px] font-semibold text-rose-200 transition" title="Özel notu sil">Sil</button>` : ''}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(a.title)}</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed"><span class="font-semibold text-slate-300">Olası Neden:</span> ${escapeHtml(a.cause)}</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-800/80 bg-obsidian-950/75 p-3 space-y-1.5">
+              <div class="text-[10px] font-mono font-semibold uppercase tracking-wider text-cyan-300">Operatör Kontrol Adımları</div>
+              <ul class="space-y-1 text-xs text-slate-200 list-disc list-inside leading-relaxed">
+                ${stepsArr.map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+              </ul>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderAlarmsPanel() {
+        const grid = document.getElementById('alarmsListGrid');
+        const pill = document.getElementById('alarmCountPill');
+        const aiBox = document.getElementById('alarmAiFallbackBox');
+        const aiBtn = document.getElementById('btnExplainAlarmAi');
+        const aiTitle = document.getElementById('alarmAiPromptTitle');
+        const aiSub = document.getElementById('alarmAiPromptSub');
+        const rawQuery = (document.getElementById('alarmSearchInput')?.value || '').trim();
+        const qNorm = normalizeTr(rawQuery);
+        if (!grid) return;
+
+        const all = getAllAlarms();
+        const filtered = all.filter(a => {
+          if (alarmActiveController !== 'Tümü' && a.controller !== alarmActiveController) return false;
+          if (!qNorm) return true;
+          const hay = normalizeTr(`${a.controller} ${a.code} ${a.title} ${a.cause} ${a.category} ${(a.steps || []).join(' ')}`);
+          return qNorm.split(/\s+/).filter(Boolean).every(t => hay.includes(t));
+        });
+
+        if (pill) pill.textContent = `${filtered.length} / ${all.length} ALARM`;
+
+        if (!filtered.length) {
+          grid.innerHTML = '';
+          if (aiBox && rawQuery.length >= 2) {
+            let hasKey = false;
+            try {
+              hasKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
+            } catch {
+              hasKey = false;
+            }
+            if (aiTitle) aiTitle.textContent = `"${rawQuery}" yerel alarm listesinde bulunamadı.`;
+            if (aiSub) {
+              aiSub.textContent = hasKey
+                ? 'Gemini AI ile bu alarm kodunun Türkçe anlamını ve kontrol adımlarını getirebilir veya yerel not ekleyebilirsiniz.'
+                : 'Üstteki "+ Yeni Alarm Notu Ekle" butonuyla bu alarmı ve çözümünü yerel listeye kaydedebilirsiniz.';
+            }
+            if (aiBtn) aiBtn.classList.toggle('hidden', !hasKey);
+            aiBox.classList.remove('hidden');
+          } else if (aiBox) {
+            aiBox.classList.add('hidden');
+          }
+          return;
+        }
+
+        if (aiBox) {
+          aiBox.classList.add('hidden');
+          const resWrap = document.getElementById('alarmAiResultWrap');
+          if (resWrap) {
+            resWrap.classList.add('hidden');
+            resWrap.innerHTML = '';
+          }
+        }
+        grid.innerHTML = filtered.map(renderAlarmCardHtml).join('');
+      }
+
+      function handleAddCustomAlarmNote(e) {
+        e.preventDefault();
+        const controller = document.getElementById('alarmNewController')?.value || ALARM_CONTROLLERS.heidenhain;
+        const code = (document.getElementById('alarmNewCode')?.value || '').trim();
+        const title = (document.getElementById('alarmNewTitle')?.value || '').trim();
+        const cause = (document.getElementById('alarmNewCause')?.value || '').trim();
+        const rawSteps = (document.getElementById('alarmNewSteps')?.value || '').trim();
+        const steps = rawSteps.split(/\r?\n+/).map(s => s.replace(/^[-•*\d.)\s]+/, '').trim()).filter(Boolean);
+
+        if (!code || !title || !cause || !steps.length) {
+          setBoxFeedback('alarmStatusBox', 'Lütfen alarm kodu, başlık, olası neden ve en az 1 kontrol adımı girin.', 'error');
+          return;
+        }
+
+        customAlarms.unshift({
+          id: `cal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          controller,
+          code,
+          category: 'Özel Not',
+          title,
+          cause,
+          steps,
+          custom: true,
+        });
+        persistCustomAlarmsToStorage();
+
+        document.getElementById('formAddAlarmNote')?.reset();
+        document.getElementById('alarmAddNotePanel')?.classList.add('hidden');
+        const searchEl = document.getElementById('alarmSearchInput');
+        if (searchEl) searchEl.value = '';
+        alarmActiveController = 'Tümü';
+        document.querySelectorAll('.alarm-ctrl-btn').forEach(b => {
+          const active = b.dataset.alarmCtrl === 'Tümü';
+          b.className = active
+            ? 'alarm-ctrl-btn rounded-lg border border-rose-500/45 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200 transition'
+            : 'alarm-ctrl-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition';
+        });
+        renderAlarmsPanel();
+        setBoxFeedback('alarmStatusBox', `✓ "${code}" alarm notu yerel listeye kaydedildi.`, 'success');
+        showToast(`Alarm notu eklendi: ${code}`);
+      }
+
+      function handleDeleteCustomAlarmNote(id) {
+        const target = customAlarms.find(a => a.id === id);
+        if (!target) return;
+        if (!confirm(`"${target.code}" özel alarm notunu silmek istediğinize emin misiniz?`)) return;
+        customAlarms = customAlarms.filter(a => a.id !== id);
+        persistCustomAlarmsToStorage();
+        renderAlarmsPanel();
+        setBoxFeedback('alarmStatusBox', `"${target.code}" özel alarm notu silindi.`, 'info');
+      }
+
+      async function handleExplainAlarmWithAi() {
+        const query = (document.getElementById('alarmSearchInput')?.value || '').trim();
+        if (!query) return;
+
+        let apiKey = '';
+        let model = GEMINI_DEFAULT_MODEL;
+        try {
+          apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+          model = normalizeGeminiModel(localStorage.getItem(GEMINI_MODEL_STORAGE));
+        } catch {
+          apiKey = '';
+        }
+        if (!apiKey) {
+          setBoxFeedback('alarmStatusBox', 'AI açıklaması için Gemini API anahtarı tanımlı değil.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnExplainAlarmAi');
+        const spinner = document.getElementById('alarmAiSpinner');
+        const btnText = document.getElementById('alarmAiBtnText');
+        const resWrap = document.getElementById('alarmAiResultWrap');
+        const ctrlHint = alarmActiveController !== 'Tümü' ? alarmActiveController : 'Heidenhain TNC 640 / Siemens 840D / Fanuc 31i';
+
+        btn.disabled = true;
+        spinner?.classList.remove('hidden');
+        if (btnText) btnText.textContent = 'Açıklanıyor...';
+        setBoxFeedback('alarmStatusBox', `"${query}" alarm kodu Gemini AI ile araştırılıyor...`, 'info');
+
+        const prompt =
+          `Sen 20 yıllık deneyimli bir CNC bakım ve operatör destek mühendisisin.\n` +
+          `Kontrol Ünitesi: "${ctrlHint}"\n` +
+          `Aranan Alarm Kodu / İfade: "${query}"\n\n` +
+          `Bu CNC alarm kodunun Türkçe anlamını, olası nedenini ve operatörün kontrol edeceği kısa somut adımları döndür. Kesin emin değilsen tahmini olduğunu belirt.\n` +
+          `Sadece geçerli tek bir JSON nesnesi döndür, markdown veya ek metin yazma.\n` +
+          `JSON Şeması: {"controller":"${alarmActiveController !== 'Tümü' ? alarmActiveController : 'Heidenhain TNC 640 (Hermle)'}","code":"${query}","category":"Genel|Servo|ATC|Fener Mili|Soğutma|Prob|Program","title":"Kısa Türkçe Başlık","cause":"Olası neden","steps":["Adım 1","Adım 2","Adım 3"]}`;
+
+        const candidateModels = [model, ...GEMINI_FALLBACK_MODELS.filter(m => m !== model)];
+        try {
+          let lastRes = null;
+          let lastRaw = null;
+          let usedModel = model;
+
+          for (let i = 0; i < candidateModels.length; i++) {
+            const candidate = candidateModels[i];
+            usedModel = candidate;
+            const { res, raw } = await requestGeminiModel(apiKey, candidate, prompt);
+            lastRes = res;
+            lastRaw = raw;
+
+            if (res.ok) {
+              const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const parsed = tryParseJsonString(text);
+              if (!parsed || typeof parsed !== 'object') {
+                throw new Error('Gemini API geçerli alarm JSON yanıtı döndürmedi.');
+              }
+              lastAiAlarmResult = {
+                id: `ai-${Date.now()}`,
+                controller: String(parsed.controller || (alarmActiveController !== 'Tümü' ? alarmActiveController : ALARM_CONTROLLERS.heidenhain)),
+                code: String(parsed.code || query).trim(),
+                category: String(parsed.category || 'AI Teşhis'),
+                title: String(parsed.title || 'AI Alarm Açıklaması').trim(),
+                cause: String(parsed.cause || '—').trim(),
+                steps: Array.isArray(parsed.steps) && parsed.steps.length
+                  ? parsed.steps.map(s => String(s || '').trim()).filter(Boolean)
+                  : ['Kontrol ünitesindeki alt alarm mesajını ve bakım kılavuzunu inceleyin.'],
+                custom: false,
+              };
+              if (resWrap) {
+                resWrap.innerHTML =
+                  renderAlarmCardHtml(lastAiAlarmResult) +
+                  `<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span class="font-mono text-[10px] text-violet-300">Kaynak: Gemini AI (${escapeHtml(usedModel)})</span>
+                    <button id="btnSaveAiAlarmToLocal" type="button" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3.5 py-1.5 text-xs font-bold text-emerald-200 transition active:scale-95">
+                      + Bu Çözümü Yerel Listeye Kaydet
+                    </button>
+                  </div>`;
+                resWrap.classList.remove('hidden');
+                document.getElementById('btnSaveAiAlarmToLocal')?.addEventListener('click', () => {
+                  if (!lastAiAlarmResult) return;
+                  customAlarms.unshift({
+                    ...lastAiAlarmResult,
+                    id: `cal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    custom: true,
+                  });
+                  persistCustomAlarmsToStorage();
+                  renderAlarmsPanel();
+                  setBoxFeedback('alarmStatusBox', `✓ "${lastAiAlarmResult.code}" AI çözümü yerel listeye kaydedildi.`, 'success');
+                  showToast(`Kaydedildi: ${lastAiAlarmResult.code}`);
+                });
+              }
+              setBoxFeedback('alarmStatusBox', `✓ "${query}" için AI açıklaması (${usedModel}) hazır.`, 'success');
+              return;
+            }
+            if ((res.status === 404 || res.status === 503) && i < candidateModels.length - 1) {
+              continue;
+            }
+            break;
+          }
+          throw new Error(lastRaw?.error?.message || `Gemini API HTTP ${lastRes?.status || 'ERR'} (${usedModel})`);
+        } catch (err) {
+          setBoxFeedback('alarmStatusBox', `AI alarm açıklama hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          spinner?.classList.add('hidden');
+          if (btnText) btnText.textContent = '✨ AI ile Açıkla';
+        }
+      }
+
+      (function bindAlarmEvents() {
+        document.getElementById('btnToggleAddAlarmNote')?.addEventListener('click', () => {
+          document.getElementById('alarmAddNotePanel')?.classList.toggle('hidden');
+        });
+        document.getElementById('btnCancelAlarmNote')?.addEventListener('click', () => {
+          document.getElementById('alarmAddNotePanel')?.classList.add('hidden');
+        });
+        document.getElementById('formAddAlarmNote')?.addEventListener('submit', handleAddCustomAlarmNote);
+        document.getElementById('alarmSearchInput')?.addEventListener('input', renderAlarmsPanel);
+        document.getElementById('btnClearAlarmSearch')?.addEventListener('click', () => {
+          const inp = document.getElementById('alarmSearchInput');
+          if (inp) inp.value = '';
+          renderAlarmsPanel();
+        });
+        document.querySelectorAll('.alarm-ctrl-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            alarmActiveController = btn.dataset.alarmCtrl || 'Tümü';
+            document.querySelectorAll('.alarm-ctrl-btn').forEach(b => {
+              const active = b.dataset.alarmCtrl === alarmActiveController;
+              b.className = active
+                ? 'alarm-ctrl-btn rounded-lg border border-rose-500/45 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200 transition'
+                : 'alarm-ctrl-btn rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition';
+            });
+            renderAlarmsPanel();
+          });
+        });
+        document.getElementById('btnExplainAlarmAi')?.addEventListener('click', handleExplainAlarmWithAi);
+        document.getElementById('alarmsListGrid')?.addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-alarm-delete]');
+          if (delBtn) handleDeleteCustomAlarmNote(delBtn.dataset.alarmDelete);
+        });
+      })();
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       loadRolesFromStorage();
@@ -12261,10 +12879,12 @@
       loadToolroomAlertsFromStorage();
       loadInventoryFromStorage();
       loadChatMessagesFromStorage();
+      loadCustomAlarmsFromStorage();
       renderInventoryPanel();
       updateChatUnreadBadges();
       updateChatQuickButtonVisibility();
       renderChatMessages();
+      renderAlarmsPanel();
       finderItems = getMergedFinderCatalog();
       if (sharedCatalogCache.length) finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
       restoreAuthSession();
