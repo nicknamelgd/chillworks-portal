@@ -1711,9 +1711,12 @@
                 id="drawingGcodeController"
                 class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2.5 font-mono text-xs text-slate-100 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
               >
-                <option value="fanuc">Fanuc / Haas (ISO - .nc)</option>
-                <option value="heidenhain">Heidenhain TNC 640 (.h)</option>
-                <option value="sinumerik">Siemens Sinumerik 840D (.mpf)</option>
+                <option value="ntx2500">DMG Mori NTX 2500 (Siemens 840D / Fanuc 31i Mill-Turn - .mpf/.nc)</option>
+                <option value="ntx2000">DMG Mori NTX 2000 (Siemens 840D / Fanuc 31i Mill-Turn - .mpf/.nc)</option>
+                <option value="hermle_c250">Hermle C 250 (Heidenhain TNC 640 - .h)</option>
+                <option value="hermle_c42">Hermle C 42 (Heidenhain TNC 640 - .h)</option>
+                <option value="hermle_c650">Hermle C 650 (Heidenhain TNC 640 - .h)</option>
+                <option value="hermle_c400">Hermle C 400 (Heidenhain TNC 640 - .h)</option>
               </select>
             </div>
 
@@ -1763,7 +1766,7 @@
             <div class="rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 flex items-start gap-2.5">
               <span class="text-base leading-none shrink-0" aria-hidden="true">⚠️</span>
               <p class="text-xs sm:text-sm font-bold text-amber-200 leading-snug">
-                DİKKAT: Bu bir taslak G-koddur; tezgaha yüklemeden önce CAM/simülasyon ve takım boy telafisi (G43/TOOL CALL) kontrolü yapınız.
+                DİKKAT: Bu bir taslak şablondur; tezgaha yüklemeden önce CAM/simülasyon, takım boy telafisi ve bağlama/çarpışma kontrolü yapınız.
               </p>
             </div>
 
@@ -1782,7 +1785,7 @@
                   type="button"
                   class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 px-3.5 py-2 text-xs font-bold text-emerald-200 transition active:scale-95"
                 >
-                  ↓ <span id="btnDownloadGcodeText">.nc Olarak İndir</span>
+                  ↓ <span id="btnDownloadGcodeText">.mpf Olarak İndir</span>
                 </button>
               </div>
             </div>
@@ -8960,11 +8963,15 @@
       let drawingPdfCurrentPage = 1;
       let lastDrawingAnalysis = null;
       let lastGeneratedGcode = '';
-      let lastGeneratedGcodeExt = 'nc';
+      let lastGeneratedGcodeExt = 'mpf';
+      const GCODE_MANDATORY_WARNING = 'DİKKAT: Bu bir taslak şablondur; tezgaha yüklemeden önce CAM/simülasyon, takım boy telafisi ve bağlama/çarpışma kontrolü yapınız.';
       const GCODE_CONTROLLERS = {
-        fanuc: { label: 'Fanuc / Haas (ISO)', ext: 'nc' },
-        heidenhain: { label: 'Heidenhain TNC 640', ext: 'h' },
-        sinumerik: { label: 'Siemens Sinumerik 840D', ext: 'mpf' },
+        ntx2500: { label: 'DMG Mori NTX 2500 (Siemens 840D / Fanuc 31i Mill-Turn)', ext: 'mpf', family: 'millturn' },
+        ntx2000: { label: 'DMG Mori NTX 2000 (Siemens 840D / Fanuc 31i Mill-Turn)', ext: 'mpf', family: 'millturn' },
+        hermle_c250: { label: 'Hermle C 250 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
+        hermle_c42: { label: 'Hermle C 42 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
+        hermle_c650: { label: 'Hermle C 650 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
+        hermle_c400: { label: 'Hermle C 400 (Heidenhain TNC 640)', ext: 'h', family: 'heidenhain' },
       };
 
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
@@ -9604,13 +9611,14 @@
         setBoxFeedback('drawingGcodeStatusBox', '');
       }
 
-      function updateGcodeDownloadButtonLabel() {
+      function updateGcodeDownloadButtonLabel(overrideExt = '') {
         const sel = document.getElementById('drawingGcodeController');
-        const key = sel?.value || 'fanuc';
-        const meta = GCODE_CONTROLLERS[key] || GCODE_CONTROLLERS.fanuc;
-        lastGeneratedGcodeExt = meta.ext;
+        const key = sel?.value || 'ntx2500';
+        const meta = GCODE_CONTROLLERS[key] || GCODE_CONTROLLERS.ntx2500;
+        const ext = overrideExt || meta.ext;
+        lastGeneratedGcodeExt = ext;
         const txt = document.getElementById('btnDownloadGcodeText');
-        if (txt) txt.textContent = `.${meta.ext} Olarak İndir`;
+        if (txt) txt.textContent = `.${ext} Olarak İndir`;
       }
 
       async function requestGeminiTextModel(apiKey, modelName, prompt) {
@@ -9658,8 +9666,8 @@
           return;
         }
 
-        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'fanuc';
-        const ctrl = GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.fanuc;
+        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'ntx2500';
+        const ctrl = GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.ntx2500;
         const material = (
           document.getElementById('drawingGcodeMaterial')?.value ||
           lastDrawingAnalysis.malzeme ||
@@ -9677,27 +9685,21 @@
         setBoxFeedback('drawingGcodeStatusBox', `${ctrl.label} sözdiziminde taslak CNC programı Gemini API ile hazırlanıyor (hiçbir yere kaydedilmez)...`, 'info');
 
         const syntaxRules =
-          ctrlKey === 'heidenhain'
-            ? `HEIDENHAIN TNC 640 (.h) KLARTEXT SÖZDİZİMİ:\n` +
-              `- Program başlangıcı: BEGIN PGM PARCA MM\n` +
+          ctrl.family === 'heidenhain'
+            ? `HERMLE / HEIDENHAIN TNC 640 DİYALOG FORMATI (.h) — KESİN KURAL:\n` +
+              `- Program kesinlikle Heidenhain TNC 640 diyalog (Klartext) formatında olsun.\n` +
+              `- Başlangıç: BEGIN PGM PARCA MM ve hemen altında taslak uyarı yorum satırı\n` +
               `- Kütük tanımı: BLK FORM 0.1 Z X... Y... Z... ve BLK FORM 0.2 X... Y... Z...\n` +
               `- Takım çağırma: TOOL CALL <no> Z S<devir> (ör. TOOL CALL 1 Z S1200)\n` +
-              `- Güvenli hareket: L Z+${safeZ} R0 FMAX M3 M8\n` +
-              `- Çevrimler: CYCL DEF 200 (Delik/Gaga), CYCL DEF 207 (Kılavuz/Diş), CYCL DEF 251 (Cep) ve CYCL CALL\n` +
+              `- Güvenli Z çekilmesi: L Z+100 R0 FMAX (veya kullanıcı emniyet Z değeri: L Z+${safeZ} R0 FMAX)\n` +
+              `- Delik ve diş çevrimleri: CYCL DEF 200 (Delik Delme), CYCL DEF 203 (Universal Delme), CYCL DEF 207 (Rijit Kılavuz / Diş) ve CYCL CALL\n` +
               `- Türkçe açıklamalar ";" ile başlasın. Bitiş: M30 ve END PGM PARCA MM`
-            : ctrlKey === 'sinumerik'
-            ? `SIEMENS SINUMERIK 840D (.mpf) SÖZDİZİMİ:\n` +
-              `- Başlık: G17 G71 G40 G60 G90 ve G54\n` +
-              `- Takım çağırma: T="<TAKIM_ADI>" M6 ardından D1 ve S<devir> M3 M8\n` +
-              `- Emniyet Z: G0 Z${safeZ}\n` +
-              `- Çevrimler: CYCLE81 / CYCLE83 (Delik), CYCLE84 (Kılavuz), POCKET3 / POCKET4 (Cep/Kanal)\n` +
-              `- Türkçe açıklamalar ";" ile başlasın. Bitiş: M9, M5, SUPA G0 Z0 D0, M30`
-            : `FANUC / HAAS ISO (.nc) SÖZDİZİMİ:\n` +
-              `- Program başı: %, O1000 (PARCA ADI)\n` +
-              `- Güvenli başlangıç satırı: G17 G21 G40 G49 G80 G90 ve G54\n` +
-              `- Takım değişimi ve boy telafisi: T01 M06, G43 H01 Z${safeZ}, S<devir> M03, M08\n` +
-              `- Çevrimler: G81 / G83 (Delik), G84 (Kılavuz), G41/G42 telafili kaba/finiş çevre ve cep\n` +
-              `- Türkçe açıklamalar "( ... )" içinde olsun. Bitiş: G28 G91 Z0, G90, M05, M09, M30, %`;
+            : `DMG MORI ${ctrlKey === 'ntx2000' ? 'NTX 2000' : 'NTX 2500'} MILL-TURN FORMATI (.mpf / .nc — Siemens 840D / Fanuc 31i Mill-Turn) — KESİN KURAL:\n` +
+              `- Programı Mill-Turn (Torna + Freze / Canlı Takım) mantığına uygun olarak hazırla (.mpf Siemens 840D veya .nc Fanuc 31i).\n` +
+              `- Güvenli referans satırları (SUPA G0 Z0 D0 / G28 U0 W0 / G0 Z${safeZ}), ayna/devir sınırı (LIMS=... / G50 S...) ve ilerleme birimleri (torna için G95 mm/dev, freze için G94 mm/dk) eksiksiz yer alsın.\n` +
+              `- TORNA OPERASYONLARI (alın/kaba-finiş tornalama, kanal/diş, ana iş mili) ile FREZE / CANLI TAKIM OPERASYONLARI (C/B eksen, cep/kanal frezeleme, eksenel/radyal delme ve kılavuz) birbirinden belirgin başlık ve açıklama satırlarıyla açıkça ayrılsın.\n` +
+              `- Takım boy/geometri telafisi (D1 / G43 veya T0101), soğutma (M8/M9), iş mili yönleri ve güvenli çekilmeler eklensin.\n` +
+              `- Türkçe açıklamalar (.mpf için ";", .nc için "( ... )") ile yazılsın. Bitiş: güvenli referans, M5, M9 ve M30`;
 
         const analysisText = JSON.stringify(
           {
@@ -9716,12 +9718,12 @@
         const gcodePrompt =
           `Sen uzman bir CNC CAM post-processor ve imalat mühendisisin.\n` +
           `Aşağıdaki teknik resim analiz verilerinden (dış kaba/finiş çevre, cepler/kanallar, delik çapları/derinlikleri, metrik dişler, toleranslar ve önerilen takım listesi) yararlanarak eksiksiz, okunaklı ve Türkçe açıklama satırlarıyla dolu bir TASLAK CNC PROGRAM ŞABLONU üret.\n\n` +
-          `Seçilen Kontrol Ünitesi: ${ctrl.label} (.${ctrl.ext})\n` +
+          `Seçilen Tezgah / Kontrol Ünitesi: ${ctrl.label}\n` +
           `Malzeme: ${material}\n` +
           `Emniyet Z Mesafesi: ${safeZ} mm\n\n` +
           `${syntaxRules}\n\n` +
-          `EK KURALLAR:\n` +
-          `- Programın ilk satırlarında mutlaka taslak olduğunu, CAM/simülasyon ve takım boy telafisi kontrolü gerektiğini belirten kısa yorum satırı olsun.\n` +
+          `ZORUNLU UYARI & EK KURALLAR:\n` +
+          `- Programın ilk açıklama satırlarında birebir şu uyarı mutlaka yer alsın: "${GCODE_MANDATORY_WARNING}"\n` +
           `- Her operasyon bloğundan önce açıklama satırında operasyon adını, takım çapını, varsa doğrulanmış katalog kodunu (sahte kod uydurma!), malzeme uyumlu tahmini devir (S) ve ilerleme (F) değerlerini yaz.\n` +
           `- Analizde geçen dış çevre, cep/kanal, delik ve diş ölçülerini gerçekçi koordinatlar / derinliklerle şablona yansıt; kesin koordinat teknik resimde yoksa bunu yorum satırında "(ÖRN. KOORDİNAT - CAM'DE DOĞRULAYIN)" şeklinde belirt.\n` +
           `- YALNIZCA saf CNC program metnini döndür; markdown \`\`\` blokları veya program dışı açıklama yazma.\n\n` +
@@ -9746,21 +9748,38 @@
               if (!text) {
                 throw new Error('Gemini API boş G-kod çıktısı döndürdü.');
               }
+
+              // Resolve extension based on selected machine & detected syntax
+              let resolvedExt = ctrl.ext;
+              if (ctrl.family === 'heidenhain') {
+                resolvedExt = 'h';
+              } else if (ctrl.family === 'millturn') {
+                resolvedExt = /^\s*(%|O\d{3,5}\b)/m.test(text) ? 'nc' : 'mpf';
+              }
+
+              // Ensure mandatory safety warning is always present inside the program text
+              if (!text.includes('DİKKAT: Bu bir taslak şablondur')) {
+                const warnLine = resolvedExt === 'nc'
+                  ? `( ${GCODE_MANDATORY_WARNING} )`
+                  : `; ${GCODE_MANDATORY_WARNING}`;
+                text = `${warnLine}\n${text}`;
+              }
+
               lastGeneratedGcode = text;
-              lastGeneratedGcodeExt = ctrl.ext;
+              lastGeneratedGcodeExt = resolvedExt;
               const pre = document.getElementById('drawingGcodePre');
               const wrap = document.getElementById('drawingGcodeOutputWrap');
               const pill = document.getElementById('drawingGcodeMetaPill');
               if (pre) pre.textContent = text;
-              if (pill) pill.textContent = `${ctrl.label} (.${ctrl.ext}) • ${usedModel}`;
-              updateGcodeDownloadButtonLabel();
+              if (pill) pill.textContent = `${ctrl.label} (.${resolvedExt}) • ${usedModel}`;
+              updateGcodeDownloadButtonLabel(resolvedExt);
               if (wrap) wrap.classList.remove('hidden');
               setBoxFeedback(
                 'drawingGcodeStatusBox',
-                `✓ ${ctrl.label} taslak programı "${usedModel}" ile oluşturuldu (yalnızca tarayıcı belleğindedir; Google Sheets veya sunucuya kaydedilmedi).`,
+                `✓ ${ctrl.label} taslak programı "${usedModel}" ile oluşturuldu (.${resolvedExt} • yalnızca tarayıcı belleğinde).`,
                 'success'
               );
-              showToast(`Taslak .${ctrl.ext} programı hazır!`);
+              showToast(`Taslak .${resolvedExt} programı hazır!`);
               return;
             }
 
@@ -9804,8 +9823,8 @@
           showToast('Önce G-kod şablonu üretin.', 'error');
           return;
         }
-        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'fanuc';
-        const ext = (GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.fanuc).ext;
+        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'ntx2500';
+        const ext = lastGeneratedGcodeExt || (GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.ntx2500).ext;
         const rawName = (lastDrawingAnalysis?.parcaAdi || drawingFileName || 'parca').replace(/\.[^.]+$/, '');
         const safeName = normalizeTr(rawName).replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'parca';
         const blob = new Blob([lastGeneratedGcode], { type: 'text/plain;charset=utf-8' });
@@ -9820,10 +9839,11 @@
         showToast(`İndirildi: Chillworks_${safeName}.${ext}`);
       }
 
-      document.getElementById('drawingGcodeController')?.addEventListener('change', updateGcodeDownloadButtonLabel);
+      document.getElementById('drawingGcodeController')?.addEventListener('change', () => updateGcodeDownloadButtonLabel());
       document.getElementById('btnGenerateGcode')?.addEventListener('click', handleGenerateDrawingGcode);
       document.getElementById('btnCopyDrawingGcode')?.addEventListener('click', handleCopyDrawingGcode);
       document.getElementById('btnDownloadDrawingGcode')?.addEventListener('click', handleDownloadDrawingGcode);
+      updateGcodeDownloadButtonLabel();
 
       // =========================================================================
       // TAKIMHANE HAZIRLIK BİLDİRİMLERİ (NO IMAGES SENT — TOOL LIST ONLY)
