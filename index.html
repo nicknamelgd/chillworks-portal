@@ -328,6 +328,21 @@
       </button>
 
       <button
+        type="button"
+        data-view="inventory"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>
+          </svg>
+          <span class="truncate">Envanter / Raf</span>
+        </span>
+        <span id="sidebarInventoryBadge" class="rounded bg-amber-500/15 border border-amber-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">STOK</span>
+      </button>
+
+      <button
         id="navItemToolroom"
         type="button"
         data-view="toolroom"
@@ -2085,6 +2100,249 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 1H: ENVANTER / RAF & STOK TAKİBİ ==================== -->
+    <section id="view-inventory" class="hidden space-y-6 animate-fade-in">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Envanter / Raf &amp; Stok Takibi</h2>
+            <span id="invTotalCount" class="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-200">0 KALEM</span>
+            <span id="invCriticalCount" class="rounded-full border border-rose-500/45 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200">0 KRİTİK</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Takımhane raf konumları, tezgah uyumluluğu, kritik stok uyarıları ve tek tıkla kırık/eksik bildirimi
+          </p>
+        </div>
+        <span id="invRoleHint" class="self-start sm:self-center rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-[10px] font-semibold text-slate-300">
+          localStorage Kalıcı • Takımhane Senkron
+        </span>
+      </div>
+
+      <!-- Manager Add / Edit Item Card (Visible strictly for Super Admin, Yetkili, Takımhane) -->
+      <div id="inventoryManagerFormCard" class="hidden glass-panel rounded-2xl border border-amber-500/35 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <span class="rounded bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">STOK YÖNETİMİ</span>
+            <h3 id="invFormTitle" class="text-sm sm:text-base font-bold text-white mt-1">Yeni Envanter / Raf Kalemi Ekle</h3>
+          </div>
+          <span class="font-mono text-[10px] text-slate-400">Super Admin • Yetkili • Takımhane</span>
+        </div>
+
+        <form id="formInventoryItem" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="space-y-1">
+            <label for="invCodeInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Katalog Kodu *</label>
+            <input
+              id="invCodeInput"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Örn: A63.144.12.3"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="invBrandInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Marka *</label>
+            <input
+              id="invBrandInput"
+              type="text"
+              required
+              list="invBrandSuggestions"
+              autocomplete="off"
+              placeholder="Örn: HAIMER / SCHUNK"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            />
+            <datalist id="invBrandSuggestions">
+              <option value="HAIMER"></option>
+              <option value="SCHUNK"></option>
+              <option value="ATORN"></option>
+              <option value="Walter"></option>
+              <option value="ISCAR"></option>
+              <option value="Sandvik Coromant"></option>
+              <option value="Nachreiner"></option>
+              <option value="Guhring"></option>
+              <option value="Kennametal"></option>
+              <option value="Seco"></option>
+            </datalist>
+          </div>
+
+          <div class="space-y-1">
+            <label for="invCategoryInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Kategori</label>
+            <select
+              id="invCategoryInput"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 focus:border-amber-500/70 focus:outline-none"
+            >
+              <option value="HSK-63 Tutucu">HSK-63 Tutucu</option>
+              <option value="Fikstür/Mengene">Fikstür/Mengene</option>
+              <option value="Parmak Freze">Parmak Freze</option>
+              <option value="Matkap">Matkap</option>
+              <option value="Torna/Kanal Inserti">Torna/Kanal Inserti</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="invMachineInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Uyumlu Tezgah</label>
+            <select
+              id="invMachineInput"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 focus:border-amber-500/70 focus:outline-none"
+            >
+              <option value="Tümü / Ortak">Tümü / Ortak</option>
+              <option value="DMG Mori NTX 2500">DMG Mori NTX 2500</option>
+              <option value="DMG Mori NTX 2000">DMG Mori NTX 2000</option>
+              <option value="Hermle C 250">Hermle C 250</option>
+              <option value="Hermle C 42">Hermle C 42</option>
+              <option value="Hermle C 650">Hermle C 650</option>
+              <option value="Hermle C 400">Hermle C 400</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2 space-y-1">
+            <label for="invNameInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Ürün Adı / Ölçü *</label>
+            <input
+              id="invNameInput"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Örn: Power Clamp Shrink-Fit HSK-A63 Ø12 mm"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="invLocationInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Raf / Çekmece Konumu *</label>
+            <input
+              id="invLocationInput"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Örn: A-02 / Çekmece 3"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500/70 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label for="invQtyInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Adet</label>
+              <input
+                id="invQtyInput"
+                type="number"
+                min="0"
+                step="1"
+                value="1"
+                class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-100 focus:border-amber-500/70 focus:outline-none"
+              />
+            </div>
+            <div class="space-y-1">
+              <label for="invMinQtyInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-300">Kritik Eşik</label>
+              <input
+                id="invMinQtyInput"
+                type="number"
+                min="0"
+                step="1"
+                value="2"
+                class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 font-mono text-xs text-slate-100 focus:border-amber-500/70 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2 pt-1">
+            <button
+              id="btnSaveInventoryItem"
+              type="submit"
+              class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-5 py-2.5 shadow-glow-amber transition active:scale-95"
+            >
+              + Kalemi Ekle
+            </button>
+            <button
+              id="btnCancelInventoryEdit"
+              type="button"
+              class="hidden rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-xs px-4 py-2.5 transition"
+            >
+              Düzenlemeyi İptal Et
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search & Filter Card -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+          <div class="md:col-span-5 relative">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+            <input
+              id="invSearchInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Katalog kodu, marka, ürün adı veya raf konumu ara..."
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+            />
+          </div>
+
+          <div class="md:col-span-3">
+            <select
+              id="invFilterCategory"
+              aria-label="Kategori filtresi"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500/70 focus:outline-none"
+            >
+              <option value="Tümü">Kategori: Tümü</option>
+              <option value="HSK-63 Tutucu">HSK-63 Tutucu</option>
+              <option value="Fikstür/Mengene">Fikstür/Mengene</option>
+              <option value="Parmak Freze">Parmak Freze</option>
+              <option value="Matkap">Matkap</option>
+              <option value="Torna/Kanal Inserti">Torna/Kanal Inserti</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <select
+              id="invFilterMachine"
+              aria-label="Tezgah filtresi"
+              class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500/70 focus:outline-none"
+            >
+              <option value="Tümü">Tezgah: Tümü</option>
+              <option value="DMG Mori NTX 2500">DMG Mori NTX 2500</option>
+              <option value="DMG Mori NTX 2000">DMG Mori NTX 2000</option>
+              <option value="Hermle C 250">Hermle C 250</option>
+              <option value="Hermle C 42">Hermle C 42</option>
+              <option value="Hermle C 650">Hermle C 650</option>
+              <option value="Hermle C 400">Hermle C 400</option>
+            </select>
+          </div>
+
+          <label class="md:col-span-1 flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 cursor-pointer text-[11px] font-semibold text-rose-200 whitespace-nowrap" title="Sadece Kritik Stok">
+            <input id="invFilterCriticalOnly" type="checkbox" class="h-3.5 w-3.5 rounded border-rose-500/50 bg-slate-900 text-rose-500" />
+            <span>Kritik</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="inventoryFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+      <!-- Inventory Table -->
+      <div class="glass-panel rounded-2xl border border-slate-800/90 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/90">
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Katalog Kodu</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-200">Marka &amp; Ürün Adı / Ölçü</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-300">Uyumlu Tezgah</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-violet-300">Raf / Çekmece</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">Stok / Kritik Eşik</th>
+                <th class="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1F: TAKIMHANE BİLDİRİMLERİ PANELİ ==================== -->
     <section id="view-toolroom" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2759,6 +3017,10 @@
               <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-sky-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
                 <input type="checkbox" name="rolePerm" value="model3d" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500" />
                 <span>3D Model</span>
+              </label>
+              <label class="col-span-2 flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-amber-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="inventory" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-amber-500" />
+                <span>Envanter / Raf</span>
               </label>
             </div>
           </div>
@@ -5260,14 +5522,15 @@
         catalog: 'Katalog Kodları',
         drawing: 'Teknik Resim',
         model3d: '3D Model',
+        inventory: 'Envanter / Raf',
       };
 
       const BUILTIN_ROLE_DEFAULTS = [
-        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: true, isManager: true },
-        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: true },
-        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: false },
-        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: false },
-        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d'], builtin: true, protected: false, isManager: false },
+        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: true, isManager: true },
+        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: true },
+        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: false },
+        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: false },
       ];
 
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
@@ -5289,6 +5552,11 @@
         model3d: 'model3d',
         '3d model': 'model3d',
         '3d': 'model3d',
+        inventory: 'inventory',
+        'envanter / raf': 'inventory',
+        envanter: 'inventory',
+        raf: 'inventory',
+        stok: 'inventory',
       };
 
       function normalizePermKeys(rawPerms) {
@@ -5349,12 +5617,15 @@
           if (base.protected) return { ...base, perms: [...base.perms] };
           const override = normalizedList.find(s => normalizeTr(s.name) === normalizeTr(base.name));
           if (override && override.perms.length) {
-            // Ensure built-in roles (Yetkili, Mühendis, Takımhane, Operatör) keep access to Teknik Resim and 3D Model
+            // Ensure built-in roles (Yetkili, Mühendis, Takımhane, Operatör) keep access to Teknik Resim, 3D Model, and Envanter / Raf
             const mergedPerms = override.perms.includes('drawing')
               ? [...override.perms]
               : [...override.perms, 'drawing'];
             if (!mergedPerms.includes('model3d')) {
               mergedPerms.push('model3d');
+            }
+            if (!mergedPerms.includes('inventory')) {
+              mergedPerms.push('inventory');
             }
             // Ensure Operatör always retains Katalog Bulucu access even with older saved role definitions
             if (normalizeTr(base.name) === 'operator' && !mergedPerms.includes('finder')) {
@@ -5460,13 +5731,20 @@
         return r === 'Yetkili' || r === 'Takımhane';
       }
 
+      function canManageInventory() {
+        if (!state.currentUser) return false;
+        if (isSuperAdmin()) return true;
+        const r = getUserRole();
+        return r === 'Yetkili' || r === 'Takımhane';
+      }
+
       function isOperatorUser() {
         return Boolean(state.currentUser && getUserRole() === 'Operatör');
       }
 
       function getRolePermissions(roleName) {
         if (roleName === 'Super Admin') {
-          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
+          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
         }
         const def = findRoleDef(roleName);
         if (def && Array.isArray(def.perms) && def.perms.length) {
@@ -5476,11 +5754,11 @@
           const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
           if (valid.length) return valid;
         }
-        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d'];
+        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
       }
 
       function getCurrentUserAllowedViews() {
-        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
+        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
         return getRolePermissions(getUserRole());
       }
 
@@ -5584,7 +5862,7 @@
       }
 
       function setActiveView(viewName) {
-        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'toolroom', 'account', 'help', 'download', 'admin'];
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'inventory', 'toolroom', 'account', 'help', 'download', 'admin'];
         let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
 
         if (target === 'admin' && !canManageRoles()) {
@@ -5592,7 +5870,7 @@
           showToast('Yetki & Rol Yönetimi yalnızca Super Admin ve Yetkili rolleri içindir.', 'error');
         }
 
-        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
+        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
         if (state.currentUser && gatedTabs.includes(target)) {
           const allowedTabs = getCurrentUserAllowedViews();
           if (!allowedTabs.includes(target)) {
@@ -5624,6 +5902,8 @@
             if (typeof ensureModel3dSceneReady === 'function') ensureModel3dSceneReady();
             if (typeof resizeModel3dViewport === 'function') resizeModel3dViewport();
           });
+        } else if (target === 'inventory') {
+          if (typeof renderInventoryPanel === 'function') renderInventoryPanel();
         } else if (target === 'toolroom') {
           renderToolroomAlertsPanel();
           loadSharedAppsScriptState();
@@ -5693,7 +5973,7 @@
         }
 
         // Dynamically show/hide each controllable portal tab based on the user's role permissions
-        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'].forEach(tabKey => {
+        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'].forEach(tabKey => {
           const navBtn = document.querySelector(`.nav-item[data-view="${tabKey}"]`);
           if (navBtn) {
             const visible = !state.currentUser || allowedTabs.includes(tabKey);
@@ -5740,7 +6020,8 @@
         }
 
         // Redirect away if current view is no longer permitted
-        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d'];
+        if (typeof renderInventoryPanel === 'function') renderInventoryPanel();
+        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
         if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
           setActiveView(getDefaultLandingView());
         } else if (state.activeView === 'admin' && !manager) {
@@ -7420,6 +7701,16 @@
           if (state.activeView === 'toolroom') {
             renderToolroomAlertsPanel();
           }
+        }
+
+        // 4) Non-fatal merge for Envanter / Raf (inventory) from Apps Script GET response
+        const incomingInventory =
+          parsed.inventory ??
+          parsed.envanter ??
+          parsed.rafEnvanter ??
+          parsed.inventoryItems;
+        if (incomingInventory && typeof mergeInventoryFromBackend === 'function') {
+          mergeInventoryFromBackend(incomingInventory);
         }
       }
 
@@ -11112,12 +11403,492 @@
       })();
 
       // =========================================================================
+      // ENVANTER / RAF & STOK TAKİBİ (LOCALSTORAGE + NON-FATAL APPS SCRIPT SYNC)
+      // =========================================================================
+      const INVENTORY_STORAGE_KEY = 'chillworks_inventory_v1';
+      const DEFAULT_INVENTORY_ITEMS = [
+        {
+          id: 'inv-seed-1',
+          catalogCode: 'A63.144.12.3',
+          brand: 'HAIMER',
+          category: 'HSK-63 Tutucu',
+          name: 'Power Clamp Shrink-Fit HSK-A63 Ø12 mm (G2.5 25.000 RPM)',
+          machine: 'Hermle C 42',
+          location: 'A-02 / Çekmece 3',
+          qty: 2,
+          minQty: 2,
+          updatedAt: '2026-12-25T19:00:00.000Z',
+        },
+        {
+          id: 'inv-seed-2',
+          catalogCode: '0432370',
+          brand: 'SCHUNK',
+          category: 'Fikstür/Mengene',
+          name: 'VERO-S SPA-40 Sıfır Nokta Çekme Pimi / KONTEC Bağlama',
+          machine: 'Hermle C 250',
+          location: 'B-01 / Raf 2',
+          qty: 6,
+          minQty: 2,
+          updatedAt: '2026-12-25T19:00:00.000Z',
+        },
+        {
+          id: 'inv-seed-3',
+          catalogCode: 'E.7750.1.1200',
+          brand: 'Nachreiner',
+          category: 'Parmak Freze',
+          name: 'VHM HPC Değişken Helis Parmak Freze Ø12 mm (l2=26 mm)',
+          machine: 'Hermle C 650',
+          location: 'C-04 / Çekmece 1',
+          qty: 4,
+          minQty: 3,
+          updatedAt: '2026-12-25T19:00:00.000Z',
+        },
+        {
+          id: 'inv-seed-4',
+          catalogCode: '860.1-1000-050A1-MM',
+          brand: 'Sandvik Coromant',
+          category: 'Matkap',
+          name: 'CoroDrill 860 -MM Karbür Matkap Ø10.0 mm (5xD, TSC)',
+          machine: 'DMG Mori NTX 2500',
+          location: 'D-03 / Çekmece 2',
+          qty: 1,
+          minQty: 2,
+          updatedAt: '2026-12-25T19:00:00.000Z',
+        },
+        {
+          id: 'inv-seed-5',
+          catalogCode: 'CNMG 120408',
+          brand: 'Sandvik Coromant',
+          category: 'Torna/Kanal Inserti',
+          name: 'ISO CNMG 120408 Torna / Kanal Kesici Uç (Kutu / Adet)',
+          machine: 'DMG Mori NTX 2000',
+          location: 'E-01 / Çekmece 4',
+          qty: 8,
+          minQty: 5,
+          updatedAt: '2026-12-25T19:00:00.000Z',
+        },
+      ];
+
+      let inventoryItems = [];
+      let editingInventoryId = null;
+
+      function normalizeInventoryItem(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const catalogCode = stripBrandPrefix(raw.catalogCode || raw.katalogKodu || raw.code || '');
+        const brand = String(raw.brand || raw.marka || '').trim();
+        const name = String(raw.name || raw.urunAdi || raw.urun || raw.desc || '').trim();
+        const location = String(raw.location || raw.raf || raw.konum || '').trim();
+        if (!catalogCode && !name) return null;
+        const qtyNum = Math.max(0, Math.floor(Number(raw.qty ?? raw.adet ?? 0) || 0));
+        const minQtyNum = Math.max(0, Math.floor(Number(raw.minQty ?? raw.kritikEsik ?? raw.minAdet ?? 0) || 0));
+        return {
+          id: String(raw.id || `inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+          catalogCode: catalogCode || 'Standart Katalog Kodu Yok (Özel/Gravür Takım)',
+          brand: brand || '—',
+          category: String(raw.category || raw.kategori || 'Parmak Freze').trim(),
+          name: name || catalogCode,
+          machine: String(raw.machine || raw.tezgah || 'Tümü / Ortak').trim(),
+          location: location || 'Belirtilmedi',
+          qty: qtyNum,
+          minQty: minQtyNum,
+          updatedAt: String(raw.updatedAt || new Date().toISOString()),
+        };
+      }
+
+      function persistInventoryToStorage() {
+        try {
+          localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(inventoryItems));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadInventoryFromStorage() {
+        try {
+          const raw = localStorage.getItem(INVENTORY_STORAGE_KEY);
+          if (raw === null) {
+            inventoryItems = DEFAULT_INVENTORY_ITEMS.map(item => ({ ...item }));
+            persistInventoryToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            inventoryItems = parsed.map(normalizeInventoryItem).filter(Boolean);
+            return;
+          }
+        } catch {
+          // Fall back to default seed
+        }
+        inventoryItems = DEFAULT_INVENTORY_ITEMS.map(item => ({ ...item }));
+      }
+
+      function mergeInventoryFromBackend(incoming) {
+        let arr = incoming;
+        if (typeof arr === 'string') arr = tryParseJsonString(arr);
+        if (!Array.isArray(arr) || !arr.length) return false;
+        const normalized = arr.map(normalizeInventoryItem).filter(Boolean);
+        if (!normalized.length) return false;
+        inventoryItems = normalized;
+        persistInventoryToStorage();
+        if (typeof renderInventoryPanel === 'function') renderInventoryPanel();
+        return true;
+      }
+
+      async function syncInventoryToBackend() {
+        try {
+          await callBackendApi({
+            action: 'saveInventory',
+            username: state.currentUser || 'yetkili',
+            items: inventoryItems,
+          });
+        } catch {
+          // Non-fatal: data is already saved persistently in localStorage
+        }
+      }
+
+      function resetInventoryForm() {
+        editingInventoryId = null;
+        document.getElementById('formInventoryItem')?.reset();
+        const titleEl = document.getElementById('invFormTitle');
+        const submitBtn = document.getElementById('btnSaveInventoryItem');
+        const cancelBtn = document.getElementById('btnCancelInventoryEdit');
+        const qtyEl = document.getElementById('invQtyInput');
+        const minEl = document.getElementById('invMinQtyInput');
+        if (titleEl) titleEl.textContent = 'Yeni Envanter / Raf Kalemi Ekle';
+        if (submitBtn) submitBtn.textContent = '+ Kalemi Ekle';
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        if (qtyEl) qtyEl.value = '1';
+        if (minEl) minEl.value = '2';
+      }
+
+      function renderInventoryPanel() {
+        const tbody = document.getElementById('inventoryTableBody');
+        const formCard = document.getElementById('inventoryManagerFormCard');
+        const totalEl = document.getElementById('invTotalCount');
+        const critEl = document.getElementById('invCriticalCount');
+        const hintEl = document.getElementById('invRoleHint');
+        const sbBadge = document.getElementById('sidebarInventoryBadge');
+        if (!tbody) return;
+
+        const canEdit = canManageInventory();
+        if (formCard) formCard.classList.toggle('hidden', !canEdit);
+
+        const totalCount = inventoryItems.length;
+        const criticalCount = inventoryItems.filter(it => it.qty <= it.minQty).length;
+        if (totalEl) totalEl.textContent = `${totalCount} KALEM`;
+        if (critEl) {
+          critEl.textContent = `${criticalCount} KRİTİK`;
+          critEl.className = criticalCount > 0
+            ? 'rounded-full border border-rose-500/50 bg-rose-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-200 animate-pulse'
+            : 'rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-200';
+        }
+        if (sbBadge) {
+          if (criticalCount > 0) {
+            sbBadge.textContent = `${criticalCount} KRİTİK`;
+            sbBadge.className = 'rounded bg-rose-500 px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase text-white';
+          } else {
+            sbBadge.textContent = 'STOK';
+            sbBadge.className = 'rounded bg-amber-500/15 border border-amber-500/35 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300';
+          }
+        }
+        if (hintEl) {
+          hintEl.textContent = canEdit
+            ? 'Düzenleme Yetkisi Açık (Ekle / Stok ± / Raf / Sil)'
+            : 'Sadece Görüntüleme & Kırık/Eksik Bildirim Modu';
+        }
+
+        const qNorm = normalizeTr(document.getElementById('invSearchInput')?.value || '');
+        const catFilter = document.getElementById('invFilterCategory')?.value || 'Tümü';
+        const macFilter = document.getElementById('invFilterMachine')?.value || 'Tümü';
+        const critOnly = Boolean(document.getElementById('invFilterCriticalOnly')?.checked);
+
+        const filtered = inventoryItems.filter(it => {
+          if (catFilter !== 'Tümü' && normalizeTr(it.category) !== normalizeTr(catFilter)) return false;
+          if (macFilter !== 'Tümü' && normalizeTr(it.machine) !== 'tumu / ortak' && normalizeTr(it.machine) !== normalizeTr(macFilter)) return false;
+          if (critOnly && it.qty > it.minQty) return false;
+          if (qNorm) {
+            const hay = normalizeTr(`${it.catalogCode} ${it.brand} ${it.category} ${it.name} ${it.machine} ${it.location}`);
+            if (!hay.includes(qNorm)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">Arama veya filtre kriterlerine uygun envanter kaydı bulunamadı.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((it, idx) => {
+          const isCritical = it.qty <= it.minQty;
+          const isNoStd = isNonStandardCatalogCode(it.catalogCode);
+          return `
+            <tr class="${isCritical ? 'bg-rose-950/20' : idx % 2 === 1 ? 'bg-slate-900/35' : ''} hover:bg-slate-800/45 transition-colors">
+              <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                <div class="inline-flex flex-col items-start gap-1">
+                  ${isNoStd
+                    ? `<span class="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-200">${escapeHtml(it.catalogCode)}</span>`
+                    : `
+                      <span class="font-mono text-xs font-extrabold text-cyan-200 select-all">${escapeHtml(it.catalogCode)}</span>
+                      <button
+                        type="button"
+                        data-copy-code="${escapeHtml(it.catalogCode)}"
+                        class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 transition active:scale-95"
+                        title="Panoya kopyala: ${escapeHtml(it.catalogCode)}"
+                      >
+                        ⧉ Copy
+                      </button>
+                    `
+                  }
+                </div>
+              </td>
+              <td class="px-4 py-3.5 align-top">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-white">${escapeHtml(it.brand)}</span>
+                  <span class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">${escapeHtml(it.category)}</span>
+                </div>
+                <div class="text-xs text-slate-300 mt-0.5">${escapeHtml(it.name)}</div>
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                <span class="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-200">
+                  ${escapeHtml(it.machine)}
+                </span>
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                <span class="font-mono text-xs font-bold text-violet-200">${escapeHtml(it.location)}</span>
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-sm font-extrabold ${isCritical ? 'text-rose-300' : 'text-emerald-300'}">${it.qty}</span>
+                  <span class="font-mono text-[10px] text-slate-500">/ eşik ${it.minQty}</span>
+                  ${isCritical ? '<span class="rounded-md border border-rose-500/50 bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-extrabold text-rose-200">Kritik Stok</span>' : ''}
+                </div>
+              </td>
+              <td class="px-4 py-3.5 align-top text-right whitespace-nowrap">
+                ${canEdit
+                  ? `
+                    <div class="inline-flex items-center gap-1.5">
+                      <button type="button" data-inv-dec="${escapeHtml(it.id)}" class="h-7 w-7 rounded-lg border border-slate-700 bg-slate-900 hover:bg-rose-500/20 hover:border-rose-500/40 font-mono text-sm font-bold text-slate-200 transition active:scale-95" title="Stok azalt">−</button>
+                      <button type="button" data-inv-inc="${escapeHtml(it.id)}" class="h-7 w-7 rounded-lg border border-slate-700 bg-slate-900 hover:bg-emerald-500/20 hover:border-emerald-500/40 font-mono text-sm font-bold text-slate-200 transition active:scale-95" title="Stok artır">+</button>
+                      <button type="button" data-inv-edit="${escapeHtml(it.id)}" class="rounded-lg border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition">Düzenle</button>
+                      <button type="button" data-inv-delete="${escapeHtml(it.id)}" class="rounded-lg border border-rose-500/35 bg-rose-500/15 hover:bg-rose-500/25 px-2.5 py-1 text-[11px] font-semibold text-rose-200 transition">Sil</button>
+                    </div>
+                  `
+                  : `
+                    <button
+                      type="button"
+                      data-inv-report="${escapeHtml(it.id)}"
+                      class="inline-flex items-center gap-1 rounded-lg border border-rose-500/45 bg-rose-500/15 hover:bg-rose-500/30 px-3 py-1.5 text-[11px] font-bold text-rose-200 transition active:scale-95"
+                    >
+                      ⚠ Kırık / Eksik Bildir
+                    </button>
+                  `
+                }
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function handleSaveInventoryForm(e) {
+        e.preventDefault();
+        if (!canManageInventory()) {
+          showToast('Stok düzenleme yetkisi yalnızca Super Admin, Yetkili ve Takımhane rolleri içindir.', 'error');
+          return;
+        }
+        const catalogCode = stripBrandPrefix(document.getElementById('invCodeInput')?.value || '');
+        const brand = (document.getElementById('invBrandInput')?.value || '').trim();
+        const category = document.getElementById('invCategoryInput')?.value || 'HSK-63 Tutucu';
+        const machine = document.getElementById('invMachineInput')?.value || 'Tümü / Ortak';
+        const name = (document.getElementById('invNameInput')?.value || '').trim();
+        const location = (document.getElementById('invLocationInput')?.value || '').trim();
+        const qty = Math.max(0, Math.floor(Number(document.getElementById('invQtyInput')?.value) || 0));
+        const minQty = Math.max(0, Math.floor(Number(document.getElementById('invMinQtyInput')?.value) || 0));
+
+        if (!catalogCode || !brand || !name || !location) {
+          setBoxFeedback('inventoryFeedback', 'Lütfen Katalog Kodu, Marka, Ürün Adı ve Raf Konumu alanlarını eksiksiz doldurun.', 'error');
+          return;
+        }
+
+        if (editingInventoryId) {
+          const idx = inventoryItems.findIndex(x => x.id === editingInventoryId);
+          if (idx >= 0) {
+            inventoryItems[idx] = {
+              ...inventoryItems[idx],
+              catalogCode,
+              brand,
+              category,
+              machine,
+              name,
+              location,
+              qty,
+              minQty,
+              updatedAt: new Date().toISOString(),
+            };
+          }
+          setBoxFeedback('inventoryFeedback', `✓ "${catalogCode}" (${location}) kalemi güncellendi.`, 'success');
+          showToast(`Envanter güncellendi: ${catalogCode}`);
+        } else {
+          inventoryItems.unshift({
+            id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            catalogCode,
+            brand,
+            category,
+            machine,
+            name,
+            location,
+            qty,
+            minQty,
+            updatedAt: new Date().toISOString(),
+          });
+          setBoxFeedback('inventoryFeedback', `✓ "${catalogCode}" (${location}) envantere eklendi.`, 'success');
+          showToast(`Envantere eklendi: ${catalogCode}`);
+        }
+
+        persistInventoryToStorage();
+        resetInventoryForm();
+        renderInventoryPanel();
+        syncInventoryToBackend();
+      }
+
+      function handleInventoryStockDelta(id, delta) {
+        if (!canManageInventory()) return;
+        const item = inventoryItems.find(x => x.id === id);
+        if (!item) return;
+        item.qty = Math.max(0, item.qty + delta);
+        item.updatedAt = new Date().toISOString();
+        persistInventoryToStorage();
+        renderInventoryPanel();
+        syncInventoryToBackend();
+        if (item.qty <= item.minQty) {
+          showToast(`Kritik stok: ${item.catalogCode} (${item.qty} adet kaldı)`, 'error');
+        }
+      }
+
+      function handleStartEditInventory(id) {
+        if (!canManageInventory()) return;
+        const item = inventoryItems.find(x => x.id === id);
+        if (!item) return;
+        editingInventoryId = item.id;
+        document.getElementById('invCodeInput').value = item.catalogCode;
+        document.getElementById('invBrandInput').value = item.brand;
+        document.getElementById('invCategoryInput').value = item.category;
+        document.getElementById('invMachineInput').value = item.machine;
+        document.getElementById('invNameInput').value = item.name;
+        document.getElementById('invLocationInput').value = item.location;
+        document.getElementById('invQtyInput').value = String(item.qty);
+        document.getElementById('invMinQtyInput').value = String(item.minQty);
+        document.getElementById('invFormTitle').textContent = `Kalemi Düzenle: ${item.catalogCode}`;
+        document.getElementById('btnSaveInventoryItem').textContent = 'Değişiklikleri Kaydet';
+        document.getElementById('btnCancelInventoryEdit').classList.remove('hidden');
+        document.getElementById('inventoryManagerFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function handleDeleteInventoryItem(id) {
+        if (!canManageInventory()) return;
+        const item = inventoryItems.find(x => x.id === id);
+        if (!item) return;
+        if (!confirm(`"${item.brand} ${item.catalogCode}" envanter kaydını silmek istediğinize emin misiniz?`)) return;
+        inventoryItems = inventoryItems.filter(x => x.id !== id);
+        if (editingInventoryId === id) resetInventoryForm();
+        persistInventoryToStorage();
+        renderInventoryPanel();
+        syncInventoryToBackend();
+        setBoxFeedback('inventoryFeedback', `"${item.catalogCode}" kaydı envanterden silindi.`, 'info');
+        showToast(`Silindi: ${item.catalogCode}`);
+      }
+
+      async function handleReportBrokenOrMissingInventory(id) {
+        const item = inventoryItems.find(x => x.id === id);
+        if (!item) return;
+        const label = `ACİL KIRIK/EKSİK • ${item.machine} • Raf: ${item.location}`;
+        const alertTool = {
+          operasyon: 'ACİL KIRIK / EKSİK STOK BİLDİRİMİ',
+          ilgiliOlcu: `Raf: ${item.location} • Kalan: ${item.qty} adet`,
+          takimTipi: `${item.brand} — ${item.name}`,
+          capL2: item.category,
+          tutucuTipi: `Uyumlu Tezgah: ${item.machine}`,
+          katalogKodu: item.catalogCode,
+          tutucuKodu: '',
+          sikmaTorku: item.qty <= item.minQty ? 'KRİTİK STOK' : 'ACİL KONTROL',
+          not: `Envanter / Raf sekmesinden @${state.currentUser || 'kullanıcı'} tarafından kırık/eksik bildirildi.`,
+        };
+
+        const newAlert = {
+          id: `TR-INV-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          gonderen: state.currentUser || 'operatör',
+          tezgahParca: label,
+          parcaAdi: `${item.brand} ${item.catalogCode} — ${item.name}`,
+          malzeme: item.category,
+          durum: 'Bekliyor',
+          tarih: new Date().toISOString(),
+          guncelleyen: '',
+          takimlar: [alertTool],
+        };
+
+        toolroomAlerts.unshift(newAlert);
+        expandedToolroomIds.add(newAlert.id);
+        persistToolroomAlertsToStorage();
+        updateToolroomBadges();
+        renderToolroomAlertsPanel();
+        setBoxFeedback(
+          'inventoryFeedback',
+          `⚠ "${item.catalogCode}" (${item.location}) için acil "Kırık / Eksik" bildirimi Takımhane Bildirimleri kuyruğuna iletildi.`,
+          'info'
+        );
+        showToast(`Takımhaneye acil bildirim gönderildi: ${item.catalogCode}`);
+
+        try {
+          const res = await callBackendApi({
+            action: 'sendToolroomAlert',
+            id: newAlert.id,
+            gonderen: newAlert.gonderen,
+            tezgahParca: newAlert.tezgahParca,
+            parcaAdi: newAlert.parcaAdi,
+            malzeme: newAlert.malzeme,
+            durum: 'Bekliyor',
+            tarih: newAlert.tarih,
+            takimlar: [alertTool],
+          });
+          if (res.data?.id && String(res.data.id) !== newAlert.id) {
+            newAlert.id = String(res.data.id);
+            persistToolroomAlertsToStorage();
+          }
+        } catch {
+          // Non-fatal: alert is already saved locally and visible in Takımhane Bildirimleri
+        }
+      }
+
+      // Bind Envanter / Raf Events
+      (function bindInventoryEvents() {
+        document.getElementById('formInventoryItem')?.addEventListener('submit', handleSaveInventoryForm);
+        document.getElementById('btnCancelInventoryEdit')?.addEventListener('click', resetInventoryForm);
+        document.getElementById('invSearchInput')?.addEventListener('input', renderInventoryPanel);
+        document.getElementById('invFilterCategory')?.addEventListener('change', renderInventoryPanel);
+        document.getElementById('invFilterMachine')?.addEventListener('change', renderInventoryPanel);
+        document.getElementById('invFilterCriticalOnly')?.addEventListener('change', renderInventoryPanel);
+        document.getElementById('inventoryTableBody')?.addEventListener('click', e => {
+          const decBtn = e.target.closest('[data-inv-dec]');
+          if (decBtn) { handleInventoryStockDelta(decBtn.dataset.invDec, -1); return; }
+          const incBtn = e.target.closest('[data-inv-inc]');
+          if (incBtn) { handleInventoryStockDelta(incBtn.dataset.invInc, 1); return; }
+          const editBtn = e.target.closest('[data-inv-edit]');
+          if (editBtn) { handleStartEditInventory(editBtn.dataset.invEdit); return; }
+          const delBtn = e.target.closest('[data-inv-delete]');
+          if (delBtn) { handleDeleteInventoryItem(delBtn.dataset.invDelete); return; }
+          const repBtn = e.target.closest('[data-inv-report]');
+          if (repBtn) { handleReportBrokenOrMissingInventory(repBtn.dataset.invReport); }
+        });
+      })();
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       loadRolesFromStorage();
       loadUserOverrides();
       loadCatalogCacheFromStorage();
       loadToolroomAlertsFromStorage();
+      loadInventoryFromStorage();
+      renderInventoryPanel();
       finderItems = getMergedFinderCatalog();
       if (sharedCatalogCache.length) finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
       restoreAuthSession();
