@@ -3398,11 +3398,15 @@
         SHEET_ID: '1EdWbxrSei9XcheqqPZjpT149zvFXi1JOqCG5rp7VJdA',
         SHEET_NAME: 'Arsiv',
         BRAND: 'Chillworks - Teknik Arşiv & Kıyaslama Portalı',
-        AUTH_API_URL: 'https://script.google.com/macros/s/AKfycbwvgSTi7gHuDGB9uF4sM9-aFvx3XvwWhrAP6eflSSXvReiET3AnqxNbiUNwTfuiHrrF/exec',
+        AUTH_API_URL: 'https://script.google.com/macros/s/AKfycbwvgSTi7gHuDGB9uF4sM9-aFvx3XvwWhrAP6eflSSXvReiET3AnqxNbiUNwTfuiHrrF/exec'.trim().replace(/\s+/g, ''),
         AUTH_STORAGE_KEY: 'chillworks_auth_user',
         ADMIN_USERNAME: 'nicknamelgd',
         FETCH_TIMEOUT_MS: 11000,
       };
+
+      function getAppsScriptUrl() {
+        return String(CONFIG.AUTH_API_URL || '').trim().replace(/\s+/g, '');
+      }
 
       const GVIZ_JSON_URL =
         `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}`;
@@ -5843,7 +5847,7 @@
       }
 
       async function callBackendApi(payload) {
-        const res = await fetch(CONFIG.AUTH_API_URL, {
+        const res = await fetch(getAppsScriptUrl(), {
           method: 'POST',
           headers: {
             'Content-Type': 'text/plain;charset=utf-8',
@@ -7244,7 +7248,7 @@
         setAuthFeedback('');
 
         try {
-          const res = await fetch(CONFIG.AUTH_API_URL, {
+          const res = await fetch(getAppsScriptUrl(), {
             method: 'POST',
             headers: {
               'Content-Type': 'text/plain;charset=utf-8',
@@ -7784,10 +7788,7 @@
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
         try {
-          const res = await fetch(CONFIG.AUTH_API_URL, {
-            method: 'GET',
-            redirect: 'follow',
-            cache: 'no-store',
+          const res = await fetch(`${getAppsScriptUrl()}?_t=${Date.now()}`, {
             signal: controller.signal,
           });
           clearTimeout(timer);
@@ -12170,11 +12171,8 @@
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 7000);
         try {
-          const url = `${CONFIG.AUTH_API_URL}?action=getChat&_t=${Date.now()}`;
+          const url = `${getAppsScriptUrl()}?action=getChat&_t=${Date.now()}`;
           const res = await fetch(url, {
-            method: 'GET',
-            redirect: 'follow',
-            cache: 'no-store',
             signal: controller.signal,
           });
           clearTimeout(timer);
