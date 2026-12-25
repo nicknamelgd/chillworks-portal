@@ -343,6 +343,21 @@
       </button>
 
       <button
+        type="button"
+        data-view="messages"
+        data-active="false"
+        class="nav-item w-full flex items-center justify-between gap-2 rounded-xl border border-transparent hover:border-slate-800 hover:bg-slate-900/70 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-300 transition"
+      >
+        <span class="flex items-center gap-3 min-w-0">
+          <svg class="w-4 h-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="truncate">Mesajlar</span>
+        </span>
+        <span id="sidebarMessagesBadge" class="hidden min-w-[20px] text-center rounded-full bg-emerald-500 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-slate-950 shadow-sm">0</span>
+      </button>
+
+      <button
         id="navItemToolroom"
         type="button"
         data-view="toolroom"
@@ -2343,6 +2358,54 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 1I: MESAJLAR (WHATSAPP TARZI SADE EKİP SOHBETİ) ==================== -->
+    <section id="view-messages" class="hidden animate-fade-in">
+      <div class="glass-panel rounded-2xl border border-emerald-500/30 overflow-hidden flex flex-col h-[calc(100vh-11rem)] min-h-[480px] max-h-[760px]">
+        <!-- Minimal Header -->
+        <div class="flex items-center justify-between gap-3 border-b border-slate-800 bg-obsidian-900/95 px-4 sm:px-5 py-3.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white truncate">Mesajlar</h2>
+              <p class="text-[11px] text-emerald-300/85 truncate">Ekip Sohbeti • Anlık Yazışma</p>
+            </div>
+          </div>
+          <button
+            id="btnRefreshChat"
+            type="button"
+            class="shrink-0 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition active:scale-95"
+          >
+            Yenile
+          </button>
+        </div>
+
+        <!-- Scrollable Message Bubbles Feed -->
+        <div id="chatMessagesFeed" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-obsidian-950/90"></div>
+
+        <!-- Simple Bottom Input Bar (Enter sends) -->
+        <form id="formChatSend" class="border-t border-slate-800 bg-obsidian-900/95 p-3 sm:p-3.5 flex items-center gap-2.5">
+          <input
+            id="chatMessageInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Mesaj yazın..."
+            class="flex-1 rounded-full border border-slate-700/80 bg-obsidian-950/95 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+          <button
+            id="btnSendChatMessage"
+            type="submit"
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 transition active:scale-95"
+          >
+            <span>Gönder</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1F: TAKIMHANE BİLDİRİMLERİ PANELİ ==================== -->
     <section id="view-toolroom" class="hidden space-y-6 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3018,9 +3081,13 @@
                 <input type="checkbox" name="rolePerm" value="model3d" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500" />
                 <span>3D Model</span>
               </label>
-              <label class="col-span-2 flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-amber-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-amber-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
                 <input type="checkbox" name="rolePerm" value="inventory" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-amber-500" />
                 <span>Envanter / Raf</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-obsidian-950/80 hover:border-emerald-500/35 px-3 py-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" name="rolePerm" value="messages" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500" />
+                <span>Mesajlar</span>
               </label>
             </div>
           </div>
@@ -3317,6 +3384,20 @@
       </form>
     </div>
   </div>
+
+  <!-- Floating Quick-Open Chat Button (Bottom-Right) -->
+  <button
+    id="btnQuickOpenChat"
+    type="button"
+    aria-label="Mesajlar sohbetini aç"
+    title="Mesajlar"
+    class="fixed bottom-5 right-5 z-40 hidden h-14 w-14 items-center justify-center rounded-full border border-emerald-400/50 bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-glow-emerald transition active:scale-95"
+  >
+    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span id="floatingChatBadge" class="hidden absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 border-2 border-obsidian-950 font-mono text-[10px] font-extrabold text-white flex items-center justify-center">0</span>
+  </button>
 
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-emerald-500/40 bg-obsidian-900/95 px-4 py-3 text-xs font-medium text-emerald-200 shadow-2xl backdrop-blur-md animate-fade-in"></div>
@@ -5523,14 +5604,15 @@
         drawing: 'Teknik Resim',
         model3d: '3D Model',
         inventory: 'Envanter / Raf',
+        messages: 'Mesajlar',
       };
 
       const BUILTIN_ROLE_DEFAULTS = [
-        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: true, isManager: true },
-        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: true },
-        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: false },
-        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: false },
-        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'], builtin: true, protected: false, isManager: false },
+        { name: 'Super Admin', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: true, isManager: true },
+        { name: 'Yetkili', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: true },
+        { name: 'Mühendis', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: false },
+        { name: 'Takımhane', perms: ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: false },
+        { name: 'Operatör', perms: ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'], builtin: true, protected: false, isManager: false },
       ];
 
       let dynamicRoles = BUILTIN_ROLE_DEFAULTS.map(r => ({ ...r, perms: [...r.perms] }));
@@ -5557,6 +5639,10 @@
         envanter: 'inventory',
         raf: 'inventory',
         stok: 'inventory',
+        messages: 'messages',
+        mesajlar: 'messages',
+        sohbet: 'messages',
+        chat: 'messages',
       };
 
       function normalizePermKeys(rawPerms) {
@@ -5626,6 +5712,9 @@
             }
             if (!mergedPerms.includes('inventory')) {
               mergedPerms.push('inventory');
+            }
+            if (!mergedPerms.includes('messages')) {
+              mergedPerms.push('messages');
             }
             // Ensure Operatör always retains Katalog Bulucu access even with older saved role definitions
             if (normalizeTr(base.name) === 'operator' && !mergedPerms.includes('finder')) {
@@ -5744,7 +5833,7 @@
 
       function getRolePermissions(roleName) {
         if (roleName === 'Super Admin') {
-          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
+          return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
         }
         const def = findRoleDef(roleName);
         if (def && Array.isArray(def.perms) && def.perms.length) {
@@ -5754,11 +5843,11 @@
           const valid = state.userProfile.permissions.filter(p => PERM_LABELS[p]);
           if (valid.length) return valid;
         }
-        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
+        return ['workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
       }
 
       function getCurrentUserAllowedViews() {
-        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
+        if (!state.currentUser) return ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
         return getRolePermissions(getUserRole());
       }
 
@@ -5862,7 +5951,7 @@
       }
 
       function setActiveView(viewName) {
-        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'inventory', 'toolroom', 'account', 'help', 'download', 'admin'];
+        const allViews = ['archive', 'workshop', 'catalog', 'finder', 'drawing', 'model3d', 'inventory', 'messages', 'toolroom', 'account', 'help', 'download', 'admin'];
         let target = allViews.includes(viewName) ? viewName : getDefaultLandingView();
 
         if (target === 'admin' && !canManageRoles()) {
@@ -5870,7 +5959,7 @@
           showToast('Yetki & Rol Yönetimi yalnızca Super Admin ve Yetkili rolleri içindir.', 'error');
         }
 
-        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
+        const gatedTabs = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
         if (state.currentUser && gatedTabs.includes(target)) {
           const allowedTabs = getCurrentUserAllowedViews();
           if (!allowedTabs.includes(target)) {
@@ -5904,6 +5993,10 @@
           });
         } else if (target === 'inventory') {
           if (typeof renderInventoryPanel === 'function') renderInventoryPanel();
+        } else if (target === 'messages') {
+          if (typeof markChatMessagesAsRead === 'function') markChatMessagesAsRead();
+          if (typeof renderChatMessages === 'function') renderChatMessages({ scrollBottom: true });
+          loadSharedAppsScriptState();
         } else if (target === 'toolroom') {
           renderToolroomAlertsPanel();
           loadSharedAppsScriptState();
@@ -5923,6 +6016,7 @@
         if (window.innerWidth < 1024) {
           setSidebarOpen(false);
         }
+        if (typeof updateChatQuickButtonVisibility === 'function') updateChatQuickButtonVisibility();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -5973,7 +6067,7 @@
         }
 
         // Dynamically show/hide each controllable portal tab based on the user's role permissions
-        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'].forEach(tabKey => {
+        ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'].forEach(tabKey => {
           const navBtn = document.querySelector(`.nav-item[data-view="${tabKey}"]`);
           if (navBtn) {
             const visible = !state.currentUser || allowedTabs.includes(tabKey);
@@ -6021,7 +6115,9 @@
 
         // Redirect away if current view is no longer permitted
         if (typeof renderInventoryPanel === 'function') renderInventoryPanel();
-        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory'];
+        if (typeof updateChatUnreadBadges === 'function') updateChatUnreadBadges();
+        if (typeof updateChatQuickButtonVisibility === 'function') updateChatQuickButtonVisibility();
+        const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
         if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
           setActiveView(getDefaultLandingView());
         } else if (state.activeView === 'admin' && !manager) {
@@ -7711,6 +7807,16 @@
           parsed.inventoryItems;
         if (incomingInventory && typeof mergeInventoryFromBackend === 'function') {
           mergeInventoryFromBackend(incomingInventory);
+        }
+
+        // 5) Non-fatal merge for Mesajlar / Ekip Sohbeti from Apps Script GET response
+        const incomingChat =
+          parsed.chatMessages ??
+          parsed.mesajlar ??
+          parsed.chat ??
+          parsed.sohbet;
+        if (incomingChat && typeof mergeChatMessagesFromBackend === 'function') {
+          mergeChatMessagesFromBackend(incomingChat);
         }
       }
 
@@ -11881,6 +11987,253 @@
       })();
 
       // =========================================================================
+      // MESAJLAR (WHATSAPP TARZI SADE EKİP SOHBETİ — LOCALSTORAGE + KOD.GS READY)
+      // =========================================================================
+      const CHAT_MESSAGES_STORAGE_KEY = 'chillworks_chat_messages_v1';
+      const CHAT_LAST_READ_STORAGE_KEY = 'chillworks_chat_last_read_v1';
+      let chatMessages = [];
+
+      function normalizeChatMessage(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const text = String(raw.text ?? raw.message ?? raw.mesaj ?? '').trim();
+        if (!text) return null;
+        const sender = String(raw.sender ?? raw.username ?? raw.gonderen ?? 'kullanici').trim().replace(/^@+/, '') || 'kullanici';
+        const role = String(raw.role ?? raw.rol ?? 'Üye').trim();
+        const tsRaw = raw.timestamp ?? raw.tarih ?? raw.date ?? raw.createdAt ?? '';
+        const parsedDate = tsRaw ? new Date(tsRaw) : new Date();
+        const timestamp = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
+        const id = String(raw.id || `msg-${parsedDate.getTime() || Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+        return { id, sender, role, text, timestamp };
+      }
+
+      function loadChatMessagesFromStorage() {
+        try {
+          const raw = localStorage.getItem(CHAT_MESSAGES_STORAGE_KEY);
+          if (!raw) {
+            chatMessages = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            chatMessages = parsed.map(normalizeChatMessage).filter(Boolean).slice(-300);
+          }
+        } catch {
+          chatMessages = [];
+        }
+      }
+
+      function persistChatMessagesToStorage() {
+        try {
+          localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(chatMessages.slice(-300)));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getChatLastReadTs() {
+        try {
+          const raw = localStorage.getItem(CHAT_LAST_READ_STORAGE_KEY);
+          const n = Number(raw);
+          return Number.isFinite(n) && n > 0 ? n : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function markChatMessagesAsRead() {
+        try {
+          localStorage.setItem(CHAT_LAST_READ_STORAGE_KEY, String(Date.now()));
+        } catch {
+          // Ignore
+        }
+        updateChatUnreadBadges();
+      }
+
+      function getUnreadChatCount() {
+        const lastRead = getChatLastReadTs();
+        const me = String(state.currentUser || '').trim().toLowerCase();
+        return chatMessages.filter(m => {
+          const t = new Date(m.timestamp).getTime();
+          if (!Number.isFinite(t) || t <= lastRead) return false;
+          if (me && String(m.sender || '').trim().toLowerCase() === me) return false;
+          return true;
+        }).length;
+      }
+
+      function updateChatUnreadBadges() {
+        const unread = getUnreadChatCount();
+        const text = unread > 99 ? '99+' : String(unread);
+        ['sidebarMessagesBadge', 'floatingChatBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = text;
+          el.classList.toggle('hidden', unread <= 0);
+        });
+      }
+
+      function updateChatQuickButtonVisibility() {
+        const btn = document.getElementById('btnQuickOpenChat');
+        if (!btn) return;
+        const canSee = Boolean(state.currentUser && getCurrentUserAllowedViews().includes('messages'));
+        const show = canSee && state.activeView !== 'messages';
+        btn.classList.toggle('hidden', !show);
+        btn.classList.toggle('flex', show);
+      }
+
+      function formatChatTimeTr(isoStr) {
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return '';
+        const now = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const sameDay =
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate();
+        if (sameDay) return `${hh}:${mm}`;
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mon = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mon} ${hh}:${mm}`;
+      }
+
+      function renderChatMessages(opts = {}) {
+        const feed = document.getElementById('chatMessagesFeed');
+        if (!feed) return;
+
+        if (!chatMessages.length) {
+          feed.innerHTML = `
+            <div class="h-full flex items-center justify-center text-center px-6">
+              <div class="rounded-2xl border border-slate-800/90 bg-obsidian-900/70 px-5 py-4 max-w-xs space-y-1">
+                <div class="text-xs font-semibold text-slate-200">Henüz mesaj yok</div>
+                <div class="text-[11px] text-slate-500">Aşağıdan yazarak sohbeti başlatabilirsiniz.</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const me = String(state.currentUser || '').trim().toLowerCase();
+        feed.innerHTML = chatMessages.map(m => {
+          const isMine = Boolean(me && String(m.sender || '').trim().toLowerCase() === me);
+          const timeText = formatChatTimeTr(m.timestamp);
+          return `
+            <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2.5 shadow-sm ${
+                isMine
+                  ? 'rounded-br-sm bg-emerald-600/30 border border-emerald-500/40 text-emerald-50'
+                  : 'rounded-bl-sm bg-slate-800/90 border border-slate-700/80 text-slate-100'
+              }">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="font-mono text-[11px] font-bold ${isMine ? 'text-emerald-200' : 'text-cyan-300'}">@${escapeHtml(m.sender)}</span>
+                  <span class="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase ${
+                    isMine
+                      ? 'bg-emerald-500/20 text-emerald-200/90'
+                      : 'bg-slate-900/80 text-slate-300'
+                  }">${escapeHtml(m.role || 'Üye')}</span>
+                </div>
+                <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>
+                <div class="text-right font-mono text-[10px] mt-1 ${isMine ? 'text-emerald-200/70' : 'text-slate-400'}">${escapeHtml(timeText)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (opts.scrollBottom) {
+          feed.scrollTop = feed.scrollHeight;
+        }
+      }
+
+      function mergeChatMessagesFromBackend(incoming) {
+        let arr = incoming;
+        if (typeof arr === 'string') arr = tryParseJsonString(arr);
+        if (!Array.isArray(arr) || !arr.length) return false;
+
+        const seenIds = new Set(chatMessages.map(m => m.id));
+        const seenFallback = new Set(chatMessages.map(m => `${m.sender.toLowerCase()}|${m.text}|${String(m.timestamp).slice(0, 16)}`));
+        let added = false;
+
+        arr.forEach(raw => {
+          const msg = normalizeChatMessage(raw);
+          if (!msg) return;
+          const fbKey = `${msg.sender.toLowerCase()}|${msg.text}|${String(msg.timestamp).slice(0, 16)}`;
+          if (seenIds.has(msg.id) || seenFallback.has(fbKey)) return;
+          seenIds.add(msg.id);
+          seenFallback.add(fbKey);
+          chatMessages.push(msg);
+          added = true;
+        });
+
+        if (!added) return false;
+        chatMessages.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+        if (chatMessages.length > 300) chatMessages = chatMessages.slice(-300);
+        persistChatMessagesToStorage();
+
+        if (state.activeView === 'messages') {
+          markChatMessagesAsRead();
+          renderChatMessages({ scrollBottom: true });
+        } else {
+          updateChatUnreadBadges();
+        }
+        return true;
+      }
+
+      async function handleSendChatMessage(e) {
+        if (e) e.preventDefault();
+        if (!state.currentUser) {
+          openAuthModal('login', 'Mesaj göndermek için lütfen giriş yapın.');
+          return;
+        }
+        const input = document.getElementById('chatMessageInput');
+        const text = (input?.value || '').trim();
+        if (!text) return;
+
+        const msg = {
+          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          sender: state.currentUser,
+          role: getUserRole(),
+          text,
+          timestamp: new Date().toISOString(),
+        };
+
+        chatMessages.push(msg);
+        if (chatMessages.length > 300) chatMessages = chatMessages.slice(-300);
+        persistChatMessagesToStorage();
+        if (input) input.value = '';
+        markChatMessagesAsRead();
+        renderChatMessages({ scrollBottom: true });
+
+        try {
+          await callBackendApi({
+            action: 'sendChatMessage',
+            id: msg.id,
+            sender: msg.sender,
+            username: msg.sender,
+            role: msg.role,
+            text: msg.text,
+            message: msg.text,
+            timestamp: msg.timestamp,
+          });
+        } catch {
+          // Non-fatal: message is already stored in localStorage and ready for Kod.gs sync
+        }
+      }
+
+      (function bindChatEvents() {
+        document.getElementById('formChatSend')?.addEventListener('submit', handleSendChatMessage);
+        document.getElementById('btnQuickOpenChat')?.addEventListener('click', () => setActiveView('messages'));
+        document.getElementById('btnRefreshChat')?.addEventListener('click', async () => {
+          await loadSharedAppsScriptState();
+          renderChatMessages({ scrollBottom: true });
+        });
+        // Lightweight live refresh every 15s while Mesajlar tab is open & visible
+        setInterval(() => {
+          if (state.activeView === 'messages' && !document.hidden) {
+            loadSharedAppsScriptState();
+          }
+        }, 15000);
+      })();
+
+      // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       loadRolesFromStorage();
@@ -11888,7 +12241,11 @@
       loadCatalogCacheFromStorage();
       loadToolroomAlertsFromStorage();
       loadInventoryFromStorage();
+      loadChatMessagesFromStorage();
       renderInventoryPanel();
+      updateChatUnreadBadges();
+      updateChatQuickButtonVisibility();
+      renderChatMessages();
       finderItems = getMergedFinderCatalog();
       if (sharedCatalogCache.length) finderSourceLabel = 'ORTAK KATALOG BELLEĞİ';
       restoreAuthSession();
