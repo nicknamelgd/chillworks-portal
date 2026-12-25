@@ -600,7 +600,7 @@
 
     <!-- Live Status Telemetry Bar (Canlı Durum Panosu) -->
     <section
-      id="shiftStatusPanel"
+      id="liveStatusPanel"
       aria-label="Canlı Durum Panosu"
       class="glass-panel rounded-2xl border border-slate-800/90 px-4 py-3.5 sm:px-5 sm:py-4 shadow-glow-cyan"
     >
@@ -979,7 +979,7 @@
       </div>
 
       <!-- Operator Daily Technical Summary Card (Auto-populated from live Arsiv) -->
-      <div id="workshopShiftBriefCard" class="glass-panel rounded-2xl border border-emerald-500/30 p-5 space-y-3">
+      <div id="workshopDailyBriefCard" class="glass-panel rounded-2xl border border-emerald-500/30 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-glow-emerald"></span>
@@ -6101,6 +6101,7 @@
         if (typeof renderInventoryPanel === 'function') renderInventoryPanel();
         if (typeof updateChatUnreadBadges === 'function') updateChatUnreadBadges();
         if (typeof updateChatQuickButtonVisibility === 'function') updateChatQuickButtonVisibility();
+        if (typeof renderChatMessages === 'function') renderChatMessages();
         const gated = ['archive', 'workshop', 'finder', 'catalog', 'drawing', 'model3d', 'inventory', 'messages'];
         if (state.currentUser && gated.includes(state.activeView) && !allowedTabs.includes(state.activeView)) {
           setActiveView(getDefaultLandingView());
@@ -12229,6 +12230,7 @@
             text: msg.text,
             timestamp: msg.timestamp,
           });
+          fetchChatFromAppsScript();
         } catch {
           // Non-fatal: message is already stored in localStorage
         }
