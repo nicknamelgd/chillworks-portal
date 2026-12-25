@@ -1688,6 +1688,108 @@
 
           <div id="drawingToolroomFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
         </div>
+
+        <!-- G-Kod Şablonu Üret Kartı (Yalnızca Tarayıcı Belleği / RAM) -->
+        <div id="drawingGcodeSection" class="glass-panel rounded-2xl border border-cyan-500/35 bg-gradient-to-br from-cyan-950/20 via-obsidian-900 to-obsidian-950 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-cyan-500/20 border border-cyan-500/40 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-200">CNC • G-KOD ŞABLONU</span>
+                <span class="font-mono text-[10px] text-emerald-300">🔒 Yalnızca RAM — Sheets'e / Sunucuya Kaydedilmez</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white mt-1">G-Kod Şablonu Üret</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Teknik resim analizinden çıkarılan tüm ölçüler ve önerilen takım listesi kullanılarak seçilen kontrol ünitesinin sözdizimine uygun açıklamalı taslak CNC programı üretilir.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label for="drawingGcodeController" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300">Kontrol Ünitesi / Tezgah</label>
+              <select
+                id="drawingGcodeController"
+                class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3 py-2.5 font-mono text-xs text-slate-100 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+              >
+                <option value="fanuc">Fanuc / Haas (ISO - .nc)</option>
+                <option value="heidenhain">Heidenhain TNC 640 (.h)</option>
+                <option value="sinumerik">Siemens Sinumerik 840D (.mpf)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="drawingGcodeMaterial" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300">Malzeme</label>
+              <input
+                id="drawingGcodeMaterial"
+                type="text"
+                autocomplete="off"
+                placeholder="Örn: 4140 Çelik / Alüminyum 6061 / 304 Paslanmaz"
+                class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label for="drawingGcodeSafeZ" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300">Emniyet Z Mesafesi (mm)</label>
+              <input
+                id="drawingGcodeSafeZ"
+                type="number"
+                min="5"
+                max="500"
+                step="1"
+                value="50"
+                class="w-full rounded-xl border border-slate-700/80 bg-obsidian-950/90 px-3.5 py-2.5 font-mono text-xs text-slate-100 focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="btnGenerateGcode"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 disabled:opacity-60 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 shadow-glow-cyan transition active:scale-95"
+            >
+              <svg id="gcodeSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+                <path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"></path>
+              </svg>
+              <span id="gcodeBtnText">Teknik Resim Ölçülerinden G-Kod Üret</span>
+            </button>
+          </div>
+
+          <div id="drawingGcodeStatusBox" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+          <div id="drawingGcodeOutputWrap" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
+            <!-- Mandatory Safety Warning Banner -->
+            <div class="rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 flex items-start gap-2.5">
+              <span class="text-base leading-none shrink-0" aria-hidden="true">⚠️</span>
+              <p class="text-xs sm:text-sm font-bold text-amber-200 leading-snug">
+                DİKKAT: Bu bir taslak G-koddur; tezgaha yüklemeden önce CAM/simülasyon ve takım boy telafisi (G43/TOOL CALL) kontrolü yapınız.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="drawingGcodeMetaPill" class="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-cyan-200">TASLAK CNC</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btnCopyDrawingGcode"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-3.5 py-2 text-xs font-bold text-cyan-200 transition active:scale-95"
+                >
+                  ⧉ Kodu Kopyala
+                </button>
+                <button
+                  id="btnDownloadDrawingGcode"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 px-3.5 py-2 text-xs font-bold text-emerald-200 transition active:scale-95"
+                >
+                  ↓ <span id="btnDownloadGcodeText">.nc Olarak İndir</span>
+                </button>
+              </div>
+            </div>
+
+            <pre id="drawingGcodePre" class="max-h-[460px] overflow-auto rounded-xl border border-slate-800 bg-obsidian-950 p-4 font-mono text-xs leading-relaxed text-emerald-200 whitespace-pre select-all"></pre>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -8857,6 +8959,13 @@
       let drawingPdfDoc = null;
       let drawingPdfCurrentPage = 1;
       let lastDrawingAnalysis = null;
+      let lastGeneratedGcode = '';
+      let lastGeneratedGcodeExt = 'nc';
+      const GCODE_CONTROLLERS = {
+        fanuc: { label: 'Fanuc / Haas (ISO)', ext: 'nc' },
+        heidenhain: { label: 'Heidenhain TNC 640', ext: 'h' },
+        sinumerik: { label: 'Siemens Sinumerik 840D', ext: 'mpf' },
+      };
 
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -8894,6 +9003,7 @@
         if (pill) pill.textContent = 'HAZIR • GEMİNİ VİSİON';
         setBoxFeedback('drawingStatusBox', '');
         setBoxFeedback('drawingToolroomFeedback', '');
+        if (typeof resetDrawingGcodeUI === 'function') resetDrawingGcodeUI();
       }
 
       async function renderPdfPageToMemory(pageNum) {
@@ -9268,6 +9378,16 @@
         }
 
         setBoxFeedback('drawingToolroomFeedback', '');
+        if (typeof resetDrawingGcodeUI === 'function') resetDrawingGcodeUI();
+        const gcodeMatInput = document.getElementById('drawingGcodeMaterial');
+        if (gcodeMatInput) {
+          gcodeMatInput.value =
+            result.malzeme ||
+            result.material ||
+            document.getElementById('drawingMaterialHint')?.value ||
+            '';
+        }
+        if (typeof updateGcodeDownloadButtonLabel === 'function') updateGcodeDownloadButtonLabel();
         if (container) container.classList.remove('hidden');
       }
 
@@ -9474,6 +9594,236 @@
           }
         });
       }
+
+      function resetDrawingGcodeUI() {
+        lastGeneratedGcode = '';
+        const pre = document.getElementById('drawingGcodePre');
+        const wrap = document.getElementById('drawingGcodeOutputWrap');
+        if (pre) pre.textContent = '';
+        if (wrap) wrap.classList.add('hidden');
+        setBoxFeedback('drawingGcodeStatusBox', '');
+      }
+
+      function updateGcodeDownloadButtonLabel() {
+        const sel = document.getElementById('drawingGcodeController');
+        const key = sel?.value || 'fanuc';
+        const meta = GCODE_CONTROLLERS[key] || GCODE_CONTROLLERS.fanuc;
+        lastGeneratedGcodeExt = meta.ext;
+        const txt = document.getElementById('btnDownloadGcodeText');
+        if (txt) txt.textContent = `.${meta.ext} Olarak İndir`;
+      }
+
+      async function requestGeminiTextModel(apiKey, modelName, prompt) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.15,
+            },
+          }),
+        });
+        let raw = null;
+        try {
+          raw = await res.json();
+        } catch {
+          raw = null;
+        }
+        return { res, raw };
+      }
+
+      async function handleGenerateDrawingGcode() {
+        if (!lastDrawingAnalysis) {
+          setBoxFeedback('drawingGcodeStatusBox', 'G-kod şablonu üretmek için önce teknik resmi analiz edin.', 'error');
+          return;
+        }
+
+        let apiKey = '';
+        try {
+          apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        } catch {
+          apiKey = '';
+        }
+
+        if (!apiKey) {
+          setBoxFeedback(
+            'drawingGcodeStatusBox',
+            isSuperAdmin()
+              ? 'G-kod üretimi için Katalog Bulucu sekmesindeki "Gemini API Ayarı" bölümünden Google AI Studio API anahtarınızı kaydedin.'
+              : 'G-kod üretimi için sistem yöneticisi (@nicknamelgd) tarafından Gemini API anahtarı tanımlanması gerekiyor.',
+            'error'
+          );
+          return;
+        }
+
+        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'fanuc';
+        const ctrl = GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.fanuc;
+        const material = (
+          document.getElementById('drawingGcodeMaterial')?.value ||
+          lastDrawingAnalysis.malzeme ||
+          'Genel Çelik (Belirtilmedi)'
+        ).trim();
+        const rawSafeZ = parseFloat(document.getElementById('drawingGcodeSafeZ')?.value);
+        const safeZ = Number.isFinite(rawSafeZ) && rawSafeZ >= 5 && rawSafeZ <= 500 ? rawSafeZ : 50;
+
+        const btn = document.getElementById('btnGenerateGcode');
+        const spinner = document.getElementById('gcodeSpinner');
+        const btnText = document.getElementById('gcodeBtnText');
+        btn.disabled = true;
+        spinner?.classList.remove('hidden');
+        if (btnText) btnText.textContent = 'G-Kod Şablonu Üretiliyor...';
+        setBoxFeedback('drawingGcodeStatusBox', `${ctrl.label} sözdiziminde taslak CNC programı Gemini API ile hazırlanıyor (hiçbir yere kaydedilmez)...`, 'info');
+
+        const syntaxRules =
+          ctrlKey === 'heidenhain'
+            ? `HEIDENHAIN TNC 640 (.h) KLARTEXT SÖZDİZİMİ:\n` +
+              `- Program başlangıcı: BEGIN PGM PARCA MM\n` +
+              `- Kütük tanımı: BLK FORM 0.1 Z X... Y... Z... ve BLK FORM 0.2 X... Y... Z...\n` +
+              `- Takım çağırma: TOOL CALL <no> Z S<devir> (ör. TOOL CALL 1 Z S1200)\n` +
+              `- Güvenli hareket: L Z+${safeZ} R0 FMAX M3 M8\n` +
+              `- Çevrimler: CYCL DEF 200 (Delik/Gaga), CYCL DEF 207 (Kılavuz/Diş), CYCL DEF 251 (Cep) ve CYCL CALL\n` +
+              `- Türkçe açıklamalar ";" ile başlasın. Bitiş: M30 ve END PGM PARCA MM`
+            : ctrlKey === 'sinumerik'
+            ? `SIEMENS SINUMERIK 840D (.mpf) SÖZDİZİMİ:\n` +
+              `- Başlık: G17 G71 G40 G60 G90 ve G54\n` +
+              `- Takım çağırma: T="<TAKIM_ADI>" M6 ardından D1 ve S<devir> M3 M8\n` +
+              `- Emniyet Z: G0 Z${safeZ}\n` +
+              `- Çevrimler: CYCLE81 / CYCLE83 (Delik), CYCLE84 (Kılavuz), POCKET3 / POCKET4 (Cep/Kanal)\n` +
+              `- Türkçe açıklamalar ";" ile başlasın. Bitiş: M9, M5, SUPA G0 Z0 D0, M30`
+            : `FANUC / HAAS ISO (.nc) SÖZDİZİMİ:\n` +
+              `- Program başı: %, O1000 (PARCA ADI)\n` +
+              `- Güvenli başlangıç satırı: G17 G21 G40 G49 G80 G90 ve G54\n` +
+              `- Takım değişimi ve boy telafisi: T01 M06, G43 H01 Z${safeZ}, S<devir> M03, M08\n` +
+              `- Çevrimler: G81 / G83 (Delik), G84 (Kılavuz), G41/G42 telafili kaba/finiş çevre ve cep\n` +
+              `- Türkçe açıklamalar "( ... )" içinde olsun. Bitiş: G28 G91 Z0, G90, M05, M09, M30, %`;
+
+        const analysisText = JSON.stringify(
+          {
+            parcaAdi: lastDrawingAnalysis.parcaAdi || drawingFileName || 'PARCA',
+            malzeme: material,
+            ozet: lastDrawingAnalysis.ozet || '',
+            anaOlculer: lastDrawingAnalysis.anaOlculer || [],
+            delikDisler: lastDrawingAnalysis.delikDisler || [],
+            toleranslar: lastDrawingAnalysis.toleranslar || [],
+            takimOnerileri: lastDrawingAnalysis.takimOnerileri || [],
+          },
+          null,
+          2
+        );
+
+        const gcodePrompt =
+          `Sen uzman bir CNC CAM post-processor ve imalat mühendisisin.\n` +
+          `Aşağıdaki teknik resim analiz verilerinden (dış kaba/finiş çevre, cepler/kanallar, delik çapları/derinlikleri, metrik dişler, toleranslar ve önerilen takım listesi) yararlanarak eksiksiz, okunaklı ve Türkçe açıklama satırlarıyla dolu bir TASLAK CNC PROGRAM ŞABLONU üret.\n\n` +
+          `Seçilen Kontrol Ünitesi: ${ctrl.label} (.${ctrl.ext})\n` +
+          `Malzeme: ${material}\n` +
+          `Emniyet Z Mesafesi: ${safeZ} mm\n\n` +
+          `${syntaxRules}\n\n` +
+          `EK KURALLAR:\n` +
+          `- Programın ilk satırlarında mutlaka taslak olduğunu, CAM/simülasyon ve takım boy telafisi kontrolü gerektiğini belirten kısa yorum satırı olsun.\n` +
+          `- Her operasyon bloğundan önce açıklama satırında operasyon adını, takım çapını, varsa doğrulanmış katalog kodunu (sahte kod uydurma!), malzeme uyumlu tahmini devir (S) ve ilerleme (F) değerlerini yaz.\n` +
+          `- Analizde geçen dış çevre, cep/kanal, delik ve diş ölçülerini gerçekçi koordinatlar / derinliklerle şablona yansıt; kesin koordinat teknik resimde yoksa bunu yorum satırında "(ÖRN. KOORDİNAT - CAM'DE DOĞRULAYIN)" şeklinde belirt.\n` +
+          `- YALNIZCA saf CNC program metnini döndür; markdown \`\`\` blokları veya program dışı açıklama yazma.\n\n` +
+          `TEKNİK RESİM ANALİZ VERİSİ:\n${analysisText}`;
+
+        const candidateModels = [...new Set([...DRAWING_GEMINI_MODELS, 'gemini-3.7-flash'])];
+        try {
+          let lastRes = null;
+          let lastRaw = null;
+          let usedModel = candidateModels[0];
+
+          for (let i = 0; i < candidateModels.length; i++) {
+            const candidate = candidateModels[i];
+            usedModel = candidate;
+            const { res, raw } = await requestGeminiTextModel(apiKey, candidate, gcodePrompt);
+            lastRes = res;
+            lastRaw = raw;
+
+            if (res.ok) {
+              let text = String(raw?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+              text = text.replace(/^```[a-zA-Z0-9_-]*\r?\n?/, '').replace(/\r?\n?```$/, '').trim();
+              if (!text) {
+                throw new Error('Gemini API boş G-kod çıktısı döndürdü.');
+              }
+              lastGeneratedGcode = text;
+              lastGeneratedGcodeExt = ctrl.ext;
+              const pre = document.getElementById('drawingGcodePre');
+              const wrap = document.getElementById('drawingGcodeOutputWrap');
+              const pill = document.getElementById('drawingGcodeMetaPill');
+              if (pre) pre.textContent = text;
+              if (pill) pill.textContent = `${ctrl.label} (.${ctrl.ext}) • ${usedModel}`;
+              updateGcodeDownloadButtonLabel();
+              if (wrap) wrap.classList.remove('hidden');
+              setBoxFeedback(
+                'drawingGcodeStatusBox',
+                `✓ ${ctrl.label} taslak programı "${usedModel}" ile oluşturuldu (yalnızca tarayıcı belleğindedir; Google Sheets veya sunucuya kaydedilmedi).`,
+                'success'
+              );
+              showToast(`Taslak .${ctrl.ext} programı hazır!`);
+              return;
+            }
+
+            if ((res.status === 404 || res.status === 503) && i < candidateModels.length - 1) {
+              continue;
+            }
+            break;
+          }
+
+          throw new Error(lastRaw?.error?.message || `Gemini API HTTP ${lastRes?.status || 'ERR'} (${usedModel})`);
+        } catch (err) {
+          setBoxFeedback('drawingGcodeStatusBox', `G-kod üretim hatası: ${err?.message || err}`, 'error');
+        } finally {
+          btn.disabled = false;
+          spinner?.classList.add('hidden');
+          if (btnText) btnText.textContent = 'Teknik Resim Ölçülerinden G-Kod Üret';
+        }
+      }
+
+      async function handleCopyDrawingGcode() {
+        if (!lastGeneratedGcode) {
+          showToast('Önce G-kod şablonu üretin.', 'error');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(lastGeneratedGcode);
+          showToast(`Taslak G-kod panoya kopyalandı (.${lastGeneratedGcodeExt}).`);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = lastGeneratedGcode;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(`Taslak G-kod panoya kopyalandı (.${lastGeneratedGcodeExt}).`);
+        }
+      }
+
+      function handleDownloadDrawingGcode() {
+        if (!lastGeneratedGcode) {
+          showToast('Önce G-kod şablonu üretin.', 'error');
+          return;
+        }
+        const ctrlKey = document.getElementById('drawingGcodeController')?.value || 'fanuc';
+        const ext = (GCODE_CONTROLLERS[ctrlKey] || GCODE_CONTROLLERS.fanuc).ext;
+        const rawName = (lastDrawingAnalysis?.parcaAdi || drawingFileName || 'parca').replace(/\.[^.]+$/, '');
+        const safeName = normalizeTr(rawName).replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'parca';
+        const blob = new Blob([lastGeneratedGcode], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Chillworks_${safeName}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`İndirildi: Chillworks_${safeName}.${ext}`);
+      }
+
+      document.getElementById('drawingGcodeController')?.addEventListener('change', updateGcodeDownloadButtonLabel);
+      document.getElementById('btnGenerateGcode')?.addEventListener('click', handleGenerateDrawingGcode);
+      document.getElementById('btnCopyDrawingGcode')?.addEventListener('click', handleCopyDrawingGcode);
+      document.getElementById('btnDownloadDrawingGcode')?.addEventListener('click', handleDownloadDrawingGcode);
 
       // =========================================================================
       // TAKIMHANE HAZIRLIK BİLDİRİMLERİ (NO IMAGES SENT — TOOL LIST ONLY)
